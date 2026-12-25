@@ -1,0 +1,500 @@
+{
+  "app": "hokmyar",
+  "version": 1,
+  "exportedAt": "2026-12-25T14:34:18.889Z",
+  "kind": "match",
+  "data": {
+    "version": 1,
+    "tableId": "xk6wgifkmy33d47c",
+    "tableName": "میز نمونه",
+    "config": {
+      "nPlayers": 4,
+      "nDecks": 1,
+      "rules": {
+        "targetScore": 3,
+        "normalPoints": 1,
+        "katPoints": 2,
+        "hakimKatPoints": 3,
+        "initialCount": 5,
+        "allowDehlokam": true,
+        "specialScoreSingleTrick": true,
+        "winTricksOverride": null
+      }
+    },
+    "players": [
+      {
+        "seat": 0,
+        "id": "seat-0",
+        "name": "سارا"
+      },
+      {
+        "seat": 1,
+        "id": "seat-1",
+        "name": "علی"
+      },
+      {
+        "seat": 2,
+        "id": "seat-2",
+        "name": "من"
+      },
+      {
+        "seat": 3,
+        "id": "seat-3",
+        "name": "رضا"
+      }
+    ],
+    "userSeat": 2,
+    "scores": [
+      0,
+      0
+    ],
+    "phase": "playing",
+    "roundNumber": 1,
+    "hakimSeat": 1,
+    "nextHakimSeat": null,
+    "trump": 0,
+    "dealAttempt": 1,
+    "discardsKnown": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "userHand": [
+      5,
+      7,
+      13,
+      18,
+      20,
+      27,
+      28,
+      32,
+      35,
+      37,
+      41,
+      42
+    ],
+    "userInitialCards": null,
+    "knownOthers": [
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "tricks": [
+      {
+        "leader": 1,
+        "plays": [
+          {
+            "seat": 1,
+            "cardId": 1
+          },
+          {
+            "seat": 2,
+            "cardId": 4
+          },
+          {
+            "seat": 3,
+            "cardId": 0
+          },
+          {
+            "seat": 0,
+            "cardId": 8
+          }
+        ],
+        "winnerSeat": 0
+      }
+    ],
+    "currentTrick": {
+      "leader": 0,
+      "plays": [
+        {
+          "seat": 0,
+          "cardId": 9
+        }
+      ],
+      "winnerSeat": 0
+    },
+    "tricksByTeam": [
+      1,
+      0
+    ],
+    "roundResult": null,
+    "matchWinnerTeam": null,
+    "events": [
+      {
+        "seq": 1,
+        "type": "match-created",
+        "payload": {
+          "hakimSeat": 1,
+          "userSeat": 2
+        },
+        "at": 1798209258888
+      },
+      {
+        "seq": 2,
+        "type": "deal-started",
+        "payload": {
+          "round": 1,
+          "hakimSeat": 1,
+          "attempt": 1
+        },
+        "at": 1798209258888
+      },
+      {
+        "seq": 3,
+        "type": "trump-chosen",
+        "payload": {
+          "trump": 0,
+          "bySeat": 1
+        },
+        "at": 1798209258888
+      },
+      {
+        "seq": 4,
+        "type": "hand-completed",
+        "payload": {
+          "cards": [
+            4,
+            5,
+            7,
+            13,
+            18,
+            20,
+            27,
+            28,
+            32,
+            35,
+            37,
+            41,
+            42
+          ]
+        },
+        "at": 1798209258888
+      },
+      {
+        "seq": 5,
+        "type": "play",
+        "payload": {
+          "seat": 1,
+          "cardId": 1,
+          "violation": false
+        },
+        "at": 1798209258889
+      },
+      {
+        "seq": 6,
+        "type": "play",
+        "payload": {
+          "seat": 2,
+          "cardId": 4,
+          "source": "user-entry"
+        },
+        "at": 1798209258889
+      },
+      {
+        "seq": 7,
+        "type": "play",
+        "payload": {
+          "seat": 3,
+          "cardId": 0,
+          "violation": false
+        },
+        "at": 1798209258889
+      },
+      {
+        "seq": 8,
+        "type": "play",
+        "payload": {
+          "seat": 0,
+          "cardId": 8,
+          "violation": false
+        },
+        "at": 1798209258889
+      },
+      {
+        "seq": 9,
+        "type": "trick-won",
+        "payload": {
+          "winnerSeat": 0,
+          "team": 0,
+          "trickIndex": 0
+        },
+        "at": 1798209258889
+      },
+      {
+        "seq": 10,
+        "type": "play",
+        "payload": {
+          "seat": 0,
+          "cardId": 9,
+          "violation": false
+        },
+        "at": 1798209258889
+      }
+    ],
+    "practice": null,
+    "createdAt": 1798209258888,
+    "updatedAt": 1798209258889
+  }
+}
