@@ -1,0 +1,17 @@
+خانه بارگذاری شد
+اسکرین‌شات: 01-home-dark
+اسکرین‌شات: 02-setup
+مسابقه شروع شد (حاکم شخص دیگر، انتخاب حکم)
+اسکرین‌شات: 03-trump
+حکم پیک انتخاب شد؛ ثبت دست کامل
+اسکرین‌شات: 04-register-fullhand
+میز زنده فعال شد
+اسکرین‌شات: 05-live
+E2E ERROR: locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[data-action="quick-rank"]:not([disabled])').first()
+
+کنسول: []
+صفحه: []
+شبکه: []
+آخرین مراحل: ["حکم پیک انتخاب شد؛ ثبت دست کامل","اسکرین‌شات: 04-register-fullhand","میز زنده فعال شد","اسکرین‌شات: 05-live"]
