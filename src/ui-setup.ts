@@ -533,9 +533,9 @@ export function pickTrump(suit: 0 | 1 | 2 | 3): void {
       s.phase = 'playing';
     }
   });
-  if (ok) {
+  if (ok && App.match) {
     App.trumpAdvice = null;
-    App.show('live');
+    App.show(routeForMatch(App.match));
   }
 }
 

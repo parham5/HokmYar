@@ -2,7 +2,7 @@
 // اجرا در CI یا محلی: BASE_URL=http://127.0.0.1:8899/hokmyar/ node scripts/e2e.mjs
 // اسکرین‌شات‌ها در test-results/ ذخیره می‌شوند؛ خطای JS یا شبکهٔ ناموفق = شکست تست.
 import { chromium } from 'playwright';
-import { mkdirSync } from 'node:fs';
+import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 
 const BASE = process.env.E2E_BASE_URL ?? 'http://127.0.0.1:8899/hokmyar/';
 const OUT = 'test-results';
@@ -12,9 +12,11 @@ const consoleErrors = [];
 const pageErrors = [];
 const failedRequests = [];
 const steps = [];
+writeFileSync(`${OUT}/e2e-log.txt`, '');
 function log(msg) {
   steps.push(msg);
   console.log(`• ${msg}`);
+  try { appendFileSync(`${OUT}/e2e-log.txt`, `${msg}\n`); } catch { /* noop */ }
 }
 
 const browser = await chromium.launch({ headless: true });
@@ -133,6 +135,7 @@ try {
 
   await browser.close();
 
+  try { writeFileSync(`${OUT}/e2e-summary.json`, JSON.stringify({ steps, consoleErrors, pageErrors, failedRequests, perf }, null, 2)); } catch { /* noop */ }
   const fatalConsole = consoleErrors.filter((e) => !/favicon|serviceWorker|ERR_FAILED.*manifest/i.test(e));
   console.log('\nمراحل:\n' + steps.join('\n'));
   if (fatalConsole.length) console.log(`\nخطاهای کنسول:\n${fatalConsole.slice(0, 10).join('\n')}`);
@@ -144,7 +147,11 @@ try {
   }
   console.log('\nE2E PASS');
 } catch (err) {
-  console.error(`E2E ERROR: ${err instanceof Error ? err.message : String(err)}`);
+  const msg = `E2E ERROR: ${err instanceof Error ? err.message : String(err)}`;
+  console.error(msg);
+  try {
+    appendFileSync(`${OUT}/e2e-log.txt`, `${msg}\nکنسول: ${JSON.stringify(consoleErrors.slice(0, 6))}\nصفحه: ${JSON.stringify(pageErrors.slice(0, 6))}\nشبکه: ${JSON.stringify(failedRequests.slice(0, 6))}\nآخرین مراحل: ${JSON.stringify(steps.slice(-4))}\n`);
+  } catch { /* noop */ }
   await page.screenshot({ path: `${OUT}/99-failure.png` }).catch(() => undefined);
   await browser.close().catch(() => undefined);
   process.exit(2);
