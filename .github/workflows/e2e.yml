@@ -12,6 +12,10 @@ permissions:
 jobs:
   e2e:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,7 +23,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npm run build
       - name: سرو میزبانی روی مسیر فرعی /hokmyar/
         run: |
@@ -28,9 +32,10 @@ jobs:
           nohup python3 -m http.server 8899 --directory /tmp/ghpages --bind 127.0.0.1 > /tmp/http.log 2>&1 &
           sleep 2
           curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8899/hokmyar/
-      - name: اجرای تست مرورگری (موبایل ۴۱۲×۹۱۵)
+      - name: اجرای تست مرورگری (${{ matrix.browser }}، موبایل ۴۱۲×۹۱۵)
         env:
           E2E_BASE_URL: http://127.0.0.1:8899/hokmyar/
+          E2E_BROWSER: ${{ matrix.browser }}
         run: node scripts/e2e.mjs
       - name: Lighthouse (گزارش کامل، غیرمسدودکننده)
         continue-on-error: true
@@ -40,7 +45,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: e2e-screenshots
+          name: e2e-screenshots-${{ matrix.browser }}
           path: |
             test-results/
             lighthouse-report.html
@@ -53,10 +58,10 @@ jobs:
           mkdir -p /tmp/artifacts-out
           cp -r test-results/* /tmp/artifacts-out/ 2>/dev/null || true
           cp lighthouse-report.html /tmp/artifacts-out/ 2>/dev/null || true
-          echo "run: $GITHUB_RUN_ID branch: $GITHUB_REF_NAME sha: $GITHUB_SHA" > /tmp/artifacts-out/RUN.txt
-          git switch --orphan "e2e-run-$GITHUB_RUN_ID" || true
+          echo "run: $GITHUB_RUN_ID browser: ${{ matrix.browser }} branch: $GITHUB_REF_NAME sha: $GITHUB_SHA" > /tmp/artifacts-out/RUN.txt
+          git switch --orphan "e2e-run-$GITHUB_RUN_ID-${{ matrix.browser }}" || true
           git rm -rf . >/dev/null 2>&1 || true
           cp -r /tmp/artifacts-out/* . 2>/dev/null || true
           git add -A
           git commit -m "e2e artifacts run $GITHUB_RUN_ID" || true
-          git push origin "e2e-run-$GITHUB_RUN_ID" || true
+          git push origin "e2e-run-$GITHUB_RUN_ID-${{ matrix.browser }}" || true

@@ -16,9 +16,10 @@ import { mulberry32, suitStrengthScore, type TrumpAdvice } from './core/ai';
 import { shuffleInPlace } from './core/ai-helpers';
 import {
   App, BUDGET_MS, addArchive, cardHTML, commit, confirmModal, derivedFor,
-  esc, fa, parseFaInt, persistDraft, persistMatch, persistSettings,
+  esc, fa, findDrillByMoment, parseFaInt, persistDraft, persistMatch, persistSettings,
   playerName, runAnalysis, suitName, suitSymbol, toast,
 } from './ui-common';
+import { classifyMistake } from './core/coach';
 import { analyzeDecisions } from './core/inference';
 import { deleteTableTemplate, downloadJson, saveTableTemplate, listTables, validateImport, type ExportFile, type SavedTable } from './core/storage';
 
@@ -84,21 +85,43 @@ function selectedTrayHTML(counts: number[], actionPrefix = 'grid'): string {
 export function renderHome(el: HTMLElement): void {
   const m = App.match;
   const d = m ? deriveTable(m.config) : null;
+  const target = m ? m.config.rules.targetScore : 3;
   const continueHtml = m && d ? `
     <div class="hero-card">
-      <div style="font-weight:900;font-size:20px">${esc(m.tableName)} ${m.practice ? '<span class="badge partner">تمرین</span>' : ''}</div>
-      <div>دور ${fa(m.roundNumber)} • حکم: <b>${m.trump !== null ? `${suitSymbol(m.trump)} ${suitName(m.trump)}` : 'هنوز انتخاب نشده'}</b></div>
-      <div class="muted" style="color:#CFE3D8">امتیاز تیم‌ها: ${m.scores.map((sc, t) => `${esc(teamLabel(t, m.players, m.config.nPlayers))} ${fa(sc)}`).join(' • ')}</div>
-      <div style="margin-top:10px" class="btn-row">
+      <span class="hero-eyebrow">♠ بازی در جریان است</span>
+      <div class="hero-title">${esc(m.tableName)} ${m.practice ? '<span class="badge partner">تمرین</span>' : ''}</div>
+      <div class="hero-stats">
+        <span class="chip">دور ${fa(m.roundNumber)}</span>
+        <span class="chip">حکم: <b>${m.trump !== null ? `${suitSymbol(m.trump)} ${suitName(m.trump)}` : 'هنوز انتخاب نشده'}</b></span>
+        <span class="chip">هدف مسابقه: ${fa(target)} امتیاز</span>
+      </div>
+      <div style="margin-top:12px">
+        ${m.scores.map((sc, t) => `
+          <div class="scorebar-row">
+            <span class="sb-label" style="color:#EFF6F1">${esc(teamLabel(t, m.players, m.config.nPlayers))}</span>
+            <span class="sb-val" style="color:#EFF6F1">${fa(sc)} / ${fa(target)}</span>
+            <span class="scorebar" style="background:rgba(255,255,255,.18)"><i style="width:${Math.min(100, Math.round((sc / Math.max(1, target)) * 100))}%"></i></span>
+          </div>`).join('')}
+      </div>
+      <div style="margin-top:14px" class="btn-row">
         <button class="btn gold-btn" data-action="continue-match">ادامهٔ بازی</button>
         <button class="btn ghost" data-action="nav" data-target="history" style="color:#EFF6F1;border-color:rgba(255,255,255,.4)">تاریخچه</button>
       </div>
     </div>` : `
     <div class="hero-card">
       <div class="hero-fan" aria-hidden="true"><span class="hf hf3">Q♦</span><span class="hf hf2">K♥</span><span class="hf hf1">A♠</span></div>
-      <div style="font-weight:900;font-size:22px">حکم‌یار؛ حافظهٔ دومِ میز شما</div>
-      <p style="margin:8px 0">کارت‌ها را با یک یا دو لمس ثبت کنید؛ حکم‌یار خالی‌ها را قطعی استنتاج می‌کند و برای دستِ خودتان شانس‌ها را می‌سنجد. همه‌چیز آفلاین روی همین گوشی می‌ماند.</p>
-      <button class="btn gold-btn" data-action="new-game">شروع بازی</button>
+      <span class="hero-eyebrow">♠ مشاور آفلاین میز حکم</span>
+      <div class="hero-title">حکم‌یار؛ حافظهٔ دومِ میز شما</div>
+      <p class="hero-lead">کارت‌ها را با یک یا دو لمس ثبت کنید؛ حکم‌یار خالی‌ها را قطعی استنتاج می‌کند، قدرت هر کارت را نشان می‌دهد و دلیل پیشنهادش را می‌گوید. همه‌چیز آفلاین روی همین گوشی می‌ماند.</p>
+      <div class="btn-row" style="max-width:420px">
+        <button class="btn gold-btn" data-action="new-game">شروع بازی</button>
+        <button class="btn ghost" data-action="practice-shortcut" style="color:#EFF6F1;border-color:rgba(255,255,255,.4)">تمرین با ربات‌ها</button>
+      </div>
+      <div class="hero-stats">
+        <span class="chip">♥ قوانین خانوادگی شما</span>
+        <span class="chip">♦ بدون نیاز به اینترنت</span>
+        <span class="chip">♣ مربی و تمرین موقعیت</span>
+      </div>
     </div>`;
 
   const tablesHtml = App.tables.length ? `
@@ -128,10 +151,11 @@ export function renderHome(el: HTMLElement): void {
   el.innerHTML = `
     ${continueHtml}
     <div class="menu-grid">
-      <button class="menu-item" data-action="new-game"><span class="ic">♠</span>بازی جدید</button>
-      <button class="menu-item" data-action="practice-shortcut"><span class="ic">▶</span>تمرین با ربات‌ها</button>
-      <button class="menu-item" data-action="import-file"><span class="ic">⇪</span>ورود فایل (JSON)</button>
-      <button class="menu-item" data-action="nav" data-target="settings"><span class="ic">⚙</span>تنظیمات</button>
+      <button class="menu-item" data-action="new-game"><span class="ic">♠</span>بازی جدید<span class="mi-desc">میز تازه با قوانین شما</span></button>
+      <button class="menu-item" data-action="practice-shortcut"><span class="ic">▶</span>تمرین با ربات‌ها<span class="mi-desc">دست‌گرمی بدون مسابقه</span></button>
+      <button class="menu-item" data-action="nav" data-target="coach"><span class="ic">✦</span>مربی و پیشرفت<span class="mi-desc">نقاط ضعف و تمرین موقعیت</span></button>
+      <button class="menu-item" data-action="import-file"><span class="ic">⇪</span>ورود فایل (JSON)<span class="mi-desc">بازیابی پشتیبان</span></button>
+      <button class="menu-item" data-action="nav" data-target="settings"><span class="ic">⚙</span>تنظیمات<span class="mi-desc">نمایش و بودجهٔ تحلیل</span></button>
     </div>
     ${m ? `<div class="btn-row" style="margin-bottom:12px">
       <button class="btn" data-action="export-match">خروجی پشتیبان این بازی</button>
@@ -587,12 +611,35 @@ function decisionReviewHTML(m: MatchState): string {
         <text x="${W - 8}" y="${H - 4}" font-size="9" fill="var(--muted)" text-anchor="end">۱۰۰٪</text>
       </svg>`;
   }
-  const rows = withRegret.map((r) => `
+  const rows = withRegret.map((r) => {
+    let cls: ReturnType<typeof classifyMistake> | null = null;
+    if (r.chosenCardId !== null && r.bestCardId !== null && r.regret !== null && m.trump !== null) {
+      let playsBefore: { seat: number; cardId: number }[] = [];
+      if (r.roundNumber === m.roundNumber) {
+        const trick = m.tricks[r.trickIndex];
+        if (trick) {
+          const idx = trick.plays.findIndex((p) => p.seat === m.userSeat);
+          if (idx > 0) playsBefore = trick.plays.slice(0, idx).map((p) => ({ seat: p.seat, cardId: p.cardId }));
+        }
+      }
+      cls = classifyMistake({
+        chosenCardId: r.chosenCardId, bestCardId: r.bestCardId, regret: r.regret,
+        trump: m.trump, leadSuit: playsBefore.length ? Math.floor(playsBefore[0].cardId / 13) : null,
+        userSeat: m.userSeat, nPlayers: m.config.nPlayers, playsBefore,
+      });
+    }
+    const drill = findDrillByMoment(r.roundNumber, r.trickIndex);
+    return `
     <div class="switch-row">
       <div>دور ${fa(r.roundNumber)}، دست ${fa(r.trickIndex + 1)}: شما <b>${r.chosenCardId !== null ? esc(cardNameFa(r.chosenCardId)) : '—'}</b> زدید
-        ${r.bestCardId !== null && r.bestCardId !== r.chosenCardId ? `• پیشنهاد همان لحظه: <b>${esc(cardNameFa(r.bestCardId))}</b>` : '• مطابق پیشنهاد'}</div>
-      <span class="chip ${(r.regret ?? 0) > 0.08 ? 'estimate' : ''}">${(r.regret ?? 0) > 0.005 ? `اختلاف تخمینی ${fa(Math.round((r.regret ?? 0) * 100))} واحد درصد` : 'هم‌سطح'}</span>
-    </div>`).join('');
+        ${r.bestCardId !== null && r.bestCardId !== r.chosenCardId ? `• پیشنهاد همان لحظه: <b>${esc(cardNameFa(r.bestCardId))}</b>` : '• مطابق پیشنهاد'}
+        ${cls && cls.kind !== 'minor' ? `<div class="desc" style="margin-top:3px"><span class="chip estimate">${esc(cls.labelFa)}</span> ${esc(cls.tipFa)}</div>` : ''}</div>
+      <span class="btn-row" style="flex:none">
+        <span class="chip ${(r.regret ?? 0) > 0.08 ? 'estimate' : ''}">${(r.regret ?? 0) > 0.005 ? `اختلاف تخمینی ${fa(Math.round((r.regret ?? 0) * 100))} واحد درصد` : 'هم‌سطح'}</span>
+        ${drill ? `<button class="btn" data-action="drill-open" data-id="${esc(drill.id)}">تمرین این موقعیت</button>` : ''}
+      </span>
+    </div>`;
+  }).join('');
   return `<div class="card-panel"><h3 style="margin-top:0">بازبینی تصمیم‌های شما</h3>
     <p class="muted" style="font-size:13px">فقط اختلاف ارزشِ تخمینیِ لحظهٔ تصمیم؛ باختن یک دست به‌تنهایی اشتباه نیست و اطلاعاتِ بعدی به گذشته نشت نمی‌کند.</p>
     ${trend}${rows}</div>`;
@@ -624,10 +671,25 @@ export function renderReport(el: HTMLElement): void {
   const ended = m.phase === 'match-ended';
   el.innerHTML = `
     <h2 style="margin-top:2px">${ended ? 'پایان مسابقه' : 'پایان دور'} ${fa(m.roundNumber)}</h2>
-    ${result ? `<div class="card-panel">
-      <p style="margin-top:0"><b>${result.kind === 'draw' ? 'تساوی رتبهٔ اول' : `برد ${esc(teamLabel(result.winningTeam!, m.players, m.config.nPlayers))}`}</b>
-      ${result.pointsKind === 'kat' ? '— کت' : result.pointsKind === 'hakimKat' ? '— حاکم‌کتی' : result.pointsKind === 'normal' ? '— برد عادی' : ''}</p>
-      <p class="muted">${esc(result.reasonFa)}</p>
+    ${result ? `<div class="report-hero">
+      <div style="display:flex;gap:14px;align-items:center">
+        <span class="rh-trophy" aria-hidden="true">${result.kind === 'draw' ? '🤝' : '🏆'}</span>
+        <div>
+          <div class="rh-title">${result.kind === 'draw' ? 'تساوی رتبهٔ اول' : `برد ${esc(teamLabel(result.winningTeam!, m.players, m.config.nPlayers))}`}
+          ${result.pointsKind === 'kat' ? '— کت' : result.pointsKind === 'hakimKat' ? '— حاکم‌کتی' : result.pointsKind === 'normal' ? '— برد عادی' : ''}</div>
+          <p class="muted" style="margin:4px 0 0">${esc(result.reasonFa)}</p>
+        </div>
+      </div>
+      <div>
+        ${m.scores.map((sc, t) => `
+          <div class="scorebar-row">
+            <span class="sb-label">${esc(teamLabel(t, m.players, m.config.nPlayers))}</span>
+            <span class="sb-val">${fa(sc)} / ${fa(m.config.rules.targetScore)}</span>
+            <span class="scorebar"><i style="width:${Math.min(100, Math.round((sc / Math.max(1, m.config.rules.targetScore)) * 100))}%"></i></span>
+          </div>`).join('')}
+      </div>
+    </div>
+    <div class="card-panel">
       <table class="data"><thead><tr><th>تیم</th><th>دست‌های این دور</th><th>امتیاز این دور</th><th>امتیاز مسابقه</th></tr></thead><tbody>${teamRows}</tbody></table>
       ${!ended ? `<p>حاکم دور بعد: <b>${esc(playerName(m.nextHakimSeat ?? m.hakimSeat))}</b> ${result.kind === 'draw' ? '(در تساوی ثابت می‌ماند)' : ''}</p>` : `
       <p>برندهٔ مسابقه: <b>${esc(teamLabel(m.matchWinnerTeam!, m.players, m.config.nPlayers))}</b></p>`}

@@ -1,7 +1,7 @@
 // ─── تست مرورگری واقعی (Playwright/Chromium) ─────────────────────────
 // اجرا در CI یا محلی: BASE_URL=http://127.0.0.1:8899/hokmyar/ node scripts/e2e.mjs
 // اسکرین‌شات‌ها در test-results/ ذخیره می‌شوند؛ خطای JS یا شبکهٔ ناموفق = شکست تست.
-import { chromium } from 'playwright';
+import { chromium, firefox, webkit } from 'playwright';
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 
 const BASE = process.env.E2E_BASE_URL ?? 'http://127.0.0.1:8899/hokmyar/';
@@ -19,13 +19,17 @@ function log(msg) {
   try { appendFileSync(`${OUT}/e2e-log.txt`, `${msg}\n`); } catch { /* noop */ }
 }
 
-const browser = await chromium.launch({ headless: true });
-const ctx = await browser.newContext({
-  viewport: { width: 412, height: 915 },
-  isMobile: true,
-  hasTouch: true,
-  userAgent: 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36',
-});
+const BROWSER_NAME = process.env.E2E_BROWSER ?? 'chromium';
+const launcher = BROWSER_NAME === 'firefox' ? firefox : BROWSER_NAME === 'webkit' ? webkit : chromium;
+const browser = await launcher.launch({ headless: true });
+const ctx = await browser.newContext(BROWSER_NAME === 'firefox'
+  ? { viewport: { width: 412, height: 915 }, hasTouch: true }
+  : {
+      viewport: { width: 412, height: 915 },
+      isMobile: true,
+      hasTouch: true,
+      userAgent: 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36',
+    });
 const page = await ctx.newPage();
 page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
 page.on('pageerror', (e) => pageErrors.push(String(e)));
@@ -186,6 +190,39 @@ try {
   await shot('11-settings-light');
   await page.click('[data-action="toggle-theme"]');
 
+  // مربی: درجه، نقاط ضعف و تمرین موقعیت واقعی (اگر تصمیمی ذخیره شده باشد)
+  await page.goto(`${BASE}#/coach`, { waitUntil: 'commit' }).catch(() => undefined);
+  await page.waitForTimeout(700);
+  await waitText(['مربی حکم‌یار']);
+  log('صفحهٔ مربی باز شد');
+  await shot('17-coach');
+  const drillBtn = page.locator('[data-action="drill-open"]').first();
+  if ((await drillBtn.count()) > 0) {
+    await drillBtn.click();
+    await page.waitForTimeout(600);
+    await shot('18-drill');
+    const pick = page.locator('[data-action="drill-pick"]:not([disabled])').first();
+    if ((await pick.count()) > 0) {
+      await pick.click();
+      await page.waitForTimeout(500);
+      await shot('19-drill-verdict');
+      log('تمرین موقعیت: انتخاب کارت و داوری مربی امتحان شد');
+    }
+    await page.click('[data-action="modal-close"]').catch(() => undefined);
+    await page.waitForTimeout(300);
+  } else {
+    log('موقعیت تمرینی ذخیره نشده بود (بدون تحلیل در حرکت‌ها)؛ رد کردن اجرای تمرین');
+  }
+
+  // نمای دسکتاپِ میز زنده (دو ستون ≥۹۰۰px) با همان مسابقهٔ در جریان
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(`${BASE}#/live`, { waitUntil: 'commit' }).catch(() => undefined);
+  await page.waitForTimeout(900);
+  await shot('22-desktop-live');
+  log('اسکرین‌شات: 22-desktop-live');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(300);
+
   // ماندگاری پس از بارگذاری مجدد: وضعیت مسابقه از ذخیره‌سازی برمی‌گردد و مجموع کارت‌ها ثابت می‌ماند
   await page.goto(`${BASE}#/live`, { waitUntil: 'commit' });
   await page.waitForTimeout(500);
@@ -218,6 +255,19 @@ try {
   await page2.screenshot({ path: `${OUT}/14-desktop-settings.png`, animations: 'disabled' });
   log('اسکرین‌شات: 14-desktop-settings');
   await ctx2.close();
+
+  // نمای تبلت (۸۳۴px): خانه و مربی
+  const ctxT = await browser.newContext({ viewport: { width: 834, height: 1112 } });
+  const pageT = await ctxT.newPage();
+  await pageT.goto(BASE, { waitUntil: 'networkidle', timeout: 30000 });
+  await pageT.waitForTimeout(700);
+  await pageT.screenshot({ path: `${OUT}/20-tablet-home.png`, animations: 'disabled' });
+  log('اسکرین‌شات: 20-tablet-home');
+  await pageT.goto(`${BASE}#/coach`, { waitUntil: 'commit' });
+  await pageT.waitForTimeout(700);
+  await pageT.screenshot({ path: `${OUT}/21-tablet-coach.png`, animations: 'disabled' });
+  log('اسکرین‌شات: 21-tablet-coach');
+  await ctxT.close();
 
   // ─── مسابقهٔ کامل از ابتدا تا پایان ────────────────────────────────
   // بین حرکت‌ها فازهای میانی (گزارش دور، انتخاب حکم، ثبت دست تازه) خودکار رد می‌شوند.

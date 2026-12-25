@@ -10,12 +10,13 @@ import {
   buildObservable, tacticalMove, type PolicyCtx, type Recommendation,
 } from './core/ai';
 import {
-  App, BUDGET_MS, addArchive, cardHTML, closeModal, commit, confirmModal, esc, fa,
+  App, BUDGET_MS, addArchive, addDrill, cardHTML, closeModal, commit, confirmModal, esc, fa,
   isModalOpen, openModal, pct, playerName, redoLast, runAnalysis, suitName, suitSymbol,
   toast, undoLast, vibrate,
   type Settings,
 } from './ui-common';
 import { behaviorStats, playerBounds, trumpRemainingBounds } from './core/inference';
+import { coachTipForMoment, type DrillPosition } from './core/coach';
 import { initPracticeDeal, teamLabel } from './ui-setup';
 
 const RANK_GROUPS: number[][] = [[12, 11, 10, 9], [8, 7, 6, 5], [4, 3, 2, 1], [0]];
@@ -48,6 +49,34 @@ export async function attemptPlay(seat: number, cardId: number, opts: { violatio
     violationAccepted = true;
   }
   const recSnap = seat === m.userSeat ? App.rec.rec : null;
+  // ذخیرهٔ موقعیتِ تمرینِ مربی: نمای لحظه‌ای پیش از بازی (بدون هیچ کارت پنهانی)
+  let pendingDrill: DrillPosition | null = null;
+  if (recSnap && recSnap.best !== null && recSnap.options.length >= 2) {
+    const obs = buildObservable(m);
+    if (obs) {
+      const opts = recSnap.options.slice(0, 6).map((o) => ({ cardId: o.cardId, matchValue: o.matchValue, roundWinProb: o.roundWinProb }));
+      const bestOpt = opts.find((o) => o.cardId === recSnap.best);
+      const chosenOpt = opts.find((o) => o.cardId === cardId);
+      pendingDrill = {
+        id: `${m.tableId}-${m.createdAt}-r${m.roundNumber}-t${m.tricks.length}-e${m.events.length}`,
+        at: Date.now(),
+        obs,
+        bestCardId: recSnap.best,
+        chosenCardId: cardId,
+        regret: bestOpt && chosenOpt ? Math.max(0, bestOpt.matchValue - chosenOpt.matchValue) : cardId === recSnap.best ? 0 : null,
+        options: opts,
+        explanationFa: recSnap.explanationFa,
+        reasonShortFa: recSnap.reasonShortFa,
+        riskFa: recSnap.riskFa,
+        confidenceTier: recSnap.confidenceTier,
+        samples: recSnap.samples,
+        roundNumber: m.roundNumber,
+        trickIndex: m.tricks.length,
+        attempts: 0,
+        correct: 0,
+      };
+    }
+  }
   const ok = commit((s) => {
     if (seat === s.userSeat && recSnap) {
       recordEvent(s, 'recommendation-shown', {
@@ -59,6 +88,7 @@ export async function attemptPlay(seat: number, cardId: number, opts: { violatio
     playCard(s, seat, cardId, { violationAccepted, source: s.practice && seat !== s.userSeat ? 'practice-bot' : 'user-entry' });
   });
   if (!ok) return false;
+  if (pendingDrill) addDrill(pendingDrill);
   vibrate();
   App.quickSuit = null;
   const after = App.match!;
@@ -243,7 +273,7 @@ export function renderLive(el: HTMLElement): void {
       ${m.hakimSeat === p.seat ? '♛' : ''}${isTurn ? ' • نوبت' : ''}</button>`;
   }).join('');
 
-  const teamPills = m.scores.map((sc, t) => `<span class="score-pill" title="${esc(teamLabel(t, m.players, m.config.nPlayers))}">${esc(teamLabel(t, m.players, m.config.nPlayers).split('+')[0].trim())}: ${fa(sc)}</span>`).join('');
+  const teamPills = m.scores.map((sc, t) => `<span class="score-pill" title="${esc(teamLabel(t, m.players, m.config.nPlayers))}">${esc(teamLabel(t, m.players, m.config.nPlayers).split('+')[0].trim())}: ${fa(sc)} • دست ${fa(m.tricksByTeam[t])}</span>`).join('');
 
   el.innerHTML = `
     <div class="live-statusbar" role="status" aria-label="وضعیت دست و دور">
@@ -259,7 +289,7 @@ export function renderLive(el: HTMLElement): void {
       <button class="btn" data-action="redo" ${App.redoStack.length ? '' : 'disabled'}>بازگردانی ↪</button>
       <button class="btn" data-action="nav" data-target="analysis">تحلیل و معلوم‌ها</button>
       <button class="btn" data-action="nav" data-target="history">تاریخچه</button>
-      <button class="btn" data-action="live-menu" aria-label="منوی میز">⋯</button>
+      <button class="btn" data-action="live-menu" style="flex:none;padding-inline:16px" aria-label="منوی میز">⋯</button>
     </div>
     <div class="live-grid">
       <div>
@@ -343,8 +373,20 @@ function renderMyPanel(m: MatchState): string {
     recHtml = `<div class="rec-card"><div class="rec-info"><b>کارتتان را انتخاب کنید</b><div class="muted" style="font-size:13px">کارت‌های مجاز روشن‌اند.</div></div></div>`;
   }
 
+  const playsNow = m.currentTrick?.plays ?? [];
+  const tip = m.trump !== null ? coachTipForMoment({
+    plays: playsNow,
+    trump: m.trump,
+    userSeat: m.userSeat,
+    nPlayers: m.config.nPlayers,
+    legalCardIds: [...legal],
+    voidSuits: voidSuits(m).map((v) => [...v]),
+    leader: leaderSeat(m),
+  }) : null;
+
   return `<div class="my-panel">
     <h3 style="margin-top:0">نوبت شما</h3>
+    ${tip ? `<div class="coach-tip" role="note"><span class="coach-tip-ic" aria-hidden="true">✦</span><span><b>نکتهٔ مربی:</b> ${esc(tip)}</span></div>` : ''}
     ${recHtml}
     ${bySuit || '<p class="muted">دستی در دست نیست.</p>'}
     <p class="muted" style="font-size:12px">${lead !== null ? `باید از زمینهٔ ${suitName(lead)} بدهید (بالاتر زدن اجباری نیست).` : 'شروع دست با شماست؛ هر کارتی مجاز است.'}</p>
@@ -688,6 +730,7 @@ export function openLiveMenu(): void {
     <div style="display:flex;flex-direction:column;gap:10px">
       <button class="btn" data-action="menu-nav" data-target="analysis">تحلیل و کارت‌های معلوم</button>
       <button class="btn" data-action="menu-nav" data-target="history">تاریخچه و اصلاح حرکت</button>
+      <button class="btn" data-action="menu-nav" data-target="coach">مربی، پیشرفت و تمرین موقعیت‌ها</button>
       <button class="btn" data-action="open-discards-edit">ویرایش حذفی‌های معلوم</button>
       <button class="btn" data-action="export-match">خروجی پشتیبان (JSON)</button>
       <button class="btn" data-action="menu-nav" data-target="settings">تنظیمات نمایش و بودجهٔ تحلیل</button>

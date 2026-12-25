@@ -11,6 +11,7 @@ import {
   renderSettings, renderSetup, renderTrump, setupActions, syncDraftNames,
 } from './ui-setup';
 import { liveActions, renderAnalysis, renderHistory, renderLive, scheduleBots } from './ui-live';
+import { coachActions, renderCoach } from './ui-coach';
 import { parseFaInt } from './ui-common';
 
 const RENDERERS: Record<string, (el: HTMLElement) => void> = {
@@ -23,6 +24,7 @@ const RENDERERS: Record<string, (el: HTMLElement) => void> = {
   history: renderHistory,
   report: renderReport,
   settings: renderSettings,
+  coach: renderCoach,
 };
 
 const archivedKeys = new Set<string>();
@@ -90,6 +92,7 @@ App.onStateChanged = () => {
 const ALL_ACTIONS: Record<string, (el: HTMLElement) => void | Promise<void>> = {
   ...setupActions,
   ...liveActions,
+  ...coachActions,
   'back': () => {
     if (isModalOpen()) { closeModal(); return; }
     if (App.view === 'live' || App.view === 'analysis' || App.view === 'history') { show('live'); return; }

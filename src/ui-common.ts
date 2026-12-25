@@ -7,6 +7,7 @@ import {
   clearActiveMatch, listTables, loadActiveMatch, saveActiveMatch, saveTableTemplate,
   type SavedTable,
 } from './core/storage';
+import type { DrillPosition } from './core/coach';
 
 export interface Settings {
   theme: 'dark' | 'light';
@@ -132,9 +133,54 @@ export function removeArchive(idx: number): void {
   persistArchive();
 }
 
+// ─── تمرین‌های مربی: موقعیت‌های واقعیِ تصمیم‌های خودتان ──────────────
+// هر موقعیت فقط نمای لحظه‌ایِ همان تصمیم است (بدون کارت پنهان)؛ روی همین
+// مرورگر می‌ماند و با پاک‌کردن داده‌ها حذف می‌شود.
+
+export const AppDrills = {
+  list: [] as DrillPosition[],
+};
+
+function persistDrills(): void {
+  try { localStorage.setItem('hokmyar-drills', JSON.stringify(AppDrills.list.slice(0, 24))); } catch { /* پر شده */ }
+}
+
+export function loadDrills(): void {
+  try {
+    const raw = localStorage.getItem('hokmyar-drills');
+    const parsed = raw ? (JSON.parse(raw) as DrillPosition[]) : [];
+    AppDrills.list = Array.isArray(parsed) ? parsed.filter((d) => d && d.obs && Array.isArray(d.obs.userHand)) : [];
+  } catch { AppDrills.list = []; }
+}
+
+export function addDrill(d: DrillPosition): void {
+  if (AppDrills.list.some((x) => x.id === d.id)) return;
+  AppDrills.list = [d, ...AppDrills.list];
+  // موقعیت‌های اشتباهِ معنادار نگه داشته شوند؛ سقف ۲۴، قدیمی‌ترینِ کم‌اهمیت‌تر حذف می‌شود
+  if (AppDrills.list.length > 24) {
+    const scored = AppDrills.list.map((x, i) => ({ x, i, score: (x.regret ?? 0) * 10 - i * 0.01 }));
+    scored.sort((a, b) => b.score - a.score);
+    AppDrills.list = scored.slice(0, 24).map((s) => s.x).sort((a, b) => b.at - a.at);
+  }
+  persistDrills();
+}
+
+export function recordDrillAttempt(id: string, correct: boolean): void {
+  const d = AppDrills.list.find((x) => x.id === id);
+  if (!d) return;
+  d.attempts++;
+  if (correct) d.correct++;
+  persistDrills();
+}
+
+export function findDrillByMoment(roundNumber: number, trickIndex: number): DrillPosition | undefined {
+  return AppDrills.list.find((x) => x.roundNumber === roundNumber && x.trickIndex === trickIndex);
+}
+
 export async function bootStorage(): Promise<void> {
   App.tables = await listTables().catch(() => []);
   loadArchive();
+  loadDrills();
   App.match = await loadActiveMatch().catch(() => null);
 }
 
