@@ -7,7 +7,7 @@ import {
   recordEvent, setKnownCards, voidSuits, type MatchState,
 } from './core/engine';
 import {
-  buildObservable, tacticalMove, type PolicyCtx, type Recommendation,
+  buildObservable, tacticalMove, tacticalMoveV3, type PolicyCtx, type Recommendation,
 } from './core/ai';
 import {
   App, BUDGET_MS, addArchive, addDrill, cardHTML, closeModal, commit, confirmModal, esc, fa,
@@ -119,19 +119,20 @@ function policyCtxFor(s: MatchState, seat: number): PolicyCtx {
 async function computeBotMove(s: MatchState, seat: number): Promise<number> {
   const hand = [...(s.practice?.hands[seat] ?? [])];
   const ctx = policyCtxFor(s, seat);
-  if (!s.practice?.botSmart) return tacticalMove(hand, ctx);
+  if (!s.practice?.botSmart) return tacticalMoveV3(hand, ctx);
   try {
     const fake = structuredClone(s) as MatchState;
     fake.userSeat = seat;
     fake.userHand = [...hand];
     const obs = buildObservable(fake);
-    if (!obs) return tacticalMove(hand, ctx);
+    if (!obs) return tacticalMoveV3(hand, ctx);
     const rec = await runAnalysis<Recommendation>('recommend', {
       observable: obs, budgetMs: 350, seed: hashNum(JSON.stringify(hand) + s.events.length), useExactEndgame: false,
+      algorithm: App.settings.algorithm === 'pimc2' ? 'pimc2' : 'pimc',
     }, 3000);
     if (rec.best !== null && hand.includes(rec.best)) return rec.best;
   } catch { /* سقوط به تاکتیکی */ }
-  return tacticalMove(hand, ctx);
+  return tacticalMoveV3(hand, ctx);
 }
 
 function hashNum(s: string): number { return Math.abs(parseInt(hashKey(s), 10)) || 1; }
@@ -208,8 +209,8 @@ function seatPos(seat: number, m: MatchState): { x: number; y: number } {
   const n = m.config.nPlayers;
   const k = (seat - m.userSeat + n) % n;
   const ang = (k / n) * Math.PI * 2;
-  const rx = n > 6 ? 38 : 34;
-  const ry = 39;
+  const rx = n > 6 ? 35 : 29;
+  const ry = 35;
   return { x: 50 + rx * Math.sin(ang), y: 50 + ry * Math.cos(ang) };
 }
 
@@ -230,7 +231,7 @@ export function renderLive(el: HTMLElement): void {
   const winnerNow = plays.length && m.trump !== null ? trickWinner(plays, m.trump) : null;
   const voids = voidSuits(m);
   const caps = capacities(m);
-  const trickNo = m.tricks.length + (plays.length ? 1 : 0);
+  const trickNo = Math.min(d.handSize, m.tricks.length + 1);
   const partner = partnerSeat(m.userSeat, m.config.nPlayers);
 
   const seatChips = m.players.map((p) => {
@@ -257,12 +258,12 @@ export function renderLive(el: HTMLElement): void {
 
   const playedCards = plays.map((p) => {
     const pos = seatPos(p.seat, m);
-    const x = pos.x + (50 - pos.x) * 0.5;
-    const y = pos.y + (50 - pos.y) * 0.5;
+    const x = pos.x + (50 - pos.x) * 0.6;
+    const y = pos.y + (50 - pos.y) * 0.6;
     const isWin = winnerNow === p.seat;
     return `<button type="button" class="table-play" style="left:${x}%;top:${y}%" data-action="table-card" data-seat="${p.seat}"
       aria-label="${esc(playerName(p.seat))}: ${esc(cardNameFa(p.cardId))}${isWin ? '، برندهٔ فعلی' : ''} (لمس برای اصلاح)">
-      ${cardHTML(p.cardId, { size: 'lg', extraClass: isWin ? '' : '' })}${isWin ? '<span class="badge hakim" style="display:block;text-align:center">♛</span>' : ''}</button>`;
+      ${cardHTML(p.cardId, { size: 'lg', extraClass: isWin ? 'winner-card' : '' })}${isWin ? '<span class="badge hakim" style="display:block;text-align:center">♛ برندهٔ دست</span>' : ''}</button>`;
   }).join('');
 
   const strip = m.players.map((p) => {
@@ -294,7 +295,7 @@ export function renderLive(el: HTMLElement): void {
     <div class="live-grid">
       <div>
         <div class="felt" aria-label="میز بازی">
-          <div class="table-center">
+          <div class="table-center${plays.length ? ' center-mini' : ''}">
             ${m.trump !== null ? `<span class="trump-big suit-${m.trump}">${suitSymbol(m.trump)} ${suitName(m.trump)}</span>` : ''}
             <span class="badge">${plays.length ? 'دست در جریان' : 'آغاز دست بعد'}</span>
           </div>
@@ -332,8 +333,10 @@ function renderMyPanel(m: MatchState): string {
       const isBest = bestCard === c;
       return `<button type="button" class="playing-card suit-${su}${isLegal ? '' : ' illegal'}${isBest ? ' legal-rec' : ''}" data-action="my-card" data-card="${c}" ${isLegal ? '' : 'disabled'}
         aria-label="${esc(cardNameFa(c))}${isBest ? '، پیشنهاد حکم‌یار' : ''}${isLegal ? '' : '، نامجاز در این زمینه'}" style="--card-w:${App.settings.bigText ? 52 : 44}px">
+        <span class="corner corner-t" aria-hidden="true">${rankLabel(c % 13)}<i>${suitSymbol(su as Suit)}</i></span>
         <span class="rk">${rankLabel(c % 13)}</span>
-        <span class="sym">${suitSymbol(su as Suit)}</span></button>`;
+        <span class="sym">${suitSymbol(su as Suit)}</span>
+        <span class="corner corner-b" aria-hidden="true">${rankLabel(c % 13)}<i>${suitSymbol(su as Suit)}</i></span></button>`;
     }).join('');
     return `<div class="hand-group"><h4><span class="suit-${su}">${suitSymbol(su as Suit)} ${suitName(su as Suit)}</span>${lead === su ? '<span class="badge teamscore">زمینه</span>' : ''}${su === m.trump ? '<span class="badge hakim">حکم</span>' : ''}</h4><div class="hand-cards">${chips}</div></div>`;
   }).join('');
@@ -431,7 +434,7 @@ function renderOtherPanel(m: MatchState, seat: number): string {
         if (!cardPossibleForSeat(m, seat, id)) continue;
         const known = knownOthersHas(m, seat, id);
         buttons.push(`<button type="button" class="playing-card mini suit-${su}" data-action="other-card" data-card="${id}"
-          aria-label="${esc(cardNameFa(id))}${known ? '، نزد او معلوم است' : ''}"><span class="rk">${rankLabel(rankIdx)}</span><span class="sym">${suitSymbol(su as Suit)}</span></button>`);
+          aria-label="${esc(cardNameFa(id))}${known ? '، نزد او معلوم است' : ''}"><span class="corner corner-t" aria-hidden="true">${rankLabel(rankIdx)}<i>${suitSymbol(su as Suit)}</i></span><span class="rk">${rankLabel(rankIdx)}</span><span class="sym">${suitSymbol(su as Suit)}</span><span class="corner corner-b" aria-hidden="true">${rankLabel(rankIdx)}<i>${suitSymbol(su as Suit)}</i></span></button>`);
       }
     }
     return `<div class="quick-kb">${header}
@@ -443,7 +446,7 @@ function renderOtherPanel(m: MatchState, seat: number): string {
   const suitButtons = ([0, 1, 2, 3] as const).map((su) => {
     const isVoid = voids.includes(su);
     return `<button type="button" class="kb-suit-btn suit-${su}${qs === su ? ' active' : ''}${isVoid ? ' void-mark' : ''}" data-action="quick-suit" data-suit="${su}"
-      aria-label="خال ${suitName(su)}${isVoid ? '، قطعی خالی است' : ''}${qs === su ? '، انتخاب‌شده' : ''}">${suitSymbol(su)}<small>${suitName(su)}</small></button>`;
+      aria-label="خال ${suitName(su)}${isVoid ? '، قطعی خالی است' : ''}${qs === su ? '، انتخاب‌شده' : ''}${su === m.trump ? '، حکم' : ''}">${su === m.trump ? '<span class="kb-trump" aria-hidden="true">♛</span>' : ''}${suitSymbol(su)}<small>${suitName(su)}</small></button>`;
   }).join('');
 
   const rankButtons = RANK_GROUPS.map((group) => group.map((rankIdx) => {

@@ -229,7 +229,7 @@ document.addEventListener('change', (ev) => {
     return;
   }
   if (el.hasAttribute('data-setting-select')) {
-    const key = el.getAttribute('data-setting-select') as 'keyboardMode' | 'budget';
+    const key = el.getAttribute('data-setting-select') as 'keyboardMode' | 'budget' | 'algorithm';
     App.settings[key] = (el as HTMLSelectElement).value as never;
     persistSettings();
     if (key === 'budget') { App.rec.key = ''; }

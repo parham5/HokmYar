@@ -109,18 +109,26 @@ export function renderHome(el: HTMLElement): void {
       </div>
     </div>` : `
     <div class="hero-card">
-      <div class="hero-fan" aria-hidden="true"><span class="hf hf3">Q♦</span><span class="hf hf2">K♥</span><span class="hf hf1">A♠</span></div>
-      <span class="hero-eyebrow">♠ مشاور آفلاین میز حکم</span>
-      <div class="hero-title">حکم‌یار؛ حافظهٔ دومِ میز شما</div>
-      <p class="hero-lead">کارت‌ها را با یک یا دو لمس ثبت کنید؛ حکم‌یار خالی‌ها را قطعی استنتاج می‌کند، قدرت هر کارت را نشان می‌دهد و دلیل پیشنهادش را می‌گوید. همه‌چیز آفلاین روی همین گوشی می‌ماند.</p>
-      <div class="btn-row" style="max-width:420px">
-        <button class="btn gold-btn" data-action="new-game">شروع بازی</button>
-        <button class="btn ghost" data-action="practice-shortcut" style="color:#EFF6F1;border-color:rgba(255,255,255,.4)">تمرین با ربات‌ها</button>
-      </div>
-      <div class="hero-stats">
-        <span class="chip">♥ قوانین خانوادگی شما</span>
-        <span class="chip">♦ بدون نیاز به اینترنت</span>
-        <span class="chip">♣ مربی و تمرین موقعیت</span>
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <span class="hero-eyebrow">♠ مشاور آفلاین میز حکم</span>
+          <div class="hero-title">حکم‌یار؛ حافظهٔ دومِ میز شما</div>
+          <p class="hero-lead">کارت‌ها را با یک یا دو لمس ثبت کنید؛ حکم‌یار خالی‌ها را قطعی استنتاج می‌کند، قدرت هر کارت را نشان می‌دهد و دلیل پیشنهادش را می‌گوید. همه‌چیز آفلاین روی همین گوشی می‌ماند.</p>
+          <div class="btn-row" style="max-width:420px">
+            <button class="btn gold-btn" data-action="new-game">شروع بازی</button>
+            <button class="btn ghost" data-action="practice-shortcut" style="color:#EFF6F1;border-color:rgba(255,255,255,.4)">تمرین با ربات‌ها</button>
+          </div>
+          <div class="hero-stats">
+            <span class="chip">♥ قوانین خانوادگی شما</span>
+            <span class="chip">♦ بدون نیاز به اینترنت</span>
+            <span class="chip">♣ مربی و تمرین موقعیت</span>
+          </div>
+        </div>
+        <div class="hero-fan" aria-hidden="true">
+          <span class="hf hf1"><span class="hf-rk">A</span><span class="hf-sym">♠</span></span>
+          <span class="hf hf2"><span class="hf-rk">K</span><span class="hf-sym">♥</span></span>
+          <span class="hf hf3"><span class="hf-rk">Q</span><span class="hf-sym">♦</span></span>
+        </div>
       </div>
     </div>`;
 
@@ -181,11 +189,12 @@ export function renderSetup(el: HTMLElement): void {
     return `<div class="setup-seat" draggable="true" data-seat-row="${i}">
       <button class="mini-btn" data-action="seat-up" data-seat="${i}" aria-label="جابه‌جایی به بالا">↑</button>
       <button class="mini-btn" data-action="seat-down" data-seat="${i}" aria-label="جابه‌جایی به پایین">↓</button>
+      <span class="team-dot team-${team}" title="${partner >= 0 ? `تیم ${fa(team + 1)}` : `تیم ${fa(team + 1)} (مستقل)`}" aria-hidden="true"></span>
       <span class="badge" title="ترتیب بازی">${fa(i + 1)}</span>
       <input type="text" value="${esc(name)}" data-name-input="${i}" maxlength="40" aria-label="نام نفر ${fa(i + 1)}" />
       <button class="tag-btn ${dr.hakimSeat === i ? 'on-hakim' : ''}" data-action="seat-hakim" data-seat="${i}" aria-label="حاکم: ${esc(name)}">♛ حاکم</button>
       <button class="tag-btn ${dr.userSeat === i ? 'on-me' : ''}" data-action="seat-me" data-seat="${i}" aria-label="من: ${esc(name)}">من</button>
-      <span class="muted" style="font-size:12px">${partner >= 0 ? `یار: صندلی ${fa(partner + 1)}` : `تیم ${fa(team + 1)}`}</span>
+      <span class="chip seat-team-note">${partner >= 0 ? `یار: صندلی ${fa(partner + 1)}` : `تیم ${fa(team + 1)}`}</span>
     </div>`;
   }).join('');
 
@@ -195,20 +204,18 @@ export function renderSetup(el: HTMLElement): void {
       <div class="field"><label for="table-name">نام میز</label>
         <input type="text" id="table-name" value="${esc(dr.tableName)}" data-draft-text="tableName" maxlength="40" /></div>
       <div class="field"><label>تعداد نفرات (حداقل ۳)</label>
-        <div class="stepper">
+        <div class="stepper" role="group" aria-label="تعداد نفرات">
           <button class="step-btn" data-action="step-n" data-delta="-1" aria-label="کم کردن نفرات">−</button>
-          <span class="val">${fa(dr.nPlayers)}</span>
+          <input type="text" inputmode="numeric" value="${fa(dr.nPlayers)}" data-num-input="nPlayers" aria-label="تعداد نفرات با عدد" />
           <button class="step-btn" data-action="step-n" data-delta="1" aria-label="زیاد کردن نفرات">+</button>
-          <input type="text" inputmode="numeric" value="${fa(dr.nPlayers)}" data-num-input="nPlayers" style="max-width:100px" aria-label="تعداد نفرات با عدد" />
         </div>
         <div class="muted" style="font-size:13px">عدد فارسی یا لاتین هر دو پذیرفته می‌شود. سقفی جز ظرفیت دسته‌ها نیست.</div>
       </div>
       <div class="field"><label>تعداد دستهٔ کامل (حداقل ۱)</label>
-        <div class="stepper">
+        <div class="stepper" role="group" aria-label="تعداد دسته">
           <button class="step-btn" data-action="step-d" data-delta="-1" aria-label="کم کردن دسته">−</button>
-          <span class="val">${fa(dr.nDecks)}</span>
+          <input type="text" inputmode="numeric" value="${fa(dr.nDecks)}" data-num-input="nDecks" aria-label="تعداد دسته با عدد" />
           <button class="step-btn" data-action="step-d" data-delta="1" aria-label="زیاد کردن دسته">+</button>
-          <input type="text" inputmode="numeric" value="${fa(dr.nDecks)}" data-num-input="nDecks" style="max-width:100px" aria-label="تعداد دسته با عدد" />
         </div>
       </div>
       <div class="derived-box" aria-live="polite">
@@ -466,7 +473,7 @@ export function renderTrump(el: HTMLElement): void {
       <p>حاکم <b>${esc(playerName(m.hakimSeat))}</b> حکم را انتخاب کرده است. یک خال را انتخاب کنید:</p>
       <div class="trump-choices">
         ${([0, 1, 2, 3] as const).map((su) => `
-          <button class="trump-choice-btn suit-${su}" data-action="trump-pick" data-suit="${su}" aria-label="حکم ${SUIT_NAMES_FA[su]}">${SUIT_SYMBOLS[su]}<small>${SUIT_NAMES_FA[su]}</small></button>`).join('')}
+          <button class="trump-choice-btn suit-${su}" data-action="trump-pick" data-suit="${su}" aria-label="حکم ${SUIT_NAMES_FA[su]}"><span class="tc-sym" aria-hidden="true">${SUIT_SYMBOLS[su]}</span><span class="tc-name">${SUIT_NAMES_FA[su]}</span><span class="tc-hint">حکمِ اعلام‌شده</span></button>`).join('')}
       </div>
       <div class="card-panel" style="margin-top:14px">
         <p class="muted" style="margin-top:0">حکم می‌تواند هر چهار خال باشد، حتی اگر حاکم آن خال را ندارد.</p>
@@ -482,12 +489,16 @@ export function renderTrump(el: HTMLElement): void {
   const initial = m.userInitialCards ?? [];
   const eligible = m.practice ? isPracticeDehlokam(m) : userDehlokamEligible(m);
   const advice = App.trumpAdvice;
+  const maxTricks = advice ? Math.max(0.1, ...advice.options.map((o) => o.expectedTricks)) : 0;
   const suitButtons = ([0, 1, 2, 3] as const).map((su) => {
     const opt = advice?.options.find((o) => o.suit === su);
     const rec = advice && advice.best === su;
-    return `<button class="trump-choice-btn suit-${su}${rec ? ' rec' : ''}" data-action="trump-pick" data-suit="${su}" aria-label="حکم ${SUIT_NAMES_FA[su]}">
-      ${SUIT_SYMBOLS[su]}<small>${SUIT_NAMES_FA[su]}${opt ? ` • تخمین ${fa(Math.round(opt.expectedTricks * 10) / 10)} دست تیم حاکم` : ''}</small>
-      ${rec ? '<small class="mint">پیشنهاد حکم‌یار</small>' : ''}
+    const bar = opt ? `<span class="tc-bar" role="img" aria-label="${fa(Math.round(opt.expectedTricks * 10) / 10)} دست تخمینی"><i style="width:${Math.max(4, Math.round((opt.expectedTricks / maxTricks) * 100))}%"></i></span>` : '';
+    return `<button class="trump-choice-btn suit-${su}${rec ? ' rec' : ''}" data-action="trump-pick" data-suit="${su}" aria-label="حکم ${SUIT_NAMES_FA[su]}${opt ? `، تخمین ${fa(Math.round(opt.expectedTricks * 10) / 10)} دست تیم حاکم` : ''}">
+      <span class="tc-sym" aria-hidden="true">${SUIT_SYMBOLS[su]}</span><span class="tc-name">${SUIT_NAMES_FA[su]}</span>
+      ${bar}
+      ${opt ? `<small class="tc-est">تخمین ${fa(Math.round(opt.expectedTricks * 10) / 10)} دست تیم حاکم</small>` : '<small class="tc-est">در حال مقایسهٔ خال‌ها…</small>'}
+      ${rec ? '<small class="tc-rec">♛ پیشنهاد حکم‌یار</small>' : ''}
     </button>`;
   }).join('');
 
@@ -783,6 +794,12 @@ export function renderSettings(el: HTMLElement): void {
           <option value="max" ${s.budget === 'max' ? 'selected' : ''}>حداکثر (۲–۵ ثانیه)</option>
         </select>
         <div class="muted" style="font-size:13px">این‌ها سقف‌اند، نه تأخیر اجباری. حرکت یکتا بی‌درنگ داده می‌شود.</div></div>
+      <div class="field"><label for="algo-sel">موتور تحلیل (آزمایشی)</label>
+        <select id="algo-sel" data-setting-select="algorithm">
+          <option value="pimc" ${s.algorithm !== 'pimc2' ? 'selected' : ''}>PIMC — پیش‌فرض اثبات‌شده</option>
+          <option value="pimc2" ${s.algorithm === 'pimc2' ? 'selected' : ''}>PIMC2 — آزمایشی (بدون برتری معنادار در سنجش‌ها)</option>
+        </select>
+        <div class="muted" style="font-size:13px">در سنجش‌های جفت‌شده PIMC2 روی PIMC برتری معنادار نداشت؛ پیش‌فرض PIMC می‌ماند و PIMC2 برای آزمون کاربر در دسترس است.</div></div>
     </div>
     <div class="card-panel">
       <h3>داده‌ها</h3>

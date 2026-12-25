@@ -1,0 +1,536 @@
+{
+  "generatedAt": "2026-12-25T18:39:36.668Z",
+  "args": {
+    "deals": 20,
+    "budget": 250,
+    "seedBase": 860001,
+    "out": "docs/trump-benchmark.json"
+  },
+  "elapsedMs": 9850,
+  "summary": {
+    "heuristic": {
+      "played": 20,
+      "avgHakimTricks": 3.95,
+      "roundWinRate": 0.45,
+      "avgPoints": 0.45,
+      "pairedBestCount": 19
+    },
+    "advise-v1": {
+      "played": 20,
+      "avgHakimTricks": 4,
+      "roundWinRate": 0.45,
+      "avgPoints": 0.45,
+      "pairedBestCount": 1
+    },
+    "advise-v2": {
+      "played": 20,
+      "avgHakimTricks": 4,
+      "roundWinRate": 0.45,
+      "avgPoints": 0.45,
+      "pairedBestCount": 0
+    }
+  },
+  "rows": [
+    {
+      "deal": 0,
+      "nPlayers": 4,
+      "hakimSeat": 0,
+      "fCards": 5,
+      "heuristic": {
+        "trump": 2,
+        "hakimTricks": 7,
+        "roundWin": true,
+        "points": 1
+      },
+      "advise-v1": {
+        "trump": 2,
+        "hakimTricks": 7,
+        "roundWin": true,
+        "points": 1
+      },
+      "advise-v2": {
+        "trump": 2,
+        "hakimTricks": 7,
+        "roundWin": true,
+        "points": 1
+      },
+      "best": "heuristic"
+    },
+    {
+      "deal": 1,
+      "nPlayers": 6,
+      "hakimSeat": 1,
+      "fCards": 5,
+      "heuristic": {
+        "trump": 0,
+        "hakimTricks": 5,
+        "roundWin": true,
+        "points": 1
+      },
+      "advise-v1": {
+        "trump": 0,
+        "hakimTricks": 5,
+        "roundWin": true,
+        "points": 1
+      },
+      "advise-v2": {
+        "trump": 0,
+        "hakimTricks": 5,
+        "roundWin": true,
+        "points": 1
+      },
+      "best": "heuristic"
+    },
+    {
+      "deal": 2,
+      "nPlayers": 4,
+      "hakimSeat": 2,
+      "fCards": 5,
+      "heuristic": {
+        "trump": 3,
+        "hakimTricks": 7,
+        "roundWin": true,
+        "points": 1
+      },
+      "advise-v1": {
+        "trump": 3,
+        "hakimTricks": 7,
+        "roundWin": true,
+        "points": 1
+      },
+      "advise-v2": {
+        "trump": 3,
+        "hakimTricks": 7,
+        "roundWin": true,
+        "points": 1
+      },
+      "best": "heuristic"
+    },
+    {
+      "deal": 3,
+      "nPlayers": 6,
+      "hakimSeat": 3,
+      "fCards": 5,
+      "heuristic": {
+        "trump": 0,
+        "hakimTricks": 2,
+        "roundWin": false,
+        "points": 0
+      },
+      "advise-v1": {
+        "trump": 1,
+        "hakimTricks": 2,
+        "roundWin": false,
+        "points": 0
+      },
+      "advise-v2": {
+        "trump": 1,
+        "hakimTricks": 2,
+        "roundWin": false,
+        "points": 0
+      },
+      "best": "heuristic"
+    },
+    {
+      "deal": 4,
+      "nPlayers": 4,
+      "hakimSeat": 0,
+      "fCards": 5,
+      "heuristic": {
+        "trump": 3,
+        "hakimTricks": 7,
+        "roundWin": true,
+        "points": 1
+      },
+      "advise-v1": {
+        "trump": 3,
+        "hakimTricks": 7,
+        "roundWin": true,
+        "points": 1
+      },
+      "advise-v2": {
+        "trump": 3,
+        "hakimTricks": 7,
+        "roundWin": true,
+        "points": 1
+      },
+      "best": "heuristic"
+    },
+    {
+      "deal": 5,
+      "nPlayers": 6,
+      "hakimSeat": 5,
+      "fCards": 5,
+      "heuristic": {
+        "trump": 3,
+        "hakimTricks": 3,
+        "roundWin": false,
+        "points": 0
+      },
+      "advise-v1": {
+        "trump": 3,
+        "hakimTricks": 3,
+        "roundWin": false,
+        "points": 0
+      },
+      "advise-v2": {
+        "trump": 3,
+        "hakimTricks": 3,
+        "roundWin": false,
+        "points": 0
+      },
+      "best": "heuristic"
+    },
+    {
+      "deal": 6,
+      "nPlayers": 4,
+      "hakimSeat": 2,
+      "fCards": 5,
+      "heuristic": {
+        "trump": 3,
+        "hakimTricks": 7,
+        "roundWin": true,
+        "points": 1
+      },
+      "advise-v1": {
+        "trump": 3,
+        "hakimTricks": 7,
+        "roundWin": true,
+        "points": 1
+      },
+      "advise-v2": {
+        "trump": 3,
+        "hakimTricks": 7,
+        "roundWin": true,
+        "points": 1
+      },
+      "best": "heuristic"
+    },
+    {
+      "deal": 7,
+      "nPlayers": 6,
+      "hakimSeat": 1,
+      "fCards": 5,
+      "heuristic": {
+        "trump": 2,
+        "hakimTricks": 0,
+        "roundWin": false,
+        "points": 0
+      },
+      "advise-v1": {
+        "trump": 0,
+        "hakimTricks": 1,
+        "roundWin": false,
+        "points": 0
+      },
+      "advise-v2": {
+        "trump": 0,
+        "hakimTricks": 1,
+        "roundWin": false,
+        "points": 0
+      },
+      "best": "advise-v1"
+    },
+    {
+      "deal": 8,
+      "nPlayers": 4,
+      "hakimSeat": 0,
+      "fCards": 5,
+      "heuristic": {
+        "trump": 0,
+        "hakimTricks": 7,
+        "roundWin": true,
+        "points": 1
+      },
+      "advise-v1": {
+        "trump": 2,
+        "hakimTricks": 7,
+        "roundWin": true,
+        "points": 1
+      },
+      "advise-v2": {
+        "trump": 2,
+        "hakimTricks": 7,
+        "roundWin": true,
+        "points": 1
+      },
+      "best": "heuristic"
+    },
+    {
+      "deal": 9,
+      "nPlayers": 6,
+      "hakimSeat": 3,
+      "fCards": 5,
+      "heuristic": {
+        "trump": 0,
+        "hakimTricks": 5,
+        "roundWin": true,
+        "points": 1
+      },
+      "advise-v1": {
+        "trump": 0,
+        "hakimTricks": 5,
+        "roundWin": true,
+        "points": 1
+      },
+      "advise-v2": {
+        "trump": 0,
+        "hakimTricks": 5,
+        "roundWin": true,
+        "points": 1
+      },
+      "best": "heuristic"
+    },
+    {
+      "deal": 10,
+      "nPlayers": 4,
+      "hakimSeat": 2,
+      "fCards": 5,
+      "heuristic": {
+        "trump": 1,
+        "hakimTricks": 6,
+        "roundWin": false,
+        "points": 0
+      },
+      "advise-v1": {
+        "trump": 1,
+        "hakimTricks": 6,
+        "roundWin": false,
+        "points": 0
+      },
+      "advise-v2": {
+        "trump": 1,
+        "hakimTricks": 6,
+        "roundWin": false,
+        "points": 0
+      },
+      "best": "heuristic"
+    },
+    {
+      "deal": 11,
+      "nPlayers": 6,
+      "hakimSeat": 5,
+      "fCards": 5,
+      "heuristic": {
+        "trump": 0,
+        "hakimTricks": 4,
+        "roundWin": true,
+        "points": 1
+      },
+      "advise-v1": {
+        "trump": 0,
+        "hakimTricks": 4,
+        "roundWin": true,
+        "points": 1
+      },
+      "advise-v2": {
+        "trump": 0,
+        "hakimTricks": 4,
+        "roundWin": true,
+        "points": 1
+      },
+      "best": "heuristic"
+    },
+    {
+      "deal": 12,
+      "nPlayers": 4,
+      "hakimSeat": 0,
+      "fCards": 5,
+      "heuristic": {
+        "trump": 2,
+        "hakimTricks": 1,
+        "roundWin": false,
+        "points": 0
+      },
+      "advise-v1": {
+        "trump": 2,
+        "hakimTricks": 1,
+        "roundWin": false,
+        "points": 0
+      },
+      "advise-v2": {
+        "trump": 2,
+        "hakimTricks": 1,
+        "roundWin": false,
+        "points": 0
+      },
+      "best": "heuristic"
+    },
+    {
+      "deal": 13,
+      "nPlayers": 6,
+      "hakimSeat": 1,
+      "fCards": 5,
+      "heuristic": {
+        "trump": 2,
+        "hakimTricks": 5,
+        "roundWin": true,
+        "points": 1
+      },
+      "advise-v1": {
+        "trump": 2,
+        "hakimTricks": 5,
+        "roundWin": true,
+        "points": 1
+      },
+      "advise-v2": {
+        "trump": 2,
+        "hakimTricks": 5,
+        "roundWin": true,
+        "points": 1
+      },
+      "best": "heuristic"
+    },
+    {
+      "deal": 14,
+      "nPlayers": 4,
+      "hakimSeat": 2,
+      "fCards": 5,
+      "heuristic": {
+        "trump": 1,
+        "hakimTricks": 3,
+        "roundWin": false,
+        "points": 0
+      },
+      "advise-v1": {
+        "trump": 1,
+        "hakimTricks": 3,
+        "roundWin": false,
+        "points": 0
+      },
+      "advise-v2": {
+        "trump": 1,
+        "hakimTricks": 3,
+        "roundWin": false,
+        "points": 0
+      },
+      "best": "heuristic"
+    },
+    {
+      "deal": 15,
+      "nPlayers": 6,
+      "hakimSeat": 3,
+      "fCards": 5,
+      "heuristic": {
+        "trump": 1,
+        "hakimTricks": 3,
+        "roundWin": false,
+        "points": 0
+      },
+      "advise-v1": {
+        "trump": 1,
+        "hakimTricks": 3,
+        "roundWin": false,
+        "points": 0
+      },
+      "advise-v2": {
+        "trump": 1,
+        "hakimTricks": 3,
+        "roundWin": false,
+        "points": 0
+      },
+      "best": "heuristic"
+    },
+    {
+      "deal": 16,
+      "nPlayers": 4,
+      "hakimSeat": 0,
+      "fCards": 5,
+      "heuristic": {
+        "trump": 1,
+        "hakimTricks": 3,
+        "roundWin": false,
+        "points": 0
+      },
+      "advise-v1": {
+        "trump": 1,
+        "hakimTricks": 3,
+        "roundWin": false,
+        "points": 0
+      },
+      "advise-v2": {
+        "trump": 1,
+        "hakimTricks": 3,
+        "roundWin": false,
+        "points": 0
+      },
+      "best": "heuristic"
+    },
+    {
+      "deal": 17,
+      "nPlayers": 6,
+      "hakimSeat": 5,
+      "fCards": 5,
+      "heuristic": {
+        "trump": 0,
+        "hakimTricks": 1,
+        "roundWin": false,
+        "points": 0
+      },
+      "advise-v1": {
+        "trump": 0,
+        "hakimTricks": 1,
+        "roundWin": false,
+        "points": 0
+      },
+      "advise-v2": {
+        "trump": 0,
+        "hakimTricks": 1,
+        "roundWin": false,
+        "points": 0
+      },
+      "best": "heuristic"
+    },
+    {
+      "deal": 18,
+      "nPlayers": 4,
+      "hakimSeat": 2,
+      "fCards": 5,
+      "heuristic": {
+        "trump": 1,
+        "hakimTricks": 2,
+        "roundWin": false,
+        "points": 0
+      },
+      "advise-v1": {
+        "trump": 1,
+        "hakimTricks": 2,
+        "roundWin": false,
+        "points": 0
+      },
+      "advise-v2": {
+        "trump": 1,
+        "hakimTricks": 2,
+        "roundWin": false,
+        "points": 0
+      },
+      "best": "heuristic"
+    },
+    {
+      "deal": 19,
+      "nPlayers": 6,
+      "hakimSeat": 1,
+      "fCards": 5,
+      "heuristic": {
+        "trump": 3,
+        "hakimTricks": 1,
+        "roundWin": false,
+        "points": 0
+      },
+      "advise-v1": {
+        "trump": 1,
+        "hakimTricks": 1,
+        "roundWin": false,
+        "points": 0
+      },
+      "advise-v2": {
+        "trump": 1,
+        "hakimTricks": 1,
+        "roundWin": false,
+        "points": 0
+      },
+      "best": "heuristic"
+    }
+  ],
+  "noteFa": "هر سه انتخاب‌گر فقط F کارت حاکم را دیدند؛ بازی دور با دست‌های واقعی یکسان و سیاست یکسان انجام شد."
+}

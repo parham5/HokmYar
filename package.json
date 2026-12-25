@@ -1,6 +1,6 @@
 {
   "name": "hokmyar",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "",
   "main": "index.js",
   "scripts": {
@@ -10,7 +10,12 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
-    "benchmark": "tsx scripts/benchmark.ts"
+    "benchmark": "tsx scripts/benchmark.ts",
+    "evaluate": "tsx scripts/evaluate.ts",
+    "tune": "tsx scripts/tune.ts",
+    "analyze-errors": "tsx scripts/analyze-errors.ts",
+    "trump-bench": "tsx scripts/trump-benchmark.ts",
+    "component-eval": "tsx scripts/component-eval.ts"
   },
   "repository": {
     "type": "git",

@@ -2,7 +2,7 @@
 import { SUIT_NAMES_FA, SUIT_SYMBOLS, RANKS, toFaDigits, type Suit } from './core/cards';
 import { DEFAULT_RULES, deriveTable, type RulesConfig, type TableConfig } from './core/rules';
 import { RuleError, type MatchState } from './core/engine';
-import { adviseTrump, ismctsRecommend, recommendMove, type Recommendation, type TrumpAdvice } from './core/ai';
+import { adviseTrump, adviseTrumpV2, ismctsRecommend, recommendMove, recommendMoveV2, type Recommendation, type TrumpAdvice } from './core/ai';
 import {
   clearActiveMatch, listTables, loadActiveMatch, saveActiveMatch, saveTableTemplate,
   type SavedTable,
@@ -18,6 +18,8 @@ export interface Settings {
   leftHanded: boolean;
   keyboardMode: 'quick' | 'grid';
   budget: 'economy' | 'fast' | 'smart' | 'max';
+  /** موتور تحلیل: pimc پیش‌فرض اثبات‌شده؛ pimc2 آزمایشی (بدون برتری معنادار در سنجش) */
+  algorithm?: 'pimc' | 'pimc2';
 }
 
 export const BUDGET_MS: Record<Settings['budget'], number> = {
@@ -299,7 +301,9 @@ export function cardHTML(cardId: number, opts: { size?: '' | 'mini' | 'lg' | 'xl
   const sizeCls = opts.size ? ` ${opts.size}` : '';
   const badge = opts.badge && opts.badge > 1 ? `<span class="card-badge">${fa(opts.badge)}</span>` : '';
   const style = opts.style ? ` style="${opts.style}"` : '';
-  return `<span class="playing-card${sizeCls} suit-${suit} ${opts.extraClass ?? ''}"${style}><span class="rk">${rankLabel(rank)}</span><span class="sym">${suitSymbol(suit)}</span>${badge}</span>`;
+  const sym = suitSymbol(suit);
+  const rk = rankLabel(rank);
+  return `<span class="playing-card${sizeCls} suit-${suit} ${opts.extraClass ?? ''}"${style}><span class="corner corner-t" aria-hidden="true">${rk}<i>${sym}</i></span><span class="rk">${rk}</span><span class="sym">${sym}</span><span class="corner corner-b" aria-hidden="true">${rk}<i>${sym}</i></span>${badge}</span>`;
 }
 
 export function playerName(seat: number): string {
@@ -406,14 +410,18 @@ export async function runAnalysis<T>(kind: 'recommend' | 'trump-advice', payload
     }
   }
   if (kind === 'recommend') {
-    const p = payload as { observable: never; budgetMs: number; seed: number; useExactEndgame?: boolean; algorithm?: 'pimc' | 'ismcts'; useBehaviorWeights?: boolean };
+    const p = payload as { observable: never; budgetMs: number; seed: number; useExactEndgame?: boolean; algorithm?: 'pimc' | 'pimc2' | 'ismcts'; useBehaviorWeights?: boolean };
     if (p.algorithm === 'ismcts') {
       return ismctsRecommend(p.observable, { budgetMs: p.budgetMs, seed: p.seed, useBehaviorWeights: p.useBehaviorWeights }) as unknown as T;
     }
-    return recommendMove(p.observable, { budgetMs: p.budgetMs, seed: p.seed, useExactEndgame: p.useExactEndgame, useBehaviorWeights: p.useBehaviorWeights }) as unknown as T;
+    if (p.algorithm === 'pimc2') {
+      return recommendMoveV2(p.observable, { budgetMs: p.budgetMs, seed: p.seed, useExactEndgame: p.useExactEndgame }) as unknown as T;
+    }
+    return recommendMove(p.observable, { budgetMs: p.budgetMs, seed: p.seed, useExactEndgame: p.useExactEndgame }) as unknown as T;
   }
   const p = payload as Parameters<typeof adviseTrump>[0];
-  return adviseTrump(p) as unknown as T;
+  const tv = (payload as { trumpVersion?: 'v1' | 'v2' }).trumpVersion;
+  return (tv === 'v2' ? adviseTrumpV2(p) : adviseTrump(p)) as unknown as T;
 }
 
 export function derivedFor(cfg: TableConfig): ReturnType<typeof deriveTable> {

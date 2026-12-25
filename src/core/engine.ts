@@ -4,7 +4,7 @@ import {
 } from './cards';
 import {
   deriveTable, evaluateRound, isDehlokam, leftNeighbor, nextHakim,
-  teamOfSeat, trickWinner, type RoundResult, type TableConfig,
+  teamOfSeat, trickWinner, validateTableConfig, type RoundResult, type TableConfig,
 } from './rules';
 
 export type Phase =
@@ -93,6 +93,16 @@ export function createMatch(opts: {
   tableId?: string;
 }): MatchState {
   const { config } = opts;
+  // دفاع در عمق: موتور خودش پیکربندی را اعتبارسنجی می‌کند (نه فقط رابط) تا
+  // هیچ فراخواننده‌ای نتواند مسابقهٔ نامعتبر بسازد (یافتهٔ ممیزی فاز ۳).
+  const cfgError = validateTableConfig(config);
+  if (cfgError) throw new RuleError('invalid-config', cfgError);
+  if (opts.players.length !== config.nPlayers)
+    throw new RuleError('invalid-players', 'تعداد بازیکنان با تنظیمات میز سازگار نیست.');
+  if (!Number.isInteger(opts.userSeat) || opts.userSeat < 0 || opts.userSeat >= config.nPlayers)
+    throw new RuleError('invalid-user-seat', 'صندلی کاربر نامعتبر است.');
+  if (!Number.isInteger(opts.hakimSeat) || opts.hakimSeat < 0 || opts.hakimSeat >= config.nPlayers)
+    throw new RuleError('invalid-hakim-seat', 'صندلی حاکم نامعتبر است.');
   const d = deriveTable(config);
   const players: PlayerInfo[] = opts.players.map((p, i) => ({
     seat: i, id: `seat-${i}`, name: (p.name || '').trim() || `نفر ${i + 1}`,
