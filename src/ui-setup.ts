@@ -95,6 +95,7 @@ export function renderHome(el: HTMLElement): void {
       </div>
     </div>` : `
     <div class="hero-card">
+      <div class="hero-fan" aria-hidden="true"><span class="hf hf3">Q♦</span><span class="hf hf2">K♥</span><span class="hf hf1">A♠</span></div>
       <div style="font-weight:900;font-size:22px">حکم‌یار؛ حافظهٔ دومِ میز شما</div>
       <p style="margin:8px 0">کارت‌ها را با یک یا دو لمس ثبت کنید؛ حکم‌یار خالی‌ها را قطعی استنتاج می‌کند و برای دستِ خودتان شانس‌ها را می‌سنجد. همه‌چیز آفلاین روی همین گوشی می‌ماند.</p>
       <button class="btn gold-btn" data-action="new-game">شروع بازی</button>
@@ -533,9 +534,9 @@ export function pickTrump(suit: 0 | 1 | 2 | 3): void {
       s.phase = 'playing';
     }
   });
-  if (ok) {
+  if (ok && App.match) {
     App.trumpAdvice = null;
-    App.show('live');
+    App.show(routeForMatch(App.match));
   }
 }
 

@@ -25,6 +25,7 @@
   "homepage": "https://github.com/parham5/HokmYar#readme",
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "playwright": "^1.66.1",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2",
     "vazirmatn": "^33.0.3",

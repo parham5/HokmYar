@@ -1,0 +1,207 @@
+// ─── تست مرورگری واقعی (Playwright/Chromium) ─────────────────────────
+// اجرا در CI یا محلی: BASE_URL=http://127.0.0.1:8899/hokmyar/ node scripts/e2e.mjs
+// اسکرین‌شات‌ها در test-results/ ذخیره می‌شوند؛ خطای JS یا شبکهٔ ناموفق = شکست تست.
+import { chromium } from 'playwright';
+import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
+
+const BASE = process.env.E2E_BASE_URL ?? 'http://127.0.0.1:8899/hokmyar/';
+const OUT = 'test-results';
+mkdirSync(OUT, { recursive: true });
+
+const consoleErrors = [];
+const pageErrors = [];
+const failedRequests = [];
+const steps = [];
+writeFileSync(`${OUT}/e2e-log.txt`, '');
+function log(msg) {
+  steps.push(msg);
+  console.log(`• ${msg}`);
+  try { appendFileSync(`${OUT}/e2e-log.txt`, `${msg}\n`); } catch { /* noop */ }
+}
+
+const browser = await chromium.launch({ headless: true });
+const ctx = await browser.newContext({
+  viewport: { width: 412, height: 915 },
+  isMobile: true,
+  hasTouch: true,
+  userAgent: 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36',
+});
+const page = await ctx.newPage();
+page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
+page.on('pageerror', (e) => pageErrors.push(String(e)));
+page.on('requestfailed', (r) => failedRequests.push(`${r.url()} :: ${r.failure()?.errorText ?? ''}`));
+page.on('response', (r) => { if (r.status() >= 400) failedRequests.push(`${r.url()} :: HTTP ${r.status()}`); });
+
+// animations:'disabled' حیاتی است: نماها با fadeIn (از opacity صفر) وارد می‌شوند و
+// اسکرین‌شاتِ بدون این گزینه لحظهٔ آغاز انیمیشن، یعنی صفحهٔ کاملاً خالی، را ثبت می‌کند.
+const shot = async (name) => { await page.screenshot({ path: `${OUT}/${name}.png`, animations: 'disabled' }); log(`اسکرین‌شات: ${name}`); };
+const waitText = async (parts, timeout = 15000) => {
+  await page.waitForFunction(
+    (needles) => needles.some((n) => document.body.innerText.includes(n)),
+    parts,
+    { timeout },
+  );
+};
+
+try {
+  await page.goto(BASE, { waitUntil: 'networkidle', timeout: 30000 });
+  await waitText(['حکم‌یار']);
+  log('خانه بارگذاری شد');
+  await shot('01-home-dark');
+
+  await page.click('[data-action="new-game"]');
+  await waitText(['چیدن میز']);
+  await shot('02-setup');
+
+  await page.click('[data-action="start-match"]');
+  await waitText(['حکم اعلام‌شده', 'ثبت کارت', 'کارت‌های اولیه']);
+  log('مسابقه شروع شد (حاکم شخص دیگر، انتخاب حکم)');
+  await shot('03-trump');
+
+  await page.click('[data-action="trump-pick"][data-suit="0"]');
+  await waitText(['دست کامل من']);
+  log('حکم پیک انتخاب شد؛ ثبت دست کامل');
+
+  // ۱۳ کارت متمایز از شبکه (دستهٔ اول پیک‌ها دستِ کاربر می‌شود و برای ادامهٔ تست کافی است)
+  for (let i = 0; i < 13; i++) {
+    const btn = page.locator('[data-action="grid-card"]:not(.selected):not([disabled])').first();
+    await btn.click();
+    await page.waitForTimeout(40);
+  }
+  await shot('04-register-fullhand');
+  await page.click('[data-action="reg-confirm"]');
+  await waitText(['نوبت']);
+  log('میز زنده فعال شد');
+  await shot('05-live');
+
+  // هشت حرکت را بر اساس نوبتِ واقعی ثبت کن: نوبت من = کارت دستم؛ نوبت دیگران = کیبورد سریع.
+  // «پذیرش» یعنی مجموع کارت‌های باقی‌مانده (از نوار بازیکنان) دقیقاً یکی کم شده باشد؛
+  // کلیکِ ردشده با توست در لاگ ثبت می‌شود و کارتِ بعدی امتحان می‌شود (نه اینکه حرکت موفق فرض شود).
+  async function remainingTotal() {
+    return page.evaluate(() => {
+      const conv = (t) => t.replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
+      let sum = 0;
+      document.querySelectorAll('.strip-chip').forEach((c) => {
+        const mm = conv(c.textContent ?? '').match(/•\s*(\d+)\s*کارت/);
+        if (mm) sum += Number(mm[1]);
+      });
+      return sum;
+    }).catch(() => -1);
+  }
+  async function toastTexts() {
+    return page.evaluate(() => [...document.querySelectorAll('#toast-box .toast')].map((t) => t.textContent ?? '')).catch(() => []);
+  }
+  async function tryClickAccept(loc) {
+    const before = await remainingTotal();
+    const toastsBefore = new Set(await toastTexts());
+    await loc.click();
+    await page.waitForTimeout(350);
+    const after = await remainingTotal();
+    (await toastTexts()).filter((t) => !toastsBefore.has(t)).forEach((t) => log(`توست پس از کلیک: ${t}`));
+    return before >= 0 && after === before - 1;
+  }
+  async function pickUntried(locator, attr, tried, prefix) {
+    const n = await locator.count();
+    for (let i = 0; i < n; i++) {
+      const parts = [];
+      for (const a of attr) parts.push(await locator.nth(i).getAttribute(a));
+      const key = `${prefix}:${parts.join('/')}`;
+      if (!tried.has(key)) { tried.add(key); return locator.nth(i); }
+    }
+    return null;
+  }
+  async function playOtherCard(tried) {
+    const grid = page.locator('[data-action="other-card"]');
+    if ((await grid.count()) > 0) {
+      const g = await pickUntried(grid, ['data-card'], tried, 'g');
+      if (g) return tryClickAccept(g);
+    }
+    const ranks = page.locator('[data-action="quick-rank"]:not([disabled])');
+    let r = await pickUntried(ranks, ['data-suit', 'data-rank'], tried, 'r');
+    if (r) return tryClickAccept(r);
+    const suits = page.locator('[data-action="quick-suit"]:not(.void-mark)');
+    const n = await suits.count();
+    for (let i = 0; i < n; i++) {
+      await suits.nth(i).click();
+      await page.waitForTimeout(200);
+      r = await pickUntried(ranks, ['data-suit', 'data-rank'], tried, 'r');
+      if (r) return tryClickAccept(r);
+    }
+    return false;
+  }
+  async function playOneMove(label) {
+    const tried = new Set();
+    for (let attempt = 0; attempt < 40; attempt++) {
+      await page.waitForTimeout(200);
+      const mine = page.locator('[data-action="my-card"]:not([disabled])');
+      if ((await mine.count()) > 0) {
+        const mcard = await pickUntried(mine, ['data-card'], tried, 'm');
+        if (mcard && (await tryClickAccept(mcard))) { log(`${label}: کارت من بازی شد`); return; }
+        if (mcard) log(`${label}: کارت من رد شد، تلاش دوباره`);
+        continue;
+      }
+      if (await playOtherCard(tried)) { log(`${label}: کارت بازیکن دیگر ثبت شد`); return; }
+    }
+    throw new Error(`امکان ثبت پذیرفته‌شدهٔ حرکت پیدا نشد: ${label}`);
+  }
+  for (let i = 1; i <= 4; i++) await playOneMove(`حرکت ${i} (دست اول)`);
+  await page.waitForTimeout(600);
+  await shot('06-live-after-trick');
+  for (let i = 5; i <= 8; i++) await playOneMove(`حرکت ${i} (دست دوم)`);
+  await page.waitForTimeout(600);
+  await shot('07-live-trick2');
+
+  await page.click('[data-action="nav"][data-target="analysis"]');
+  await waitText(['تحلیل زنده', 'حساب نسخه‌ها']);
+  log('صفحهٔ تحلیل باز شد');
+  await shot('08-analysis');
+
+  await page.goto(`${BASE}#/history`, { waitUntil: 'commit' }).catch(() => undefined);
+  await page.waitForTimeout(600);
+  await shot('09-history');
+
+  await page.goto(`${BASE}#/live`, { waitUntil: 'commit' }).catch(() => undefined);
+  await page.waitForTimeout(600);
+  log('بازگشت به میز زنده');
+
+  await page.goto(`${BASE}#/settings`, { waitUntil: 'commit' }).catch(() => undefined);
+  await page.waitForTimeout(500);
+  await shot('10-settings-dark');
+  await page.click('[data-action="toggle-theme"]');
+  await page.waitForTimeout(400);
+  await shot('11-settings-light');
+  await page.click('[data-action="toggle-theme"]');
+
+  const perf = await page.evaluate(() => {
+    const nav = performance.getEntriesByType('navigation')[0];
+    return {
+      domContentLoadedMs: nav ? Math.round(nav.domContentLoadedEventEnd) : null,
+      loadMs: nav ? Math.round(nav.loadEventEnd) : null,
+      heapUsedMb: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null,
+    };
+  }).catch(() => ({}));
+  log(`عملکرد: ${JSON.stringify(perf)}`);
+
+  await browser.close();
+
+  try { writeFileSync(`${OUT}/e2e-summary.json`, JSON.stringify({ steps, consoleErrors, pageErrors, failedRequests, perf }, null, 2)); } catch { /* noop */ }
+  const fatalConsole = consoleErrors.filter((e) => !/favicon|serviceWorker|ERR_FAILED.*manifest/i.test(e));
+  console.log('\nمراحل:\n' + steps.join('\n'));
+  if (fatalConsole.length) console.log(`\nخطاهای کنسول:\n${fatalConsole.slice(0, 10).join('\n')}`);
+  if (pageErrors.length) console.log(`\nخطاهای صفحه:\n${pageErrors.slice(0, 10).join('\n')}`);
+  if (failedRequests.length) console.log(`\nدرخواست‌های ناموفق:\n${failedRequests.slice(0, 10).join('\n')}`);
+  if (fatalConsole.length || pageErrors.length || failedRequests.length) {
+    console.log('\nE2E FAIL');
+    process.exit(1);
+  }
+  console.log('\nE2E PASS');
+} catch (err) {
+  const msg = `E2E ERROR: ${err instanceof Error ? err.message : String(err)}`;
+  console.error(msg);
+  try {
+    appendFileSync(`${OUT}/e2e-log.txt`, `${msg}\nکنسول: ${JSON.stringify(consoleErrors.slice(0, 6))}\nصفحه: ${JSON.stringify(pageErrors.slice(0, 6))}\nشبکه: ${JSON.stringify(failedRequests.slice(0, 6))}\nآخرین مراحل: ${JSON.stringify(steps.slice(-4))}\n`);
+  } catch { /* noop */ }
+  await page.screenshot({ path: `${OUT}/99-failure.png` }).catch(() => undefined);
+  await browser.close().catch(() => undefined);
+  process.exit(2);
+}

@@ -178,8 +178,8 @@ function seatPos(seat: number, m: MatchState): { x: number; y: number } {
   const n = m.config.nPlayers;
   const k = (seat - m.userSeat + n) % n;
   const ang = (k / n) * Math.PI * 2;
-  const rx = n > 6 ? 41 : 40;
-  const ry = 42;
+  const rx = n > 6 ? 38 : 34;
+  const ry = 39;
   return { x: 50 + rx * Math.sin(ang), y: 50 + ry * Math.cos(ang) };
 }
 
@@ -211,9 +211,9 @@ export function renderLive(el: HTMLElement): void {
     const isHakim = m.hakimSeat === p.seat;
     const count = p.seat === m.userSeat ? (m.userHand?.length ?? 0) : caps[p.seat];
     const teamTricks = m.tricksByTeam[teamOfSeat(p.seat, m.config.nPlayers)];
-    return `<div class="seat-chip${isTurn ? ' active-turn' : ''}${isWinNow ? ' winning' : ''}" style="left:${pos.x}%;top:${pos.y}%" role="status">
+    return `<div class="seat-chip team-${teamOfSeat(p.seat, m.config.nPlayers)}${isTurn ? ' active-turn' : ''}${isWinNow ? ' winning' : ''}" style="left:${pos.x}%;top:${pos.y}%" role="status">
       <span class="nm">${p.seat === m.userSeat ? 'من' : esc(playerName(p.seat))}</span>
-      <span class="meta">${fa(count)} کارت • تیم ${fa(teamTricks)} دست</span>
+      <span class="meta">${fa(count)} کارت • ${fa(teamTricks)} برد تیم</span>
       <span class="badges">
         ${isHakim ? '<span class="badge hakim">♛ حاکم</span>' : ''}
         ${isPartner ? '<span class="badge partner">یار</span>' : ''}
@@ -226,8 +226,8 @@ export function renderLive(el: HTMLElement): void {
 
   const playedCards = plays.map((p) => {
     const pos = seatPos(p.seat, m);
-    const x = pos.x + (50 - pos.x) * 0.42;
-    const y = pos.y + (50 - pos.y) * 0.42;
+    const x = pos.x + (50 - pos.x) * 0.5;
+    const y = pos.y + (50 - pos.y) * 0.5;
     const isWin = winnerNow === p.seat;
     return `<button type="button" class="table-play" style="left:${x}%;top:${y}%" data-action="table-card" data-seat="${p.seat}"
       aria-label="${esc(playerName(p.seat))}: ${esc(cardNameFa(p.cardId))}${isWin ? '، برندهٔ فعلی' : ''} (لمس برای اصلاح)">
@@ -399,7 +399,7 @@ function renderOtherPanel(m: MatchState, seat: number): string {
     const disabledSuit = qs === null;
     const id = qs !== null ? qs * 13 + rankIdx : -1;
     const possible = qs !== null && cardPossibleForSeat(m, seat, id);
-    return `<button type="button" class="kb-rank-btn${qs !== null && !possible ? ' impossible' : ''}" data-action="quick-rank" data-rank="${rankIdx}" ${disabledSuit || !possible ? 'disabled' : ''}
+    return `<button type="button" class="kb-rank-btn${qs !== null && !possible ? ' impossible' : ''}" data-action="quick-rank" data-suit="${qs}" data-rank="${rankIdx}" ${disabledSuit || !possible ? 'disabled' : ''}
       aria-label="رتبه ${RANK_LABEL[rankIdx]}">${RANK_LABEL[rankIdx]}</button>`;
   }).join('')).join('');
 
@@ -659,7 +659,10 @@ export const liveActions: Record<string, (el: HTMLElement) => void | Promise<voi
     const m = App.match;
     if (!m) return;
     const cur = currentSeat(m);
-    const qs = App.quickSuit ?? ensureQuickSuit(m, cur ?? 0);
+    // خال از خودِ دکمه خوانده می‌شود (هنگام رندر ثبت شده است) تا تغییر App.quickSuit
+    // بین رندر و کلیک، کارتِ خال اشتباه نسازد و حرکت سالم رد شود.
+    const ds = el.dataset.suit !== undefined ? (Number(el.dataset.suit) as Suit) : null;
+    const qs = ds ?? App.quickSuit ?? ensureQuickSuit(m, cur ?? 0);
     if (cur === null || qs === null) return;
     const cardId = qs * 13 + Number(el.dataset.rank);
     await attemptPlay(cur, cardId);
