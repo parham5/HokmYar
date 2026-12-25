@@ -25,7 +25,9 @@ def load_shards(patterns, policy_weight_map=None):
             for k, v in policy_weight_map.items():
                 if k in os.path.basename(f): pw = v
         if 'weight' in z.files:
-            PW.append(z['weight'].astype(np.float32)); pw = None
+            wvec = z['weight'].astype(np.float32)
+            if pw is not None and pw != 1.0: wvec = wvec * float(pw)
+            PW.append(wvec); pw = None
         Xs.append(z['X']); Ls.append(z['legal']); Ts.append(z['target'])
         RW.append(z['roundWin']); TD.append(z['trickDiff'])
         if pw is not None: PW.append(np.full(n, pw, np.float32))
@@ -107,12 +109,18 @@ if __name__ == '__main__':
     ap.add_argument('--out', default='nn_v1')
     ap.add_argument('--init', default='')
     ap.add_argument('--seed', type=int, default=0)
+    ap.add_argument('--league-cap', type=int, default=180000)
     a = ap.parse_args()
     if a.stage == 'fit':
         pats = a.teacher + a.extra
         X, L, T, RW, TD, PW, files = load_shards(pats, policy_weight_map={'league': 0.15})
         if a.league:
             X2, L2, T2, RW2, TD2, PW2, f2 = load_shards(a.league, policy_weight_map={'league': 0.15})
+            if a.league_cap and len(X2) > a.league_cap:
+                rng = np.random.default_rng(7)
+                sub = rng.choice(len(X2), size=a.league_cap, replace=False)
+                X2, L2, T2, RW2, TD2, PW2 = X2[sub], L2[sub], T2[sub], RW2[sub], TD2[sub], PW2[sub]
+                print(f'league capped to {len(X2)} records')
             X = np.concatenate([X, X2]); L = np.concatenate([L, L2]); T = np.concatenate([T, T2])
             RW = np.concatenate([RW, RW2]); TD = np.concatenate([TD, TD2]); PW = np.concatenate([PW, PW2])
         init = PolicyNet.load(a.init) if a.init else None
