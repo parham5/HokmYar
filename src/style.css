@@ -190,8 +190,13 @@ small.dot-sep::before { content: " • "; color: var(--muted); }
 [data-theme="dark"] .live-statusbar .suit-0, [data-theme="dark"] .live-statusbar .suit-3 {
   color: #D7E8DC;
 }
+[data-theme="dark"] .modal-sheet .suit-0, [data-theme="dark"] .modal-sheet .suit-3,
+[data-theme="dark"] .card-panel p .suit-0, [data-theme="dark"] .card-panel p .suit-3 {
+  color: #D7E8DC;
+}
 [data-theme="dark"] .data .suit-2, [data-theme="dark"] h3 .suit-2, [data-theme="dark"] h4 .suit-2,
-[data-theme="dark"] .chip .suit-2, [data-theme="dark"] .live-statusbar .suit-2 { color: #E88B9B; }
+[data-theme="dark"] .chip .suit-2, [data-theme="dark"] .live-statusbar .suit-2,
+[data-theme="dark"] .modal-sheet .suit-2, [data-theme="dark"] .card-panel p .suit-2 { color: #E88B9B; }
 [data-theme="dark"][data-fourcolor="1"] .data .suit-2, [data-theme="dark"][data-fourcolor="1"] h3 .suit-2,
 [data-theme="dark"][data-fourcolor="1"] h4 .suit-2, [data-theme="dark"][data-fourcolor="1"] .chip .suit-2,
 [data-theme="dark"][data-fourcolor="1"] .live-statusbar .suit-2 { color: #8FCBF5; }

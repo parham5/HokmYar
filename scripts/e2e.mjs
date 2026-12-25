@@ -210,6 +210,15 @@ try {
     log('موقعیت تمرینی ذخیره نشده بود (بدون تحلیل در حرکت‌ها)؛ رد کردن اجرای تمرین');
   }
 
+  // نمای دسکتاپِ میز زنده (دو ستون ≥۹۰۰px) با همان مسابقهٔ در جریان
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(`${BASE}#/live`, { waitUntil: 'commit' }).catch(() => undefined);
+  await page.waitForTimeout(900);
+  await shot('22-desktop-live');
+  log('اسکرین‌شات: 22-desktop-live');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(300);
+
   // ماندگاری پس از بارگذاری مجدد: وضعیت مسابقه از ذخیره‌سازی برمی‌گردد و مجموع کارت‌ها ثابت می‌ماند
   await page.goto(`${BASE}#/live`, { waitUntil: 'commit' });
   await page.waitForTimeout(500);
