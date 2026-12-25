@@ -330,21 +330,27 @@ export function simulateToEnd(sim: SimState, meta: SimMeta, choose: MoveChooser)
   if (!sim.voids) sim.voids = Array.from({ length: n }, () => []);
   if (sim.trumpPlayed === undefined) sim.trumpPlayed = 0;
   const totalTrumpCopies = (meta.nDecks ?? 1) * 13;
+  // یک شیء ctx قابل‌استفادهٔ مجدد: سیاست در همان فراخوانی به‌صورت همزمان می‌خواندش
+  const ctx: PolicyCtx = {
+    trump: meta.trump, plays: sim.plays, leader: sim.leader, mySeat: sim.leader, partnerSeat: null,
+    nPlayers: n, tricksByTeam: sim.tricksByTeam, scores: meta.scores,
+    hakimSeat: meta.hakimSeat, handSize: meta.handSize, winTricks: meta.winTricks,
+    voidSuits: sim.voids, trumpPlayedCount: sim.trumpPlayed, totalTrumpCopies,
+  };
   let guard = 0;
   while (!roundFinished(sim.tricksByTeam, sim.tricksPlayed, meta) && guard++ < meta.handSize + 2) {
     const leader = sim.leader;
     const plays: { seat: number; cardId: number }[] = [...sim.plays];
+    ctx.plays = plays;
+    ctx.leader = leader;
     for (let off = 0; off < n; off++) {
       const seat = (leader + off) % n;
       if (plays.length > off && plays[off]?.seat === seat) continue;
       // ادامه از روی دستِ ناتمام: بازی‌های موجود را نگه می‌داریم
       if (plays.some((p) => p.seat === seat)) continue;
-      const ctx: PolicyCtx = {
-        trump: meta.trump, plays, leader, mySeat: seat, partnerSeat: meta.partnerOf(seat),
-        nPlayers: n, tricksByTeam: sim.tricksByTeam, scores: meta.scores,
-        hakimSeat: meta.hakimSeat, handSize: meta.handSize, winTricks: meta.winTricks,
-        voidSuits: sim.voids, trumpPlayedCount: sim.trumpPlayed, totalTrumpCopies,
-      };
+      ctx.mySeat = seat;
+      ctx.partnerSeat = meta.partnerOf(seat);
+      ctx.trumpPlayedCount = sim.trumpPlayed;
       const card = choose(seat, sim.hands[seat], ctx);
       const idx = sim.hands[seat].indexOf(card);
       if (idx >= 0) sim.hands[seat].splice(idx, 1);
@@ -380,7 +386,13 @@ function knownListFor(seat: number, o: Observable): number[] {
   return out;
 }
 
+// استخر کارت‌های ناشناخته فقط به نمای ورودی وابسته است؛ در یک فراخوانی تحلیل
+// همان نما بارها نمونه‌گیری می‌شود، پس نتیجه کش می‌شود (مصرف‌کننده کپی می‌گیرد).
+const unknownPoolCache = new WeakMap<Observable, number[]>();
+
 export function unknownPool(o: Observable): number[] {
+  const hit = unknownPoolCache.get(o);
+  if (hit) return hit;
   const pool: number[] = [];
   const mine = new Array(52).fill(0);
   for (const c of o.userHand) mine[c]++;
@@ -390,6 +402,7 @@ export function unknownPool(o: Observable): number[] {
     const left = o.nDecks - o.playedCounts[i] - mine[i] - known - o.discardsKnown[i] - o.inferredDiscards[i];
     for (let k = 0; k < left; k++) pool.push(i);
   }
+  unknownPoolCache.set(o, pool);
   return pool;
 }
 
@@ -509,7 +522,9 @@ export function exactSolve(state: ExactState, meta: SimMeta, rootSeat: number, n
   };
 
   const keyOf = (st: ExactState, turnSeat: number, turnOffset: number): string => {
-    const handsKey = st.hands.map((h) => [...h].sort((a, b) => a - b).join(',')).join('|');
+    // ترتیب هر دست در این جست‌وجو همیشه زیرترتیبِ ترتیب اولیه است (removeOne)،
+    // پس نیازی به مرتب‌سازی در کلید نیست و حالت‌های یکسان همان کلید را می‌گیرند.
+    const handsKey = st.hands.map((h) => h.join(',')).join('|');
     const playsKey = st.plays.map((p) => `${p.seat}:${p.cardId}`).join(',');
     return `${handsKey}#${playsKey}#${st.leader}#${turnSeat}#${turnOffset}#${st.tricksByTeam.join(',')}`;
   };
