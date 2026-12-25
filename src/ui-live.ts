@@ -351,11 +351,18 @@ function renderMyPanel(m: MatchState): string {
   </div>`;
 }
 
-function ensureQuickSuit(m: MatchState, seat: number): Suit | null {
+export function ensureQuickSuit(m: MatchState, seat: number): Suit | null {
   const lead = leadSuitOf(m);
-  if (lead === null) return App.quickSuit;
   const voids = voidSuits(m)[seat];
-  if (voids.includes(lead)) return null;
+  if (lead !== null && voids.includes(lead)) {
+    // بازیکن از زمینه خالیِ قطعی است: خال مؤثر باید انتخابِ کاربر باشد (یا حکم، یا نخستین خالِ غیرخالی)،
+    // وگرنه همهٔ دکمه‌های رتبه برای همیشه غیرفعال می‌مانند و کارتِ این بازیکن ثبت‌ناپذیر می‌شود.
+    if (App.quickSuit !== null && !voids.includes(App.quickSuit)) return App.quickSuit;
+    if (m.trump !== null && !voids.includes(m.trump)) return m.trump;
+    const alt = ([0, 1, 2, 3] as Suit[]).find((su) => !voids.includes(su));
+    return alt ?? null;
+  }
+  if (lead === null) return App.quickSuit;
   if (App.quickSuit === null) App.quickSuit = lead;
   return App.quickSuit;
 }
