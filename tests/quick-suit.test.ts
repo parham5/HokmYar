@@ -2,7 +2,8 @@
 // باگ واقعی (کشف‌شده با E2E مسابقهٔ کامل): ensureQuickSuit برای چنین بازیکنی null برمی‌گرداند
 // و همهٔ دکمه‌های رتبه غیرفعال می‌مانند؛ کارتِ او هرگز قابل ثبت نیست.
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_RULES, type Suit } from '../src/core/rules';
+import { DEFAULT_RULES } from '../src/core/rules';
+import type { Suit } from '../src/core/cards';
 import { beginDeal, createMatch, playCard, type MatchState } from '../src/core/engine';
 import { App } from '../src/ui-common';
 import { ensureQuickSuit } from '../src/ui-live';
