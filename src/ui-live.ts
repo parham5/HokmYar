@@ -211,9 +211,9 @@ export function renderLive(el: HTMLElement): void {
     const isHakim = m.hakimSeat === p.seat;
     const count = p.seat === m.userSeat ? (m.userHand?.length ?? 0) : caps[p.seat];
     const teamTricks = m.tricksByTeam[teamOfSeat(p.seat, m.config.nPlayers)];
-    return `<div class="seat-chip${isTurn ? ' active-turn' : ''}${isWinNow ? ' winning' : ''}" style="left:${pos.x}%;top:${pos.y}%" role="status">
+    return `<div class="seat-chip team-${teamOfSeat(p.seat, m.config.nPlayers)}${isTurn ? ' active-turn' : ''}${isWinNow ? ' winning' : ''}" style="left:${pos.x}%;top:${pos.y}%" role="status">
       <span class="nm">${p.seat === m.userSeat ? 'من' : esc(playerName(p.seat))}</span>
-      <span class="meta">${fa(count)} کارت • تیم ${fa(teamTricks)} دست</span>
+      <span class="meta">${fa(count)} کارت • ${fa(teamTricks)} برد تیم</span>
       <span class="badges">
         ${isHakim ? '<span class="badge hakim">♛ حاکم</span>' : ''}
         ${isPartner ? '<span class="badge partner">یار</span>' : ''}

@@ -147,6 +147,22 @@ button.playing-card { transition: transform 90ms ease, box-shadow 90ms ease; }
 .rec-card .playing-card.xl { box-shadow: 0 0 0 3px rgba(134,230,178,0.45), 0 6px 18px rgba(0,0,0,0.4); }
 button.playing-card:active { transform: scale(0.94); }
 
+/* کارت‌های تزئینی خانه + قاب طلایی کارت پیشنهاد + احترام به کاهش حرکت */
+.hero-fan { display: flex; justify-content: center; margin: 2px 0 12px; }
+.hero-fan .hf {
+  width: 54px; height: 74px; border-radius: 9px; padding-top: 6px;
+  background: linear-gradient(160deg, #FFFDF6, #EFE7D5);
+  font-weight: 900; font-size: 17px; text-align: center;
+  box-shadow: 0 10px 20px rgba(0,0,0,.45); border: 1px solid rgba(20,40,30,.2);
+}
+.hero-fan .hf1 { transform: rotate(-8deg) translateY(5px); color: #22303A; }
+.hero-fan .hf2 { transform: rotate(0deg) translateY(-4px); margin: 0 -9px; z-index: 2; color: #B03050; }
+.hero-fan .hf3 { transform: rotate(8deg) translateY(5px); color: #3E7C4F; }
+.rec-card { border-top: 3px solid rgba(235,193,108,.55); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
 /* شبکهٔ کارت */
 .card-grid { display: flex; flex-direction: column; gap: 14px; }
 .suit-group h3 { margin: 0 0 6px; font-size: calc(15px * var(--font-scale)); display: flex; align-items: center; gap: 8px; }
@@ -189,21 +205,34 @@ button.playing-card:active { transform: scale(0.94); }
 }
 .felt {
   position: relative; border-radius: 28px; overflow: hidden;
-  background: radial-gradient(ellipse at center, var(--felt) 0%, var(--felt-deep) 78%);
+  background:
+    radial-gradient(ellipse 90% 70% at 50% 42%, rgba(255,255,255,0.07), transparent 60%),
+    radial-gradient(ellipse at center, var(--felt) 0%, var(--felt-deep) 78%);
   border: 2px solid rgba(235,193,108,0.35);
+  box-shadow: inset 0 0 60px rgba(0,0,0,0.35), 0 10px 28px rgba(0,0,0,0.35);
   min-height: 344px;
+}
+.felt::before {
+  content: ""; position: absolute; inset: 16% 24%; border-radius: 50%;
+  border: 1.5px solid rgba(235,193,108,0.16);
+  box-shadow: inset 0 0 46px rgba(235,193,108,0.05);
+  pointer-events: none;
 }
 .seat-chip {
   position: absolute; transform: translate(-50%, -50%);
-  background: rgba(6, 26, 20, 0.85); color: #EFF6F1; border: 1.5px solid var(--line);
-  border-radius: 14px; padding: 5px 9px; text-align: center; min-width: 70px; max-width: 110px;
+  background: linear-gradient(160deg, rgba(12,38,29,0.94), rgba(6,26,20,0.9));
+  color: #EFF6F1; border: 1.5px solid var(--line);
+  border-radius: 14px; padding: 5px 9px; text-align: center; min-width: 70px; max-width: 118px;
+  box-shadow: 0 5px 16px rgba(0,0,0,0.4);
   z-index: 3;
 }
+.seat-chip.team-0 { border-top: 3px solid var(--gold); }
+.seat-chip.team-1 { border-top: 3px solid #6EC6E8; }
 [data-theme="light"] .seat-chip { background: rgba(6,26,20,0.88); }
 .seat-chip.active-turn { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(235,193,108,0.35); }
 .seat-chip.winning { border-color: var(--mint); }
 .seat-chip .nm { font-weight: 800; font-size: calc(13px * var(--font-scale)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.seat-chip .meta { font-size: 11px; color: #B9D2C4; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seat-chip .meta { font-size: 10px; color: #B9D2C4; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .seat-chip .badges { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; margin-top: 1px; }
 .badge {
   font-size: 10px; font-weight: 800; border-radius: 999px; padding: 1px 7px; line-height: 1.5;
@@ -246,12 +275,13 @@ button.playing-card:active { transform: scale(0.94); }
 }
 .rec-card .rec-info { flex: 1; min-width: 0; }
 .rec-name { font-size: calc(22px * var(--font-scale)); font-weight: 900; }
-.prob-bar { height: 10px; border-radius: 99px; background: var(--surface-2); overflow: hidden; margin: 6px 0; border: 1px solid var(--line); }
-.prob-bar > i { display: block; height: 100%; background: var(--mint); }
+.prob-bar { height: 12px; border-radius: 99px; background: var(--surface-2); overflow: hidden; margin: 6px 0; border: 1px solid var(--line); }
+.prob-bar > i { display: block; height: 100%; background: linear-gradient(90deg, #2E9E6B, var(--mint)); transition: width .35s ease; }
 .hand-group { margin-top: 10px; }
 .hand-group h4 { margin: 8px 0 6px; font-size: 14px; display: flex; gap: 8px; align-items: center; }
 .hand-cards { display: flex; flex-wrap: wrap; gap: 6px; }
-.hand-cards .playing-card.legal-rec { outline: 3px solid var(--mint); outline-offset: 1px; }
+.hand-cards .playing-card.legal-rec { outline: 3px solid var(--mint); outline-offset: 1px; animation: recPulse 1.6s ease-in-out infinite; }
+@keyframes recPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(134,230,178,.45); } 50% { box-shadow: 0 0 0 7px rgba(134,230,178,.10); } }
 .hand-cards .playing-card.illegal { opacity: 0.35; filter: grayscale(0.5); }
 
 /* فرم‌ها */
