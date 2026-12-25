@@ -1,15 +1,16 @@
 /* ─── حکم‌یار: زبان بصری میز کلاسیک + رابط مدرن ─── */
 :root {
-  --bg: #091B17;
-  --felt: #124C3D;
-  --felt-deep: #0B3329;
-  --surface: #10251F;
-  --surface-2: #163129;
+  --bg: #071512;
+  --felt: #14523F;
+  --felt-deep: #0A2F24;
+  --surface: #0E241E;
+  --surface-2: #173329;
   --card-face: #FFFCF5;
   --card-ink: #14201B;
   --red: #B42339;
   --black-suit: #1C2B26;
   --gold: #EBC16C;
+  --gold-2: #F5D894;
   --mint: #86E6B2;
   --mint-dim: #3f8a64;
   --text: #F2F7F3;
@@ -54,7 +55,7 @@ html, body { height: 100%; }
 body {
   margin: 0;
   font-family: "Vazirmatn", Tahoma, "Segoe UI", sans-serif;
-  background: var(--bg);
+  background: radial-gradient(1100px 520px at 50% -8%, rgba(28,92,72,.35), transparent 62%), var(--bg);
   color: var(--text);
   font-size: calc(16px * var(--font-scale));
   line-height: 1.6;
@@ -106,7 +107,7 @@ small.dot-sep::before { content: " • "; color: var(--muted); }
 }
 .btn.primary { background: var(--mint); color: #06231A; border-color: transparent; }
 [data-theme="light"] .btn.primary { color: #fff; }
-.btn.gold-btn { background: var(--gold); color: #3A2A05; border-color: transparent; }
+.btn.gold-btn { background: linear-gradient(165deg, var(--gold-2, #F5D894), var(--gold)); color: #3A2A05; border-color: transparent; box-shadow: 0 4px 14px rgba(235,193,108,.25); }
 .btn.danger-btn { background: transparent; color: var(--danger); border-color: var(--danger); }
 .btn.ghost { background: transparent; }
 .btn:active:not(:disabled) { transform: scale(0.98); }
@@ -118,11 +119,12 @@ small.dot-sep::before { content: " • "; color: var(--muted); }
 /* کارت‌ها */
 .playing-card {
   width: var(--card-w); height: calc(var(--card-w) * 1.42);
-  background: var(--card-face); color: var(--card-ink);
-  border-radius: 8px; border: 1px solid rgba(0,0,0,0.25);
+  background: linear-gradient(165deg, #FFFDF8 0%, var(--card-face) 55%, #EDE4CF 100%);
+  color: var(--card-ink);
+  border-radius: 9px; border: 1px solid rgba(10,25,18,0.35);
   display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
   font-weight: 800; position: relative; user-select: none; flex: none;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+  box-shadow: 0 3px 8px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.7);
   line-height: 1.1;
 }
 .playing-card .sym { font-size: calc(var(--card-w) * 0.52); }
@@ -228,6 +230,14 @@ button.playing-card:active { transform: scale(0.94); }
 }
 .seat-chip.team-0 { border-top: 3px solid var(--gold); }
 .seat-chip.team-1 { border-top: 3px solid #6EC6E8; }
+.avatar {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; margin-left: 5px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #2E6B54, #0E2A20);
+  border: 1.5px solid rgba(235,193,108,.65); color: var(--gold);
+  font-size: 11px; font-weight: 900; vertical-align: -6px;
+}
+.seat-chip.active-turn .avatar { box-shadow: 0 0 0 2px rgba(235,193,108,.55); }
 [data-theme="light"] .seat-chip { background: rgba(6,26,20,0.88); }
 .seat-chip.active-turn { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(235,193,108,0.35); }
 .seat-chip.winning { border-color: var(--mint); }
@@ -277,6 +287,16 @@ button.playing-card:active { transform: scale(0.94); }
 .rec-name { font-size: calc(22px * var(--font-scale)); font-weight: 900; }
 .prob-bar { height: 12px; border-radius: 99px; background: var(--surface-2); overflow: hidden; margin: 6px 0; border: 1px solid var(--line); }
 .prob-bar > i { display: block; height: 100%; background: linear-gradient(90deg, #2E9E6B, var(--mint)); transition: width .35s ease; }
+/* نوارهای قدرت حرکت‌های قانونی (کلیک روی ردیف = بازی همان کارت) */
+.opt-bars { display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
+.opt-row { display: grid; grid-template-columns: 46px 1fr 54px; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 4px 8px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line); color: var(--text); text-align: right; }
+.opt-row:active { transform: scale(.985); }
+.opt-row.best { border-color: var(--gold); box-shadow: 0 0 0 1.5px rgba(235,193,108,.5); }
+.opt-card { font-weight: 900; font-size: 14px; background: linear-gradient(165deg, #FFFDF8, #EDE4CF); border-radius: 6px; padding: 3px 0; text-align: center; border: 1px solid rgba(10,25,18,.3); }
+.opt-bar { height: 10px; border-radius: 99px; background: rgba(0,0,0,.25); overflow: hidden; border: 1px solid var(--line); }
+.opt-bar > i { display: block; height: 100%; background: linear-gradient(90deg, #2E9E6B, var(--mint)); transition: width .35s ease; }
+.opt-row.best .opt-bar > i { background: linear-gradient(90deg, #C79A35, var(--gold)); }
+.opt-val { font-size: 12px; font-weight: 800; text-align: left; }
 .hand-group { margin-top: 10px; }
 .hand-group h4 { margin: 8px 0 6px; font-size: 14px; display: flex; gap: 8px; align-items: center; }
 .hand-cards { display: flex; flex-wrap: wrap; gap: 6px; }

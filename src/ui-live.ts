@@ -211,8 +211,9 @@ export function renderLive(el: HTMLElement): void {
     const isHakim = m.hakimSeat === p.seat;
     const count = p.seat === m.userSeat ? (m.userHand?.length ?? 0) : caps[p.seat];
     const teamTricks = m.tricksByTeam[teamOfSeat(p.seat, m.config.nPlayers)];
+    const displayName = p.seat === m.userSeat ? 'من' : playerName(p.seat);
     return `<div class="seat-chip team-${teamOfSeat(p.seat, m.config.nPlayers)}${isTurn ? ' active-turn' : ''}${isWinNow ? ' winning' : ''}" style="left:${pos.x}%;top:${pos.y}%" role="status">
-      <span class="nm">${p.seat === m.userSeat ? 'من' : esc(playerName(p.seat))}</span>
+      <span class="nm"><span class="avatar" aria-hidden="true">${esc(displayName.trim().charAt(0) || '؟')}</span>${esc(displayName)}</span>
       <span class="meta">${fa(count)} کارت • ${fa(teamTricks)} برد تیم</span>
       <span class="badges">
         ${isHakim ? '<span class="badge hakim">♛ حاکم</span>' : ''}
@@ -325,6 +326,7 @@ function renderMyPanel(m: MatchState): string {
           <div class="prob-bar"><i style="width:${bestOpt ? Math.round(bestOpt.matchValue * 100) : 0}%"></i></div>
           <div style="font-size:13px">برد این دور (تخمین): <b>${bestOpt ? pct(bestOpt.roundWinProb) : '—'}</b> • اطمینان: <b>${rec.confidenceTier}</b> • ${fa(rec.samples)} نمونه${rec.kind === 'exact-endgame' ? ' • پایان دقیق نمونه‌ای' : ''}</div>`}
         ${secondOpt ? `<div style="font-size:13px" class="muted">گزینهٔ دوم: ${esc(cardNameFa(secondOpt.cardId))} (${pct(secondOpt.matchValue)})</div>` : ''}
+        ${rec.kind !== 'single' ? `<div class="opt-bars" role="group" aria-label="قدرت نسبی حرکت‌های قانونی">${[...rec.options].filter((op) => op.samples > 0).sort((x, y) => y.matchValue - x.matchValue).slice(0, 6).map((op) => `<button type="button" class="opt-row${op.cardId === rec.best ? ' best' : ''}" data-action="my-card" data-card="${op.cardId}" aria-label="${esc(cardNameFa(op.cardId))} — احتمال برد مسابقه ${pct(op.matchValue)}${op.cardId === rec.best ? '، پیشنهاد حکم‌یار' : ''}"><span class="opt-card suit-${Math.floor(op.cardId / 13)}">${RANK_LABEL[op.cardId % 13]}${suitSymbol(Math.floor(op.cardId / 13) as Suit)}</span><span class="opt-bar"><i style="width:${Math.max(2, Math.round(op.matchValue * 100))}%"></i></span><span class="opt-val">${pct(op.matchValue)}</span></button>`).join('')}</div>` : ''}
         <details style="margin-top:6px">
           <summary style="cursor:pointer;font-weight:700;min-height:36px">چرا این کارت؟</summary>
           <p style="margin:6px 0;font-size:14px">${esc(rec.explanationFa)}</p>
