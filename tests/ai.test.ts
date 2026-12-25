@@ -286,3 +286,28 @@ describe('اعتبارسنجی سخت فایل ورودی', () => {
     expect(res.ok).toBe(false);
   });
 });
+
+describe('ISMCTS', () => {
+  it('قانونی، تکرارپذیر با تکرار ثابت، و بدون نشت اطلاعات است', () => {
+    const { ismctsRecommend } = aiMod;
+    const a = baseState(301);
+    const obs = buildObservable(a.s)!;
+    const r1 = ismctsRecommend(obs, { budgetMs: 10, seed: 4242, fixedIterations: 60 });
+    const r2 = ismctsRecommend(structuredClone(obs), { budgetMs: 10, seed: 4242, fixedIterations: 60 });
+    expect(r1.kind).toBe('ismcts');
+    expect(r1.best).not.toBeNull();
+    expect(legalFromHand(obs.userHand, obs.leadSuit)).toContain(r1.best!);
+    expect(r2.best).toBe(r1.best);
+    expect(r1.samples).toBe(60);
+    // هر شبیه‌سازی دقیقاً یک حرکت ریشه را تغذیه می‌کند
+    const total = r1.options.reduce((acc2, o) => acc2 + o.samples, 0);
+    expect(total).toBeLessThanOrEqual(60);
+    expect(total).toBeGreaterThan(40);
+    // دنیای پنهان متفاوت، نمای یکسان ⟹ خروجی یکسان
+    const b = baseState(909);
+    b.s.userHand = [...a.s.userHand!];
+    const ob = buildObservable(b.s)!;
+    const rb = ismctsRecommend(ob, { budgetMs: 10, seed: 4242, fixedIterations: 60 });
+    expect(rb.best).toBe(r1.best);
+  }, 30000);
+});

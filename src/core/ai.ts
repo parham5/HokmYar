@@ -1,7 +1,8 @@
 // ─── مغز حکم‌یار: استنتاج، نمونه‌گیری مقید، مونت‌کارو و حل پایان ────
 // اصل طلایی: تحلیلگرِ کاربر فقط داده‌های قابل دسترس کاربر را می‌بیند.
 // هر سیاستِ صندلی فقط دستِ خودش و اطلاعات عمومی را دارد.
-import { cardSuit, rankStrength, type Suit } from './cards';
+import { cardSuit, rankStrength, toFaDigits, type Suit } from './cards';
+const fa = toFaDigits;
 import { cardRankIdxSafe, distinctSorted } from './ai-helpers';
 import { deriveTable, evaluateRound, partnerSeat, teamOfSeat, trickWinner, type TableConfig } from './rules';
 import type { MatchState } from './engine';
@@ -617,7 +618,7 @@ export interface MoveOption {
 }
 
 export interface Recommendation {
-  kind: 'single' | 'mc' | 'exact-endgame';
+  kind: 'single' | 'mc' | 'exact-endgame' | 'ismcts';
   options: MoveOption[];
   best: number | null;
   second: number | null;
@@ -1101,5 +1102,266 @@ export function adviseTrump(input: {
     explanationFa: input.dehlokamEligible
       ? 'چهار خال با شبیه‌سازی پخش‌های ممکن مقایسه شدند. پخش مجدد فقط وقتی می‌ارزد که از نگه‌داشتن بهتر باشد؛ تصمیم نهایی با شماست.'
       : 'چهار خال با شبیه‌سازی پخش‌های ممکن مقایسه شدند؛ هر انتخابی می‌تواند حکم باشد حتی اگر آن خال را ندارید.',
+  };
+}
+
+// ─── ISMCTS: جست‌وجوی مونت‌کارلو روی مجموعه‌های اطلاعاتی ─────────────
+// ایده (Cowling et al.): درخت روی «اطلاعات قابل دسترسِ بازیکنِ در نوبت» ساخته می‌شود،
+// نه روی وضعیت کاملِ پنهان. هر شبیه‌سازی یک جهانِ مقید از همان نمای کاربر نمونه می‌گیرد،
+// سپس در درخت ISM انتخاب/گسترش انجام می‌شود و ادامه با سیاست تاکتیکیِ همان صندلی پخش می‌شود.
+// گره‌های بازیکنِ ریشه در همهٔ جهان‌ها مشترک‌اند (دست خودش ثابت است) و ارزش حرکت‌های ریشه
+// روی همین گره‌های مشترک تجمیع می‌شود؛ این دقیقاً همان چیزی است که در PIMC با Strategy Fusion
+// از دست می‌رود. برندهٔ نهایی ریشه با همان توزیع تجربی نتایج دور و DP مسابقه انتخاب می‌شود.
+export interface IsmctsOptions {
+  budgetMs: number;
+  seed: number;
+  /** تعداد ثابت تکرار (تکرارپذیری آزمایش) */
+  fixedIterations?: number;
+  useBehaviorWeights?: boolean;
+}
+
+interface IsmNode {
+  seatToMove: number;
+  visits: number;
+  /** مجموع پاداش از دید بازیکنی که وارد این گره شده است */
+  valueSum: number;
+  untried: number[];
+  children: Map<number, IsmNode>;
+}
+
+export function ismctsRecommend(o: Observable, opts: IsmctsOptions): Recommendation {
+  const t0 = performance.now();
+  const rng = mulberry32(opts.seed);
+  const meta = metaFromObservable(o);
+  const myTeam = teamOfSeat(o.userSeat, o.nPlayers);
+  let oppTeam = -1; let oppBest = -1;
+  o.scores.forEach((sc, tIdx) => { if (tIdx !== myTeam && sc > oppBest) { oppBest = sc; oppTeam = tIdx; } });
+  const legalTypes = distinctSorted(legalFromHand(o.userHand, o.leadSuit));
+  if (legalTypes.length <= 1) {
+    return recommendMove(o, { budgetMs: 1, seed: opts.seed });
+  }
+  const scale = Math.max(1, o.rules.normalPoints, o.rules.katPoints, o.rules.hakimKatPoints);
+  const rewardFor = (gains: number[], team: number): number => {
+    let maxOther = 0;
+    gains.forEach((g, tIdx) => { if (tIdx !== team && g > maxOther) maxOther = g; });
+    return Math.min(1, Math.max(0, ((gains[team] ?? 0) - maxOther + scale) / (2 * scale)));
+  };
+
+  const acc = new Map<number, { gains: Map<string, number>; roundWins: number; tricksSum: number; n: number }>();
+  for (const c of legalTypes) acc.set(c, { gains: new Map(), roundWins: 0, tricksSum: 0, n: 0 });
+  const trumpProbSum = new Array(o.nPlayers).fill(0);
+  const trumpCopiesSum = { v: 0 };
+
+  const trumpPlayedBase = o.playedCounts.reduce((a, c, i) => a + (cardSuit(i) === o.trump ? c : 0), 0);
+  const nodes = new Map<string, IsmNode>();
+  let nodeCount = 0;
+  const NODE_CAP = 40000;
+
+  const infoKey = (sim: SimState, seat: number): string => {
+    const hand = sim.hands[seat];
+    const plays = sim.plays.map((p) => `${p.seat}:${p.cardId}`).join(',');
+    const voids = (sim.voids?.[seat] ?? []).join('.');
+    return `${seat}|${hand.join(',')}|${sim.leader}|${plays}|${sim.tricksByTeam.join(',')}|${sim.tricksPlayed}|${voids}`;
+  };
+
+  const getNode = (sim: SimState, seat: number): IsmNode => {
+    const key = infoKey(sim, seat);
+    const hit = nodes.get(key);
+    if (hit) return hit;
+    const node: IsmNode = {
+      seatToMove: seat, visits: 0, valueSum: 0,
+      untried: distinctSorted(legalFromHand(sim.hands[seat], sim.plays.length ? cardSuit(sim.plays[0].cardId) : null)),
+      children: new Map(),
+    };
+    nodes.set(key, node);
+    nodeCount++;
+    return node;
+  };
+
+  const applyToSim = (sim: SimState, seat: number, card: number): void => {
+    const idx = sim.hands[seat].indexOf(card);
+    if (idx >= 0) sim.hands[seat].splice(idx, 1);
+    sim.plays.push({ seat, cardId: card });
+    if (cardSuit(card) === o.trump) sim.trumpPlayed = (sim.trumpPlayed ?? 0) + 1;
+    if (sim.plays.length > 1) {
+      const leadSuitNow = cardSuit(sim.plays[0].cardId);
+      if (cardSuit(card) !== leadSuitNow && sim.voids && !sim.voids[seat].includes(leadSuitNow)) {
+        sim.voids[seat].push(leadSuitNow);
+      }
+    }
+    if (sim.plays.length === o.nPlayers) {
+      const ordered = [...sim.plays].sort((a, b) => {
+        const oa2 = (a.seat - sim.leader + o.nPlayers) % o.nPlayers;
+        const ob2 = (b.seat - sim.leader + o.nPlayers) % o.nPlayers;
+        return oa2 - ob2;
+      });
+      const winner = trickWinner(ordered, o.trump) ?? sim.leader;
+      sim.tricksByTeam[teamOfSeat(winner, o.nPlayers)]++;
+      sim.tricksPlayed++;
+      sim.plays = [];
+      sim.leader = winner;
+    }
+  };
+
+  const seatToMoveOf = (sim: SimState): number => (sim.leader + sim.plays.length) % o.nPlayers;
+  const deadline = t0 + Math.max(30, opts.budgetMs);
+  let iterations = 0;
+  let nullStreak = 0;
+
+  while (true) {
+    if (opts.fixedIterations) { if (iterations >= opts.fixedIterations) break; }
+    else if (performance.now() >= deadline && iterations >= 24) break;
+    if (iterations > 200000) break;
+
+    let world = sampleWorld(o, rng);
+    if (!world) { if (++nullStreak > 60) break; continue; }
+    if (opts.useBehaviorWeights && (o.history?.length ?? 0) >= 3) {
+      // SIR سبک: چند نامزد بساز و متناسب با وزن رفتاری یکی را نگه دار
+      let bestW = worldBehaviorWeight(o, world);
+      for (let k = 0; k < 3; k++) {
+        const w2 = sampleWorld(o, rng);
+        if (!w2) break;
+        const wt = worldBehaviorWeight(o, w2);
+        if (rng() * (bestW + wt) < wt) { world = w2; bestW = wt; }
+      }
+    }
+    nullStreak = 0;
+    iterations++;
+
+    // آمار حکم‌ها از همین جهان
+    let trumpCopies = 0;
+    for (let seat = 0; seat < o.nPlayers; seat++) {
+      if (seat === o.userSeat) continue;
+      if (world.hands[seat].some((c) => cardSuit(c) === o.trump)) trumpProbSum[seat]++;
+      trumpCopies += world.hands[seat].filter((c) => cardSuit(c) === o.trump).length;
+    }
+    trumpCopiesSum.v += trumpCopies;
+
+    const sim: SimState = {
+      hands: world.hands.map((h) => [...h].sort((a, b) => a - b)),
+      plays: [...o.currentPlays],
+      leader: o.leader,
+      tricksByTeam: [...o.tricksByTeam],
+      tricksPlayed: o.tricksPlayed,
+      voids: o.voidSuits.map((v) => [...v]),
+      trumpPlayed: trumpPlayedBase,
+    };
+    if (!sim.voids) sim.voids = Array.from({ length: o.nPlayers }, () => []);
+
+    const path: { node: IsmNode; moverSeat: number }[] = [];
+    let rootAction: number | null = null;
+    let expanded = false;
+
+    // فاز انتخاب در درخت ISM
+    let depth = 0;
+    while (!roundFinished(sim.tricksByTeam, sim.tricksPlayed, meta) && depth++ < 64) {
+      const seat = seatToMoveOf(sim);
+      if (nodeCount > NODE_CAP) break;
+      const node = getNode(sim, seat);
+      let action: number;
+      if (node.untried.length) {
+        const pickIdx = Math.floor(rng() * node.untried.length);
+        action = node.untried.splice(pickIdx, 1)[0];
+        applyToSim(sim, seat, action);
+        let child: IsmNode | null = null;
+        if (!roundFinished(sim.tricksByTeam, sim.tricksPlayed, meta)) {
+          child = getNode(sim, seatToMoveOf(sim));
+        }
+        node.children.set(action, child ?? node);
+        if (child) path.push({ node: child, moverSeat: seat });
+        if (rootAction === null && seat === o.userSeat && depth <= 2) rootAction = action;
+        expanded = true;
+        break;
+      }
+      // UCB روی فرزندان
+      let bestAction: number | null = null;
+      let bestScore = -Infinity;
+      const logVisits = Math.log(Math.max(1, node.visits));
+      for (const [act, child] of node.children) {
+        if (act === child.seatToMove) continue;
+        const mean = child.visits ? child.valueSum / child.visits : 0.5;
+        const bonus = 0.7 * Math.sqrt(logVisits / Math.max(1, child.visits));
+        const sc = mean + bonus;
+        if (sc > bestScore) { bestScore = sc; bestAction = act; }
+      }
+      if (bestAction === null) break;
+      applyToSim(sim, seat, bestAction);
+      const child = node.children.get(bestAction)!;
+      if (child !== node) path.push({ node: child, moverSeat: seat });
+      if (rootAction === null && seat === o.userSeat && depth <= 2) rootAction = bestAction;
+    }
+    void expanded;
+
+    // ادامهٔ تاکتیکی در جهان نمونه‌شده (سیاست هر صندلی فقط دست خودش را می‌بیند)
+    const finalTricks = simulateToEnd(cloneSim(sim), meta, (seat, hand, ctx) => tacticalMove(hand, ctx));
+    const { gains, winningTeam } = finalRoundGains(finalTricks, meta);
+
+    // پس‌انتشار
+    for (const step of path) {
+      step.node.visits++;
+      const team = teamOfSeat(step.moverSeat, o.nPlayers);
+      step.node.valueSum += rewardFor(gains, team);
+    }
+    if (rootAction !== null) {
+      const rec = acc.get(rootAction);
+      if (rec) {
+        rec.n++;
+        rec.tricksSum += finalTricks[myTeam] - o.tricksByTeam[myTeam];
+        if (winningTeam === myTeam) rec.roundWins++;
+        const gUs = gains[myTeam] ?? 0;
+        const gOpp = oppTeam >= 0 ? (gains[oppTeam] ?? 0) : 0;
+        const gk = `${gUs}|${gOpp}`;
+        rec.gains.set(gk, (rec.gains.get(gk) ?? 0) + 1);
+      }
+    }
+  }
+
+  const options: MoveOption[] = [];
+  for (const cand of legalTypes) {
+    const rec = acc.get(cand)!;
+    const mv = rec.n ? matchValueDP(o.scores, myTeam, oppTeam, o.rules.targetScore, rec.gains) : -1;
+    options.push({
+      cardId: cand, matchValue: mv,
+      roundWinProb: rec.n ? rec.roundWins / rec.n : 0,
+      expectedTeamTricks: rec.n ? rec.tricksSum / rec.n : 0,
+      samples: rec.n,
+    });
+  }
+  // نامزدهای بی‌نمونه (بودجهٔ خیلی کم) با پشتوانهٔ تاکتیکی پر می‌شوند تا انتخاب کور نشود
+  const tactCtx: PolicyCtx = {
+    trump: o.trump, plays: [...o.currentPlays], leader: o.leader, mySeat: o.userSeat,
+    partnerSeat: partnerSeat(o.userSeat, o.nPlayers), nPlayers: o.nPlayers,
+    tricksByTeam: [...o.tricksByTeam], scores: [...o.scores], hakimSeat: o.hakimSeat,
+    handSize: o.handSize, winTricks: o.winTricks, voidSuits: o.voidSuits,
+    trumpPlayedCount: trumpPlayedBase, totalTrumpCopies: o.nDecks * 13,
+  };
+  const tacticalCard = tacticalMove(o.userHand, tactCtx);
+  const sampled = options.filter((op) => op.samples > 0);
+  const pool = sampled.length ? sampled : options;
+  pool.sort((a, b) => b.matchValue - a.matchValue || a.cardId - b.cardId);
+  const best = pool[0];
+  const se = best.samples > 1 ? Math.sqrt(Math.max(0.0001, best.matchValue * (1 - best.matchValue)) / best.samples) : 0.5;
+  const near = pool.filter((op) => best.matchValue - op.matchValue <= Math.max(0.01, 0.5 * se));
+  near.sort((a, b) => cardCost(a.cardId, o.trump) - cardCost(b.cardId, o.trump));
+  const chosen = near.find((op) => op.cardId === tacticalCard) ?? near[0];
+  const second = pool.find((op) => op.cardId !== chosen.cardId) ?? null;
+  const margin = best.matchValue - (pool[1]?.matchValue ?? 0);
+  const tier: Recommendation['confidenceTier'] = iterations >= 400 && margin > 2 * se ? 'بالا' : iterations >= 80 && margin > se ? 'متوسط' : 'پایین';
+  const explanation = buildExplanation(o, chosen.cardId, best, second, iterations, false);
+  return {
+    kind: 'ismcts',
+    options,
+    best: chosen.cardId,
+    second: second?.cardId ?? null,
+    immediate: false,
+    samples: iterations,
+    elapsedMs: performance.now() - t0,
+    confidenceTier: tier,
+    confidenceNoteFa: 'جست‌وجو روی مجموعه‌های اطلاعاتی انجام شده است؛ اعداد تخمین نمونه‌ای‌اند، نه قطعیت.',
+    trumpRemainingExpected: iterations ? trumpCopiesSum.v / iterations : -1,
+    trumpProbBySeat: iterations ? trumpProbSum.map((v) => v / iterations) : [],
+    explanationFa: `${explanation.text} روش: ISMCTS روی ${fa(iterations)} شبیه‌سازی.`,
+    reasonShortFa: explanation.short,
+    riskFa: explanation.risk,
   };
 }

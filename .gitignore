@@ -4,3 +4,6 @@ dist/
 *.local
 coverage/
 docs/benchmark-results.json.tmp
+
+test-results/
+lighthouse-report.html

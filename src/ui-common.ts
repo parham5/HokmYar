@@ -2,7 +2,7 @@
 import { SUIT_NAMES_FA, SUIT_SYMBOLS, RANKS, toFaDigits, type Suit } from './core/cards';
 import { DEFAULT_RULES, deriveTable, type RulesConfig, type TableConfig } from './core/rules';
 import { RuleError, type MatchState } from './core/engine';
-import { adviseTrump, recommendMove, type Recommendation, type TrumpAdvice } from './core/ai';
+import { adviseTrump, ismctsRecommend, recommendMove, type Recommendation, type TrumpAdvice } from './core/ai';
 import {
   clearActiveMatch, listTables, loadActiveMatch, saveActiveMatch, saveTableTemplate,
   type SavedTable,
@@ -357,8 +357,11 @@ export async function runAnalysis<T>(kind: 'recommend' | 'trump-advice', payload
     }
   }
   if (kind === 'recommend') {
-    const p = payload as { observable: never; budgetMs: number; seed: number; useExactEndgame?: boolean };
-    return recommendMove(p.observable, { budgetMs: p.budgetMs, seed: p.seed, useExactEndgame: p.useExactEndgame }) as unknown as T;
+    const p = payload as { observable: never; budgetMs: number; seed: number; useExactEndgame?: boolean; algorithm?: 'pimc' | 'ismcts'; useBehaviorWeights?: boolean };
+    if (p.algorithm === 'ismcts') {
+      return ismctsRecommend(p.observable, { budgetMs: p.budgetMs, seed: p.seed, useBehaviorWeights: p.useBehaviorWeights }) as unknown as T;
+    }
+    return recommendMove(p.observable, { budgetMs: p.budgetMs, seed: p.seed, useExactEndgame: p.useExactEndgame, useBehaviorWeights: p.useBehaviorWeights }) as unknown as T;
   }
   const p = payload as Parameters<typeof adviseTrump>[0];
   return adviseTrump(p) as unknown as T;
