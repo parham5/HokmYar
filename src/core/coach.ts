@@ -28,6 +28,9 @@ export interface MistakeContext {
   nPlayers: number;
   /** کارت‌های روی زمین پیش از حرکت بازیکن (به ترتیب بازی) */
   playsBefore: { seat: number; cardId: number }[];
+  /** اطمینان و حجم نمونهٔ توصیهٔ ثبت‌شده در همان لحظه (برای پرهیز از حکم قطعی روی تخمین ضعیف) */
+  confidenceTier?: string;
+  samples?: number;
 }
 
 export interface MistakeClassification {
@@ -70,6 +73,10 @@ export const MISTAKE_REGRET = 0.03;
 export function classifyMistake(ctx: MistakeContext): MistakeClassification {
   const kind = (k: MistakeKind): MistakeClassification => ({ kind: k, ...KIND_INFO[k] });
   if (ctx.regret < MISTAKE_REGRET || ctx.chosenCardId === ctx.bestCardId) return kind('minor');
+  // تخمین ضعیف (اطمینان پایین یا نمونهٔ کم) نباید «خطای قطعی» با علت مشخص شود؛
+  // فقط به‌عنوان اختلاف تخمینی گزارش می‌شود تا بازیکن با برچسب اشتباه گمراه نشود.
+  const weakEvidence = ctx.confidenceTier === 'پایین' || (ctx.samples !== undefined && ctx.samples < 40);
+  if (weakEvidence) return kind('other');
 
   const partner = partnerSeat(ctx.userSeat, ctx.nPlayers);
   const winnerBefore = ctx.playsBefore.length
@@ -122,6 +129,9 @@ export function coachTipForMoment(c: MomentContext): string | null {
     const playableVoid = nextVoids.find((su) => c.legalCardIds.some((id) => suitOf(id) === su));
     if (playableVoid !== undefined) {
       const names = ['پیک', 'دل', 'خشت', 'گشنیز'];
+      if (playableVoid === c.trump) {
+        return 'نفر بعدی از حکم خالیِ قطعی است؛ شروع با حکم فشار می‌آورد و او فقط می‌تواند کارت فرعی دور بریزد.';
+      }
       return `نفر بعدی از ${names[playableVoid]} خالیِ قطعی است؛ شروع از همین خال می‌تواند او را مجبور به خرج حکم کند.`;
     }
     return null;
@@ -135,6 +145,14 @@ export function coachTipForMoment(c: MomentContext): string | null {
   if (winnerNow === partner && !isLast) {
     if (hasTrumpLegal && !c.legalCardIds.some((id) => suitOf(id) === lead)) {
       return 'یار شما فعلاً برندهٔ دست است؛ حکم زدن ممکن است دستِ او را بسوزاند. اگر مجبورید حکم بدهید، ارزان‌ترین را بدهید.';
+    }
+    // اگر همهٔ کارت‌های زمینه‌اش از کارت یار بزرگ‌ترند، جلو زدن اجباری است و نکتهٔ «کوچک بدهید» گمراه‌کننده می‌شود
+    const winCard = c.plays.find((p) => p.seat === winnerNow)?.cardId;
+    const followCards = c.legalCardIds.filter((id) => suitOf(id) === lead);
+    if (winCard !== undefined && followCards.length > 0
+      && suitOf(winCard) === lead
+      && followCards.every((id) => rankOf(id) > rankOf(winCard))) {
+      return null;
     }
     return 'دست فعلاً دستِ یار است؛ کارت بزرگ ندهید و بگذارید دست را نگه دارد.';
   }
@@ -266,10 +284,11 @@ export function gradeDrill(d: DrillPosition, pickedCardId: number): DrillVerdict
   if (regret !== null && regret <= MISTAKE_REGRET) {
     return { verdict: 'near', labelFa: 'هم‌سطح بهترین (اختلاف تخمینی ناچیز)', regret, explanationFa: d.explanationFa };
   }
+  const weak = d.confidenceTier === 'پایین' || d.samples < 40;
   return {
     verdict: 'wrong',
     labelFa: regret !== null
-      ? `اختلاف تخمینی با بهترین گزینه: حدود ${Math.round(regret * 100)} واحد درصد`
+      ? `${weak ? 'با نمونهٔ کم/اطمینان پایین، ' : ''}اختلاف تخمینی با بهترین گزینه: حدود ${Math.round(regret * 100)} واحد درصد`
       : 'این کارت در گزینه‌های برترِ لحظهٔ تصمیم نبوده است.',
     regret,
     explanationFa: d.explanationFa,

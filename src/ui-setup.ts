@@ -626,6 +626,7 @@ function decisionReviewHTML(m: MatchState): string {
         chosenCardId: r.chosenCardId, bestCardId: r.bestCardId, regret: r.regret,
         trump: m.trump, leadSuit: playsBefore.length ? Math.floor(playsBefore[0].cardId / 13) : null,
         userSeat: m.userSeat, nPlayers: m.config.nPlayers, playsBefore,
+        confidenceTier: r.confidence, samples: r.samples,
       });
     }
     const drill = findDrillByMoment(r.roundNumber, r.trickIndex);
