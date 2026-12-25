@@ -32,7 +32,9 @@ page.on('pageerror', (e) => pageErrors.push(String(e)));
 page.on('requestfailed', (r) => failedRequests.push(`${r.url()} :: ${r.failure()?.errorText ?? ''}`));
 page.on('response', (r) => { if (r.status() >= 400) failedRequests.push(`${r.url()} :: HTTP ${r.status()}`); });
 
-const shot = async (name) => { await page.screenshot({ path: `${OUT}/${name}.png` }); log(`اسکرین‌شات: ${name}`); };
+// animations:'disabled' حیاتی است: نماها با fadeIn (از opacity صفر) وارد می‌شوند و
+// اسکرین‌شاتِ بدون این گزینه لحظهٔ آغاز انیمیشن، یعنی صفحهٔ کاملاً خالی، را ثبت می‌کند.
+const shot = async (name) => { await page.screenshot({ path: `${OUT}/${name}.png`, animations: 'disabled' }); log(`اسکرین‌شات: ${name}`); };
 const waitText = async (parts, timeout = 15000) => {
   await page.waitForFunction(
     (needles) => needles.some((n) => document.body.innerText.includes(n)),
@@ -72,34 +74,36 @@ try {
   log('میز زنده فعال شد');
   await shot('05-live');
 
-  // چهار حرکتِ دست اول را خودکار ثبت کن: آغازگر خال+رتبه، بقیه عمدتاً فقط رتبه
-  async function playOneTurn(label) {
-    await page.waitForTimeout(250);
-    const myCard = page.locator('[data-action="my-card"]:not([disabled])').first();
-    if (await myCard.isVisible().catch(() => false)) {
-      await myCard.click();
-      log(`${label}: کارت من بازی شد`);
-      return;
+  // هشت حرکت را بر اساس نوبتِ واقعی ثبت کن: نوبت من = کارت دستم؛ نوبت دیگران = کیبورد سریع.
+  // دکمه‌های رتبه تا انتخاب خال ممکن غیرفعال‌اند، پس خال‌ها را یکی‌یکی امتحان می‌کنیم.
+  async function playOtherCard() {
+    const grid = page.locator('[data-action="other-card"]').first();
+    if (await grid.isVisible().catch(() => false)) { await grid.click(); return true; }
+    const ranks = page.locator('[data-action="quick-rank"]:not([disabled])');
+    if ((await ranks.count()) > 0) { await ranks.first().click(); return true; }
+    const suits = page.locator('[data-action="quick-suit"]:not(.void-mark)');
+    const n = await suits.count();
+    for (let i = 0; i < n; i++) {
+      await suits.nth(i).click();
+      await page.waitForTimeout(200);
+      if ((await ranks.count()) > 0) { await ranks.first().click(); return true; }
     }
-    const rank = page.locator('[data-action="quick-rank"]:not([disabled])').first();
-    if (await rank.isVisible().catch(() => false)) {
-      await rank.click();
-      log(`${label}: رتبه ثبت شد`);
-      return;
-    }
-    const suit = page.locator('[data-action="quick-suit"]').first();
-    await suit.click();
-    await page.waitForTimeout(150);
-    await page.locator('[data-action="quick-rank"]:not([disabled])').first().click();
-    log(`${label}: خال+رتبه ثبت شد`);
+    return false;
   }
-  await playOneTurn('حرکت ۱ (آغازگر)');
-  await playOneTurn('حرکت ۲');
-  await playOneTurn('حرکت ۳');
-  await playOneTurn('حرکت ۴ (من)');
-  await page.waitForTimeout(800);
+  async function playOneMove(label) {
+    for (let attempt = 0; attempt < 40; attempt++) {
+      await page.waitForTimeout(200);
+      const mine = page.locator('[data-action="my-card"]:not([disabled])');
+      if ((await mine.count()) > 0) { await mine.first().click(); log(`${label}: کارت من بازی شد`); return; }
+      if (await playOtherCard()) { log(`${label}: کارت بازیکن دیگر ثبت شد`); return; }
+    }
+    throw new Error(`امکان ثبت حرکت پیدا نشد: ${label}`);
+  }
+  for (let i = 1; i <= 4; i++) await playOneMove(`حرکت ${i} (دست اول)`);
+  await page.waitForTimeout(600);
   await shot('06-live-after-trick');
-  await playOneTurn('حرکت ۵ (دست دوم)');
+  for (let i = 5; i <= 8; i++) await playOneMove(`حرکت ${i} (دست دوم)`);
+  await page.waitForTimeout(600);
   await shot('07-live-trick2');
 
   await page.click('[data-action="nav"][data-target="analysis"]');
