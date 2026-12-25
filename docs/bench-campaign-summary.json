@@ -1,0 +1,176 @@
+{
+  "generatedAt": "2026-12-25T16:18:53.214Z",
+  "chunks": 16,
+  "rows": [
+    {
+      "budget": 50,
+      "config": "4x1",
+      "candidate": "ismcts",
+      "wins": 239,
+      "games": 600,
+      "roundWins": 1009,
+      "rounds": 2267,
+      "illegals": 0,
+      "chunks": 12,
+      "winRate": 0.3983,
+      "ci95": [
+        0.36,
+        0.438
+      ],
+      "roundWinRate": 0.4451
+    },
+    {
+      "budget": 50,
+      "config": "4x1",
+      "candidate": "mc",
+      "wins": 399,
+      "games": 600,
+      "roundWins": 1387,
+      "rounds": 2278,
+      "illegals": 0,
+      "chunks": 12,
+      "winRate": 0.665,
+      "ci95": [
+        0.626,
+        0.702
+      ],
+      "roundWinRate": 0.6089
+    },
+    {
+      "budget": 50,
+      "config": "6x1",
+      "candidate": "ismcts",
+      "wins": 0,
+      "games": 20,
+      "roundWins": 11,
+      "rounds": 110,
+      "illegals": 0,
+      "chunks": 1,
+      "winRate": 0,
+      "ci95": [
+        0,
+        0.161
+      ],
+      "roundWinRate": 0.1
+    },
+    {
+      "budget": 50,
+      "config": "6x1",
+      "candidate": "mc",
+      "wins": 7,
+      "games": 20,
+      "roundWins": 35,
+      "rounds": 118,
+      "illegals": 0,
+      "chunks": 1,
+      "winRate": 0.35,
+      "ci95": [
+        0.181,
+        0.567
+      ],
+      "roundWinRate": 0.2966
+    },
+    {
+      "budget": 250,
+      "config": "4x1",
+      "candidate": "ismcts",
+      "wins": 3,
+      "games": 10,
+      "roundWins": 17,
+      "rounds": 38,
+      "illegals": 0,
+      "chunks": 1,
+      "winRate": 0.3,
+      "ci95": [
+        0.108,
+        0.603
+      ],
+      "roundWinRate": 0.4474
+    },
+    {
+      "budget": 250,
+      "config": "4x1",
+      "candidate": "mc",
+      "wins": 7,
+      "games": 10,
+      "roundWins": 24,
+      "rounds": 37,
+      "illegals": 0,
+      "chunks": 1,
+      "winRate": 0.7,
+      "ci95": [
+        0.397,
+        0.892
+      ],
+      "roundWinRate": 0.6486
+    },
+    {
+      "budget": 250,
+      "config": "6x1",
+      "candidate": "ismcts",
+      "wins": 4,
+      "games": 10,
+      "roundWins": 17,
+      "rounds": 56,
+      "illegals": 0,
+      "chunks": 1,
+      "winRate": 0.4,
+      "ci95": [
+        0.168,
+        0.687
+      ],
+      "roundWinRate": 0.3036
+    },
+    {
+      "budget": 250,
+      "config": "6x1",
+      "candidate": "mc",
+      "wins": 5,
+      "games": 10,
+      "roundWins": 19,
+      "rounds": 58,
+      "illegals": 0,
+      "chunks": 1,
+      "winRate": 0.5,
+      "ci95": [
+        0.237,
+        0.763
+      ],
+      "roundWinRate": 0.3276
+    },
+    {
+      "budget": 1000,
+      "config": "4x1",
+      "candidate": "ismcts",
+      "wins": 1,
+      "games": 4,
+      "roundWins": 3,
+      "rounds": 13,
+      "illegals": 0,
+      "chunks": 1,
+      "winRate": 0.25,
+      "ci95": [
+        0.046,
+        0.699
+      ],
+      "roundWinRate": 0.2308
+    },
+    {
+      "budget": 1000,
+      "config": "4x1",
+      "candidate": "mc",
+      "wins": 3,
+      "games": 4,
+      "roundWins": 9,
+      "rounds": 16,
+      "illegals": 0,
+      "chunks": 1,
+      "winRate": 0.75,
+      "ci95": [
+        0.301,
+        0.954
+      ],
+      "roundWinRate": 0.5625
+    }
+  ]
+}
