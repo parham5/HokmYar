@@ -7,17 +7,17 @@ import {
   tacticalMove, type PolicyCtx,
 } from '../src/core/ai';
 import { mulberry32, shuffleInPlace } from '../src/core/ai-helpers';
-import { beginDeal, createMatch, currentSeat, leaderSeat, playCard, type MatchState } from '../src/core/engine';
+import { beginDeal, createMatch, currentSeat, leaderSeat, playCard, playedCounts, voidSuits, type MatchState } from '../src/core/engine';
 import { DEFAULT_RULES, deriveTable, partnerSeat, teamOfSeat } from '../src/core/rules';
 import type { Suit } from '../src/core/cards';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
-type PolicyName = 'random' | 'greedy' | 'tactical' | 'mc';
-const CANDIDATES: PolicyName[] = ['random', 'greedy', 'tactical', 'mc'];
+type PolicyName = 'random' | 'greedy' | 'tactical' | 'mc' | 'mcB';
+const ALL_CANDIDATES: PolicyName[] = ['random', 'greedy', 'tactical', 'mc', 'mcB'];
 
-interface Args { matches: number; budgetMs: number; seed: number; configs: string[]; out: string }
+interface Args { matches: number; budgetMs: number; seed: number; configs: string[]; out: string; candidates: PolicyName[] }
 function parseArgs(): Args {
-  const a: Args = { matches: 8, budgetMs: 60, seed: 20241225, configs: ['4x1', '4x2', '6x1'], out: 'docs/benchmark-results.json' };
+  const a: Args = { matches: 8, budgetMs: 60, seed: 20241225, configs: ['4x1', '4x2', '6x1'], out: 'docs/benchmark-results.json', candidates: [...ALL_CANDIDATES] };
   for (const raw of process.argv.slice(2)) {
     const m = raw.match(/^--([^=]+)=(.*)$/);
     if (!m) continue;
@@ -27,6 +27,7 @@ function parseArgs(): Args {
     else if (k === 'seed') a.seed = parseInt(v, 10) || a.seed;
     else if (k === 'configs') a.configs = v.split(',').map((s) => s.trim()).filter(Boolean);
     else if (k === 'out') a.out = v;
+    else if (k === 'candidates') a.candidates = (v.split(',').map((s) => s.trim()).filter((s): s is PolicyName => ALL_CANDIDATES.includes(s as PolicyName)));
   }
   return a;
 }
@@ -92,7 +93,7 @@ function chooseMove(
   fake.userHand = [...hand];
   const obs = buildObservable(fake);
   if (!obs) return tacticalMove(hand, ctx);
-  const rec = recommendMove(obs, { budgetMs, seed: (Math.floor(rng() * 1e9) | 0), useExactEndgame: true });
+  const rec = recommendMove(obs, { budgetMs, seed: (Math.floor(rng() * 1e9) | 0), useExactEndgame: true, useBehaviorWeights: policy === 'mcB' });
   stats.mcDecisionMs.push(performance.now() - t0);
   if (rec.best !== null && hand.includes(rec.best)) {
     const opt = rec.options.find((o) => o.cardId === rec.best);
@@ -195,7 +196,7 @@ function main(): void {
     const nPlayers = parseInt(ns, 10); const nDecks = parseInt(ds, 10);
     if (!nPlayers || !nDecks) continue;
     const perCandidate: Record<string, unknown> = {};
-    for (const candidate of CANDIDATES) {
+    for (const candidate of args.candidates) {
       const stats: MatchStats = {
         candidate, matchesPlayed: 0, candidateMatchWins: 0, candidateRoundWins: 0,
         roundsPlayed: 0, illegalMoves: 0, mcDecisionMs: [], calibration: [],
@@ -214,7 +215,13 @@ function main(): void {
       const brier = stats.calibration.length
         ? stats.calibration.reduce((a, c) => a + (c.predictedRoundWin - (c.candidateTeamWonRound ? 1 : 0)) ** 2, 0) / stats.calibration.length
         : null;
+      const wr = stats.matchesPlayed ? stats.candidateMatchWins / stats.matchesPlayed : 0;
+      const z = 1.96; const nn = Math.max(1, stats.matchesPlayed);
+      const denomW = 1 + (z * z) / nn;
+      const centerW = (wr + (z * z) / (2 * nn)) / denomW;
+      const halfW = (z * Math.sqrt((wr * (1 - wr)) / nn + (z * z) / (4 * nn * nn))) / denomW;
       perCandidate[candidate] = {
+        matchWinRateWilson95: [Math.round(Math.max(0, centerW - halfW) * 1000) / 1000, Math.round(Math.min(1, centerW + halfW) * 1000) / 1000],
         matchesPlayed: stats.matchesPlayed,
         candidateMatchWins: stats.candidateMatchWins,
         candidateMatchWinRate: stats.matchesPlayed ? stats.candidateMatchWins / stats.matchesPlayed : 0,

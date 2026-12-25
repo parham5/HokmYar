@@ -34,6 +34,10 @@ export interface Observable {
   voidSuits: Suit[][];
   capacities: number[];
   playedCounts: number[];
+  /** همهٔ حرکت‌های این پخش به ترتیب واقعی (برای وزن‌دهی رفتاری؛ فقط اطلاعات عمومی) */
+  history?: HistoryPlay[];
+  /** برندهٔ هر دستِ کامل‌شده به ترتیب */
+  trickWinners?: number[];
 }
 
 export function buildObservable(s: MatchState): Observable | null {
@@ -63,7 +67,24 @@ export function buildObservable(s: MatchState): Observable | null {
     voidSuits: voidSuits(s),
     capacities: capacities(s),
     playedCounts: playedCounts(s),
+    history: buildHistory(s),
+    trickWinners: s.tricks.map((tr) => tr.winnerSeat ?? -1),
   };
+}
+
+function buildHistory(s: MatchState): HistoryPlay[] {
+  const out: HistoryPlay[] = [];
+  const scan = (trick: { leader: number; plays: { seat: number; cardId: number }[] }, trickIndex: number) => {
+    trick.plays.forEach((p, pi) => {
+      out.push({
+        seat: p.seat, cardId: p.cardId, leader: trick.leader, trickIndex,
+        playsBefore: trick.plays.slice(0, pi).map((x) => ({ seat: x.seat, cardId: x.cardId })),
+      });
+    });
+  };
+  s.tricks.forEach((tr, i) => scan(tr, i));
+  if (s.currentTrick) scan(s.currentTrick, s.tricks.length);
+  return out;
 }
 
 // ─── زمینهٔ عمومی برای سیاست هر صندلی ──────────────────────────────
@@ -79,6 +100,20 @@ export interface PolicyCtx {
   hakimSeat: number;
   handSize: number;
   winTricks: number;
+  /** خال‌های خالیِ قطعیِ عمومی به ازای هر صندلی (از بازیِ دیده‌شده) */
+  voidSuits?: Suit[][];
+  /** تعداد نسخه‌های حکم که تا این لحظه بازی شده‌اند (عمومی) */
+  trumpPlayedCount?: number;
+  /** کل نسخه‌های حکم در دسته‌ها */
+  totalTrumpCopies?: number;
+}
+
+export interface HistoryPlay {
+  seat: number;
+  cardId: number;
+  leader: number;
+  trickIndex: number;
+  playsBefore: { seat: number; cardId: number }[];
 }
 
 export function legalFromHand(hand: number[], lead: Suit | null): number[] {
@@ -94,12 +129,35 @@ function currentWinningPlay(plays: { seat: number; cardId: number }[], trump: Su
   return p ? { seat: p.seat, cardId: p.cardId } : null;
 }
 
-/** سیاست تاکتیکی صندلی: فقط دست خودش + زمین عمومی */
+/**
+ * سیاست تاکتیکی صندلی: دست خودش + اطلاعات عمومی (زمین، خالی‌های قطعی،
+ * حکم‌های بازی‌شده، امتیازها). از هیچ کارتِ نادیده‌ای استفاده نمی‌کند.
+ */
 export function tacticalMove(hand: number[], ctx: PolicyCtx): number {
-  const legal = legalFromHand(hand, ctx.plays.length ? cardSuit(ctx.plays[0].cardId) : null);
-  const asc = [...legal].sort((a, b) => rankStrength(cardRankIdxSafe(a)) - rankStrength(cardRankIdxSafe(b)));
-  if (ctx.plays.length === 0) {
-    // شروع دست: قوی‌ترین خال بلند؛ با حکم‌های زیاد، کشیدن حکم هم بررسی می‌شود
+  const n = ctx.nPlayers;
+  const lead: Suit | null = ctx.plays.length ? cardSuit(ctx.plays[0].cardId) : null;
+  const legal = legalFromHand(hand, lead);
+  const byStrength = (a: number, b: number) => rankStrength(cardRankIdxSafe(a)) - rankStrength(cardRankIdxSafe(b));
+  const asc = [...legal].sort(byStrength);
+  const voidsOf = (seat: number): Suit[] => ctx.voidSuits?.[seat] ?? [];
+  const myTrumpCards = hand.filter((c) => cardSuit(c) === ctx.trump);
+  const trumpUnseen = ctx.totalTrumpCopies !== undefined && ctx.trumpPlayedCount !== undefined
+    ? Math.max(0, ctx.totalTrumpCopies - ctx.trumpPlayedCount - myTrumpCards.length + (lead === ctx.trump ? 0 : 0))
+    : null;
+
+  const chooseDiscard = (): number | null => {
+    const side = asc.filter((c) => cardSuit(c) !== ctx.trump);
+    if (!side.length) return null;
+    // دور ریختن امن: از کوتاه‌ترین خالِ فرعی (ساختن خالی) با پایین‌ترین کارت؛ وگرنه پایین‌ترین کارت فرعی
+    const suitLen = new Map<Suit, number>();
+    for (const c of hand) suitLen.set(cardSuit(c), (suitLen.get(cardSuit(c)) ?? 0) + 1);
+    const minLen = Math.min(...side.map((c) => suitLen.get(cardSuit(c)) ?? 99));
+    const pool = minLen <= 2 ? side.filter((c) => (suitLen.get(cardSuit(c)) ?? 99) === minLen) : side;
+    return [...pool].sort(byStrength)[0];
+  };
+
+  if (!ctx.plays.length) {
+    // شروع دست
     const bySuit = new Map<Suit, number[]>();
     for (const c of hand) {
       const su = cardSuit(c);
@@ -108,48 +166,75 @@ export function tacticalMove(hand: number[], ctx: PolicyCtx): number {
     }
     let bestSuit: Suit = cardSuit(asc[asc.length - 1]);
     let bestScore = -Infinity;
-    const trumpCount = (bySuit.get(ctx.trump) ?? []).length;
     for (const [su, cards] of bySuit) {
       const top = Math.max(...cards.map((c) => rankStrength(cardRankIdxSafe(c))));
       const hasAce = cards.some((c) => cardRankIdxSafe(c) === 12);
       let score = cards.length * 6 + top + (hasAce ? 8 : 0);
-      if (su === ctx.trump) score += trumpCount >= 3 ? 10 : -6;
+      if (cards.length >= 5) score += 4;
+      if (su === ctx.trump) {
+        score += myTrumpCards.length >= 3 ? 10 : myTrumpCards.length === 1 ? -6 : 0;
+        if (top >= 12) score += 5;
+      } else {
+        if (ctx.partnerSeat !== null && voidsOf(ctx.partnerSeat).includes(su)) score -= 8 + cards.length * 5;
+        let oppVoids = 0;
+        for (let seat = 0; seat < n; seat++) {
+          if (seat === ctx.mySeat || seat === ctx.partnerSeat) continue;
+          if (voidsOf(seat).includes(su)) oppVoids++;
+        }
+        score -= oppVoids * 4;
+      }
       if (score > bestScore) { bestScore = score; bestSuit = su; }
     }
     const suitCards = bySuit.get(bestSuit)!;
-    return suitCards.reduce((a, b) => (rankStrength(cardRankIdxSafe(b)) > rankStrength(cardRankIdxSafe(a)) ? b : a));
+    return suitCards.reduce((a, b) => (byStrength(b, a) > 0 ? b : a));
   }
-  const lead = cardSuit(ctx.plays[0].cardId);
+
   const winPlay = currentWinningPlay(ctx.plays, ctx.trump)!;
+  const winTeam = teamOfSeat(winPlay.seat, n);
+  const myTeam = teamOfSeat(ctx.mySeat, n);
   const partnerWinning = ctx.partnerSeat !== null && winPlay.seat === ctx.partnerSeat;
+  const lastToPlay = ctx.plays.length === n - 1;
+  // این دست برای یکی از تیم‌ها «حیاتی» است اگر برنده‌اش به حد نصاب برسد
+  const critical = (ctx.tricksByTeam[winTeam] ?? 0) + 1 >= ctx.winTricks
+    || (ctx.tricksByTeam[myTeam] ?? 0) + 1 >= ctx.winTricks;
+
   const follow = legal.filter((c) => cardSuit(c) === lead);
   if (follow.length) {
-    const fAsc = [...follow].sort((a, b) => rankStrength(cardRankIdxSafe(a)) - rankStrength(cardRankIdxSafe(b)));
+    const fAsc = [...follow].sort(byStrength);
     if (partnerWinning) return fAsc[0];
-    const winSuit = cardSuit(winPlay.cardId);
-    if (winSuit === lead) {
-      const beating = fAsc.filter((c) => rankStrength(cardRankIdxSafe(c)) > rankStrength(cardRankIdxSafe(winPlay.cardId)));
-      return beating.length ? beating[0] : fAsc[0];
+    if (cardSuit(winPlay.cardId) === lead) {
+      const beating = fAsc.filter((c) => byStrength(c, winPlay.cardId) > 0);
+      if (beating.length) {
+        const cheapest = beating[0];
+        // هدر ندادن آس در برابر حکمِ احتمالیِ بازیکنان بعد (مگر حیاتی یا نفر آخریم)
+        if (!lastToPlay && !critical && cardRankIdxSafe(cheapest) === 12 && trumpUnseen !== null && trumpUnseen >= 2) {
+          return fAsc[0];
+        }
+        return cheapest;
+      }
+      return fAsc[0];
     }
-    // یار یا حریف با حکم برنده است؛ از زمینه پایین بده
     return fAsc[0];
   }
+
   // خالی از زمینه
   const trumps = asc.filter((c) => cardSuit(c) === ctx.trump);
-  const sideAsc = asc.filter((c) => cardSuit(c) !== ctx.trump);
-  const lowestSide = sideAsc.length ? sideAsc[0] : null;
-  if (partnerWinning) return lowestSide ?? trumps[0];
+  const discard = chooseDiscard();
+  if (partnerWinning) return discard ?? trumps[0];
   if (trumps.length) {
-    const winSuit = cardSuit(winPlay.cardId);
-    if (winSuit === ctx.trump) {
-      const beating = trumps.filter((c) => rankStrength(cardRankIdxSafe(c)) > rankStrength(cardRankIdxSafe(winPlay.cardId)));
-      if (beating.length) return beating[0];
-      return lowestSide ?? trumps[0];
+    if (cardSuit(winPlay.cardId) === ctx.trump) {
+      const beating = trumps.filter((c) => byStrength(c, winPlay.cardId) > 0);
+      if (beating.length && (lastToPlay || critical || beating.length >= 2)) return beating[0];
+      return discard ?? trumps[0];
     }
-    // برنده غیرحکم است: ارزان‌ترین حکم را برای بریدن می‌اندازیم (مگر دست‌های پایانیِ بی‌ارزش)
+    // برنده غیرحکم است
+    if (lastToPlay || critical) return trumps[0];
+    if (myTrumpCards.length >= 3) return trumps[0];
+    if (trumpUnseen !== null && trumpUnseen <= 1) return trumps[0];
+    if (discard !== null && myTrumpCards.length === 1) return discard; // تک‌حکم را بی‌جهت خرج نکن
     return trumps[0];
   }
-  return lowestSide ?? asc[0];
+  return discard ?? asc[0];
 }
 
 export function randomLegalMove(hand: number[], lead: Suit | null, rng: () => number): number {
@@ -181,10 +266,15 @@ export interface SimState {
   leader: number;
   tricksByTeam: number[];
   tricksPlayed: number;
+  /** خالی‌های قطعیِ شناخته‌شده در طول شبیه‌سازی */
+  voids?: Suit[][];
+  /** نسخه‌های حکمِ بازی‌شده تا این لحظه در شبیه‌سازی */
+  trumpPlayed?: number;
 }
 
 export interface SimMeta {
   teamCount: number;
+  nDecks?: number;
   nPlayers: number;
   trump: Suit;
   handSize: number;
@@ -199,6 +289,7 @@ export interface SimMeta {
 export function metaFromObservable(o: Observable): SimMeta {
   return {
     teamCount: o.teamCount,
+    nDecks: o.nDecks,
     nPlayers: o.nPlayers, trump: o.trump, handSize: o.handSize, winTricks: o.winTricks,
     hakimSeat: o.hakimSeat, userSeat: o.userSeat,
     partnerOf: (seat) => partnerSeat(seat, o.nPlayers),
@@ -213,6 +304,8 @@ export function cloneSim(s: SimState): SimState {
     leader: s.leader,
     tricksByTeam: [...s.tricksByTeam],
     tricksPlayed: s.tricksPlayed,
+    voids: s.voids ? s.voids.map((v) => [...v]) : undefined,
+    trumpPlayed: s.trumpPlayed ?? 0,
   };
 }
 
@@ -233,6 +326,9 @@ type MoveChooser = (seat: number, hand: number[], ctx: PolicyCtx) => number;
 
 export function simulateToEnd(sim: SimState, meta: SimMeta, choose: MoveChooser): number[] {
   const n = meta.nPlayers;
+  if (!sim.voids) sim.voids = Array.from({ length: n }, () => []);
+  if (sim.trumpPlayed === undefined) sim.trumpPlayed = 0;
+  const totalTrumpCopies = (meta.nDecks ?? 1) * 13;
   let guard = 0;
   while (!roundFinished(sim.tricksByTeam, sim.tricksPlayed, meta) && guard++ < meta.handSize + 2) {
     const leader = sim.leader;
@@ -246,11 +342,17 @@ export function simulateToEnd(sim: SimState, meta: SimMeta, choose: MoveChooser)
         trump: meta.trump, plays, leader, mySeat: seat, partnerSeat: meta.partnerOf(seat),
         nPlayers: n, tricksByTeam: sim.tricksByTeam, scores: meta.scores,
         hakimSeat: meta.hakimSeat, handSize: meta.handSize, winTricks: meta.winTricks,
+        voidSuits: sim.voids, trumpPlayedCount: sim.trumpPlayed, totalTrumpCopies,
       };
       const card = choose(seat, sim.hands[seat], ctx);
       const idx = sim.hands[seat].indexOf(card);
       if (idx >= 0) sim.hands[seat].splice(idx, 1);
       plays.push({ seat, cardId: card });
+      if (cardSuit(card) === meta.trump) sim.trumpPlayed++;
+      if (plays.length > 1) {
+        const leadSuitNow = cardSuit(plays[0].cardId);
+        if (cardSuit(card) !== leadSuitNow && !sim.voids[seat].includes(leadSuitNow)) sim.voids[seat].push(leadSuitNow);
+      }
     }
     // plays ممکن است به ترتیب صندلی نباشد؛ برنده با ترتیب واقعیِ leader ساخته می‌شود
     const ordered: { seat: number; cardId: number }[] = [];
@@ -537,6 +639,8 @@ export interface RecommendOptions {
   useExactEndgame?: boolean;
   /** تعداد ثابت تکرار (برای تکرارپذیری آزمایش)؛ اگر باشد بودجهٔ زمانی نادیده گرفته می‌شود */
   fixedSamples?: number;
+  /** وزن‌دهی رفتاری ذرات بر اساس حرکت‌های مشاهده‌شده (SIR دسته‌ای) */
+  useBehaviorWeights?: boolean;
 }
 
 function cardCost(cardId: number, trump: Suit): number {
@@ -544,22 +648,68 @@ function cardCost(cardId: number, trump: Suit): number {
   return s + (cardSuit(cardId) === trump ? 20 : 0);
 }
 
+/**
+ * وزن رفتاری یک جهان نمونه: سازگاریِ حرکت‌های دیده‌شده با سیاست تاکتیکیِ همان صندلی
+ * روی دستِ بازسازی‌شده در لحظهٔ حرکت. فقط اطلاعات عمومی استفاده می‌شود.
+ * حرکتِ منطبق وزن ۱، حرکتِ ناهمخوان وزن `mismatch` می‌گیرد (هیچ مشاهده‌ای صفر مطلق نمی‌شود،
+ * مگر کارتِ مشاهده‌شده اصلاً در دست بازسازی‌شده نباشد که یعنی جهان ناممکن است).
+ */
+export function worldBehaviorWeight(o: Observable, world: World, mismatch = 0.3): number {
+  const hist = o.history;
+  if (!hist || hist.length === 0) return 1;
+  const winners = o.trickWinners ?? [];
+  // دستِ هر صندلی در پایان هر لحظه = دست فعلی نمونه + کارت‌هایی که از آن لحظه به بعد بازی کرده است
+  let weight = 1;
+  const voidsSoFar: Suit[][] = Array.from({ length: o.nPlayers }, () => []);
+  let trumpPlayedSoFar = 0;
+  for (let i = 0; i < hist.length; i++) {
+    const h = hist[i];
+    const handAt: number[] = [...world.hands[h.seat]];
+    for (let j = i; j < hist.length; j++) {
+      if (hist[j].seat === h.seat) handAt.push(hist[j].cardId);
+    }
+    if (!handAt.includes(h.cardId)) return 0;
+    const tricksAt: number[] = new Array(o.teamCount).fill(0);
+    for (let wIdx = 0; wIdx < h.trickIndex && wIdx < winners.length; wIdx++) {
+      if (winners[wIdx] >= 0) tricksAt[teamOfSeat(winners[wIdx], o.nPlayers)]++;
+    }
+    const ctx: PolicyCtx = {
+      trump: o.trump, plays: h.playsBefore, leader: h.leader, mySeat: h.seat,
+      partnerSeat: partnerSeat(h.seat, o.nPlayers), nPlayers: o.nPlayers,
+      tricksByTeam: tricksAt, scores: o.scores, hakimSeat: o.hakimSeat,
+      handSize: o.handSize, winTricks: o.winTricks,
+      voidSuits: voidsSoFar.map((v) => [...v]),
+      trumpPlayedCount: trumpPlayedSoFar, totalTrumpCopies: o.nDecks * 13,
+    };
+    let predicted: number | null = null;
+    try { predicted = tacticalMove(handAt, ctx); } catch { predicted = null; }
+    if (predicted !== h.cardId) weight *= mismatch;
+    if (weight < 1e-12) return weight;
+    // به‌روزرسانی دانش عمومی بعد از این حرکت
+    if (cardSuit(h.cardId) === o.trump) trumpPlayedSoFar++;
+    if (h.playsBefore.length > 0) {
+      const leadSuitAt = cardSuit(h.playsBefore[0].cardId);
+      if (cardSuit(h.cardId) !== leadSuitAt && !voidsSoFar[h.seat].includes(leadSuitAt)) {
+        voidsSoFar[h.seat].push(leadSuitAt);
+      }
+    }
+  }
+  return weight;
+}
+
 export function recommendMove(o: Observable, opts: RecommendOptions): Recommendation {
   const t0 = performance.now();
   const rng = mulberry32(opts.seed);
   const meta = metaFromObservable(o);
   const myTeam = teamOfSeat(o.userSeat, o.nPlayers);
-  // بهترین حریف از نظر امتیاز مسابقه
   let oppTeam = -1; let oppBest = -1;
-  o.scores.forEach((sc, t) => { if (t !== myTeam && sc > oppBest) { oppBest = sc; oppTeam = t; } });
+  o.scores.forEach((sc, tIdx) => { if (tIdx !== myTeam && sc > oppBest) { oppBest = sc; oppTeam = tIdx; } });
 
   const lead = o.leadSuit;
   const legalTypes = distinctSorted(legalFromHand(o.userHand, lead));
   const remainingTotal = o.capacities.reduce((a, b) => a + b, 0);
 
-  if (legalTypes.length === 0) {
-    return emptyRec(o, t0, 'دست من خالی است.');
-  }
+  if (legalTypes.length === 0) return emptyRec(o, t0, 'دست من خالی است.');
   if (legalTypes.length === 1) {
     const c = legalTypes[0];
     return {
@@ -568,30 +718,28 @@ export function recommendMove(o: Observable, opts: RecommendOptions): Recommenda
       confidenceTier: 'بالا', confidenceNoteFa: 'فقط یک حرکت قانونی وجود دارد.',
       trumpRemainingExpected: -1, trumpProbBySeat: [],
       explanationFa: 'فقط یک حرکت قانونی دارید؛ همان را بزنید.',
-      reasonShortFa: 'تنها حرکت قانونی.',
-      riskFa: '',
+      reasonShortFa: 'تنها حرکت قانونی.', riskFa: '',
     };
   }
 
-  const useExact = (opts.useExactEndgame ?? true) && remainingTotal <= 12;
-  const acc = new Map<number, { values: number[]; gains: Map<string, number>; roundWins: number; tricksSum: number; n: number }>();
-  for (const c of legalTypes) acc.set(c, { values: [], gains: new Map(), roundWins: 0, tricksSum: 0, n: 0 });
+  const useExact = (opts.useExactEndgame ?? true) && remainingTotal <= 14;
+  const useWeights = !!opts.useBehaviorWeights && (o.history?.length ?? 0) >= 3;
+  const acc = new Map<number, { gains: Map<string, number>; roundWins: number; tricksSum: number; n: number }>();
+  for (const c of legalTypes) acc.set(c, { gains: new Map(), roundWins: 0, tricksSum: 0, n: 0 });
 
-  const gainKeys: Map<string, number> = new Map();
   const trumpProbSum = new Array(o.nPlayers).fill(0);
   const trumpCopiesSum = { v: 0 };
   let worldsUsed = 0;
 
   const deadline = t0 + Math.max(30, opts.budgetMs);
   let iter = 0;
-  let nullStreak = 0;
-  // تخصیص دو مرحله‌ای: ابتدا همهٔ نامزدها روی جهان‌های مشترک،
-  // سپس تمرکز نمونه‌ها روی گزینه‌های نزدیک و انتخاب تاکتیکی (انقباض به پیش‌فرض قوی)
   const tactCtx: PolicyCtx = {
     trump: o.trump, plays: [...o.currentPlays], leader: o.leader, mySeat: o.userSeat,
     partnerSeat: partnerSeat(o.userSeat, o.nPlayers), nPlayers: o.nPlayers,
     tricksByTeam: [...o.tricksByTeam], scores: [...o.scores], hakimSeat: o.hakimSeat,
     handSize: o.handSize, winTricks: o.winTricks,
+    voidSuits: o.voidSuits, trumpPlayedCount: o.playedCounts.reduce((a, c, i) => a + (cardSuit(i) === o.trump ? c : 0), 0),
+    totalTrumpCopies: o.nDecks * 13,
   };
   const tacticalCard = tacticalMove(o.userHand, tactCtx);
   let phase2Candidates: number[] | null = null;
@@ -599,61 +747,51 @@ export function recommendMove(o: Observable, opts: RecommendOptions): Recommenda
     if (opts.fixedSamples) return worldsUsed >= Math.max(12, Math.floor(opts.fixedSamples * 0.5));
     return worldsUsed >= 16 && performance.now() > t0 + (deadline - t0) * 0.45;
   };
-  while (true) {
-    if (opts.fixedSamples) { if (worldsUsed >= opts.fixedSamples) break; }
-    else if (performance.now() >= deadline && worldsUsed >= 16) break;
-    iter++;
-    const world = sampleWorld(o, rng);
-    if (!world) { if (++nullStreak > 60) break; continue; }
-    nullStreak = 0;
+
+  const trumpPlayedBase = o.playedCounts.reduce((a, c, i) => a + (cardSuit(i) === o.trump ? c : 0), 0);
+
+  const evaluateWorld = (world: World) => {
     worldsUsed++;
-    // آمار حکم‌های باقی‌مانده
     let trumpCopies = 0;
     for (let seat = 0; seat < o.nPlayers; seat++) {
       if (seat === o.userSeat) continue;
-      const has = world.hands[seat].some((c) => cardSuit(c) === o.trump);
-      if (has) trumpProbSum[seat]++;
+      if (world.hands[seat].some((c) => cardSuit(c) === o.trump)) trumpProbSum[seat]++;
       trumpCopies += world.hands[seat].filter((c) => cardSuit(c) === o.trump).length;
     }
     trumpCopiesSum.v += trumpCopies;
 
-    if (phase2Candidates === null && phase2At()) {
-      const scored = legalTypes.map((c) => {
-        const r = acc.get(c)!;
-        const mv = matchValueDP(o.scores, myTeam, oppTeam, o.rules.targetScore, r.gains);
-        return { c, mv };
-      }).sort((a, b) => b.mv - a.mv);
-      const keep = new Set<number>(scored.slice(0, 3).map((x) => x.c));
-      keep.add(tacticalCard);
-      phase2Candidates = [...keep].filter((c) => legalTypes.includes(c));
-    }
-    for (const cand of (phase2Candidates ?? legalTypes)) {
+    const candidatesNow = phase2Candidates ?? legalTypes;
+    for (const cand of candidatesNow) {
+      const voidsInit = o.voidSuits.map((v) => [...v]);
+      if (o.leadSuit !== null && cardSuit(cand) !== o.leadSuit && !voidsInit[o.userSeat].includes(o.leadSuit)) {
+        voidsInit[o.userSeat].push(o.leadSuit);
+      }
       const sim: SimState = {
         hands: world.hands.map((h) => [...h]),
         plays: [...o.currentPlays],
         leader: o.leader,
         tricksByTeam: [...o.tricksByTeam],
         tricksPlayed: o.tricksPlayed,
+        voids: voidsInit,
+        trumpPlayed: trumpPlayedBase + (cardSuit(cand) === o.trump ? 1 : 0),
       };
-      // اعمال کارت نامزد
       const idx = sim.hands[o.userSeat].indexOf(cand);
       if (idx < 0) continue;
       sim.hands[o.userSeat].splice(idx, 1);
       sim.plays.push({ seat: o.userSeat, cardId: cand });
-      const needsAdvance = sim.plays.length === o.nPlayers;
-      let finalTricks: number[] | null = null;
-      if (needsAdvance) {
-        const winner = trickWinner([...sim.plays].sort((a, b) => {
-          const oa = (a.seat - o.leader + o.nPlayers) % o.nPlayers;
-          const ob = (b.seat - o.leader + o.nPlayers) % o.nPlayers;
-          return oa - ob;
-        }), o.trump) ?? o.leader;
+      if (sim.plays.length === o.nPlayers) {
+        const ordered = [...sim.plays].sort((a, b) => {
+          const oa2 = (a.seat - o.leader + o.nPlayers) % o.nPlayers;
+          const ob2 = (b.seat - o.leader + o.nPlayers) % o.nPlayers;
+          return oa2 - ob2;
+        });
+        const winner = trickWinner(ordered, o.trump) ?? o.leader;
         sim.tricksByTeam[teamOfSeat(winner, o.nPlayers)]++;
         sim.tricksPlayed++;
         sim.plays = [];
         sim.leader = winner;
       }
-      finalTricks = useExact
+      const finalTricks = useExact
         ? (exactSolve({ hands: sim.hands, plays: sim.plays, leader: sim.leader, tricksByTeam: sim.tricksByTeam, tricksPlayed: sim.tricksPlayed }, meta, o.userSeat) ?? simulateToEnd(cloneSim(sim), meta, (seat, hand, ctx) => tacticalMove(hand, ctx)))
         : simulateToEnd(sim, meta, (seat, hand, ctx) => tacticalMove(hand, ctx));
 
@@ -666,13 +804,62 @@ export function recommendMove(o: Observable, opts: RecommendOptions): Recommenda
       const gOpp = oppTeam >= 0 ? (gains[oppTeam] ?? 0) : 0;
       const gk = `${gUs}|${gOpp}`;
       rec.gains.set(gk, (rec.gains.get(gk) ?? 0) + 1);
-      gainKeys.set(gk, (gainKeys.get(gk) ?? 0) + 1);
-      rec.values.push(0); // مقدار نهایی پس از تجمیع توزیع محاسبه می‌شود
+    }
+  };
+
+  const maybeEnterPhase2 = () => {
+    if (phase2Candidates === null && phase2At()) {
+      const scored = legalTypes.map((c) => {
+        const r = acc.get(c)!;
+        const mv = matchValueDP(o.scores, myTeam, oppTeam, o.rules.targetScore, r.gains);
+        return { c, mv };
+      }).sort((a, b) => b.mv - a.mv);
+      const keep = new Set<number>(scored.slice(0, 3).map((x) => x.c));
+      keep.add(tacticalCard);
+      phase2Candidates = [...keep].filter((c) => legalTypes.includes(c));
+    }
+  };
+
+  let nullStreak = 0;
+  while (true) {
+    if (opts.fixedSamples) { if (worldsUsed >= opts.fixedSamples) break; }
+    else if (performance.now() >= deadline && worldsUsed >= 16) break;
+    iter++;
+    maybeEnterPhase2();
+    if (useWeights) {
+      // دسته‌ای: نمونه‌گیری چند جهان، وزن‌دهی رفتاری، بازنمونه‌گیری تناسبی (SIR)
+      const BATCH = 12;
+      const worlds: World[] = [];
+      const weights: number[] = [];
+      let guardBatch = 0;
+      while (worlds.length < BATCH && guardBatch++ < BATCH * 3) {
+        const w = sampleWorld(o, rng);
+        if (!w) continue;
+        worlds.push(w);
+        weights.push(worldBehaviorWeight(o, w));
+      }
+      if (!worlds.length) { if (++nullStreak > 20) break; continue; }
+      nullStreak = 0;
+      const totalW = weights.reduce((a, b) => a + b, 0);
+      const pickIdx = (): number => {
+        if (totalW <= 0) return Math.floor(rng() * worlds.length);
+        let r = rng() * totalW;
+        for (let i = 0; i < weights.length; i++) { r -= weights[i]; if (r <= 0) return i; }
+        return worlds.length - 1;
+      };
+      for (let k = 0; k < BATCH; k++) {
+        if (opts.fixedSamples && worldsUsed >= opts.fixedSamples) break;
+        evaluateWorld(worlds[pickIdx()]);
+      }
+    } else {
+      const world = sampleWorld(o, rng);
+      if (!world) { if (++nullStreak > 60) break; continue; }
+      nullStreak = 0;
+      evaluateWorld(world);
     }
     if (iter > 4000) break;
   }
 
-  // ارزش مسابقه برای هر نامزد با توزیع مشترک تجربی
   const options: MoveOption[] = [];
   for (const cand of legalTypes) {
     const rec = acc.get(cand)!;
@@ -687,7 +874,6 @@ export function recommendMove(o: Observable, opts: RecommendOptions): Recommenda
   }
   options.sort((a, b) => b.matchValue - a.matchValue || a.cardId - b.cardId);
 
-  // انتخاب کم‌ریسک‌تر درون حاشیهٔ خطا: ارزان‌ترین کارت بین گزینه‌های هم‌سطح
   const best = options[0];
   const se = best.samples > 1 ? Math.sqrt(Math.max(0.0001, best.matchValue * (1 - best.matchValue)) / best.samples) : 0.5;
   const near = options.filter((op) => best.matchValue - op.matchValue <= Math.max(0.01, 0.5 * se));
@@ -719,6 +905,10 @@ export function recommendMove(o: Observable, opts: RecommendOptions): Recommenda
     reasonShortFa: explanation.short,
     riskFa: explanation.risk,
   };
+}
+
+function emptyVoids(n: number): Suit[][] {
+  return Array.from({ length: n }, () => []);
 }
 
 function buildExplanation(
@@ -818,6 +1008,7 @@ export function adviseTrump(input: {
   const d = deriveTable({ nPlayers: input.nPlayers, nDecks: input.nDecks, rules: input.rules });
   const metaBase = {
     teamCount: d.teamCount,
+    nDecks: input.nDecks,
     nPlayers: input.nPlayers, handSize: input.handSize, winTricks: input.winTricks,
     hakimSeat: input.hakimSeat, userSeat: input.userSeat,
     partnerOf: (seat: number) => partnerSeat(seat, input.nPlayers),
@@ -842,6 +1033,7 @@ export function adviseTrump(input: {
     const sim: SimState = {
       hands: hands.map((h) => [...h]), plays: [], leader: input.hakimSeat,
       tricksByTeam: new Array(d.teamCount).fill(0), tricksPlayed: 0,
+      voids: emptyVoids(input.nPlayers), trumpPlayed: 0,
     };
     simulateToEnd(sim, meta, (seat, hand, ctx) => tacticalMove(hand, ctx));
     return sim.tricksByTeam[hakimTeam];

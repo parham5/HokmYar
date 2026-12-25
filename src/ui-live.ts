@@ -52,6 +52,7 @@ export async function attemptPlay(seat: number, cardId: number, opts: { violatio
     if (seat === s.userSeat && recSnap) {
       recordEvent(s, 'recommendation-shown', {
         best: recSnap.best, samples: recSnap.samples, confidence: recSnap.confidenceTier,
+        trickIndex: s.tricks.length, roundNumber: s.roundNumber,
         options: recSnap.options.slice(0, 4).map((o) => ({ cardId: o.cardId, matchValue: o.matchValue, roundWinProb: o.roundWinProb })),
       });
     }
@@ -79,6 +80,9 @@ function policyCtxFor(s: MatchState, seat: number): PolicyCtx {
     partnerSeat: partnerSeat(seat, s.config.nPlayers), nPlayers: s.config.nPlayers,
     tricksByTeam: [...s.tricksByTeam], scores: [...s.scores], hakimSeat: s.hakimSeat,
     handSize: deriveTable(s.config).handSize, winTricks: deriveTable(s.config).winTricks,
+    voidSuits: voidSuits(s),
+    trumpPlayedCount: s.trump !== null ? playedCounts(s).reduce((a, c, i) => a + (Math.floor(i / 13) === s.trump ? c : 0), 0) : 0,
+    totalTrumpCopies: s.config.nDecks * 13,
   };
 }
 
@@ -153,6 +157,7 @@ export function maybeRequestRecommendation(): void {
   const budget = BUDGET_MS[App.settings.budget];
   void runAnalysis<Recommendation>('recommend', {
     observable: obs, budgetMs: budget, seed: hashNum(key) || 7, useExactEndgame: true,
+    // وزن‌دهی رفتاری فعلاً پیش‌فرض نیست: در سنجش A/B (۵۰ و ۲۵۰ms) سود قدرتی نداشت (docs/COMPLIANCE)
   }, budget + 5000)
     .then((rec) => {
       if (token !== App.recToken || !App.match) return;
@@ -272,7 +277,7 @@ export function renderLive(el: HTMLElement): void {
         ${renderBottomPanel(m, cur)}
       </div>
     </div>
-    <div class="hidden" aria-live="polite" id="live-announce">${cur !== null ? `نوبت ${cur === m.userSeat ? 'شما' : playerName(cur)}` : ''}</div>`;
+    <div class="hidden" aria-live="polite" id="live-announce">${cur !== null ? `نوبت ${cur === m.userSeat ? 'شما' : esc(playerName(cur))}` : ''}</div>`;
 }
 
 function renderBottomPanel(m: MatchState, cur: number | null): string {
@@ -324,7 +329,7 @@ function renderMyPanel(m: MatchState): string {
           <summary style="cursor:pointer;font-weight:700;min-height:36px">چرا این کارت؟</summary>
           <p style="margin:6px 0;font-size:14px">${esc(rec.explanationFa)}</p>
           ${rec.riskFa ? `<p style="margin:6px 0;font-size:14px" class="gold">خطر: ${esc(rec.riskFa)}</p>` : ''}
-          <p class="muted" style="font-size:12px">${esc(rec.confidenceNoteFa)} هیچ کارتی خودکار ثبت نمی‌شود؛ تصمیم با شماست.</p>
+          <p class="muted" style="font-size:12px">${esc(rec.confidenceNoteFa)} هیچ کارتی خودکار ثبت نمی‌شود؛ تصمیم با شماست.${rec.elapsedMs > 0 ? ` زمان تحلیل: ${fa(Math.round(rec.elapsedMs))} میلی‌ثانیه.` : ''}</p>
         </details>
         <div class="btn-row" style="margin-top:8px">
           <button class="btn primary" data-action="play-best">همین کارت را زدم</button>

@@ -104,6 +104,12 @@ export async function saveTableTemplate(t: SavedTable): Promise<void> {
   } catch { /* حافظهٔ پر: بی‌صدا رد می‌شود و در رابط هشدار داده شده است */ }
 }
 
+export async function deleteTableTemplate(tableId: string): Promise<void> {
+  const list = (await listTables().catch(() => [] as SavedTable[])).filter((x) => x.tableId !== tableId);
+  await idbPut('tables', list).catch(() => undefined);
+  try { localStorage.setItem(lsKey('tables'), JSON.stringify(list)); } catch { /* noop */ }
+}
+
 export async function listTables(): Promise<SavedTable[]> {
   const v = await idbGet('tables');
   if (Array.isArray(v)) return v as SavedTable[];
@@ -130,7 +136,21 @@ export function validateImport(raw: unknown): { ok: true; kind: 'match' | 'table
     const d = f.data as MatchState;
     if (!d || d.version !== 1 || !Array.isArray(d.players) || !d.config || !Array.isArray(d.events))
       return { ok: false, errorFa: 'ساختار فایل مسابقه نامعتبر است.' };
-    if (d.config.nPlayers < 3 || d.config.nDecks < 1) return { ok: false, errorFa: 'تنظیمات میز داخل فایل نامعتبر است.' };
+    const cfg = d.config;
+    if (!Number.isInteger(cfg.nPlayers) || cfg.nPlayers < 3 || !Number.isInteger(cfg.nDecks) || cfg.nDecks < 1 || cfg.nPlayers > 52 * cfg.nDecks)
+      return { ok: false, errorFa: 'تنظیمات میز داخل فایل نامعتبر است.' };
+    if (d.players.length !== cfg.nPlayers || d.players.some((p, i) => !p || p.seat !== i || typeof p.name !== 'string'))
+      return { ok: false, errorFa: 'فهرست بازیکنان فایل با تنظیمات میز سازگار نیست.' };
+    if (!Number.isInteger(d.userSeat) || d.userSeat < 0 || d.userSeat >= cfg.nPlayers)
+      return { ok: false, errorFa: 'صندلی کاربر در فایل نامعتبر است.' };
+    const teamCount = cfg.nPlayers % 2 === 0 ? cfg.nPlayers / 2 : cfg.nPlayers;
+    if (!Array.isArray(d.scores) || d.scores.length !== teamCount || d.scores.some((x) => !Number.isInteger(x) || x < 0))
+      return { ok: false, errorFa: 'امتیازهای فایل نامعتبر است.' };
+    if (d.trump !== null && d.trump !== undefined && ![0, 1, 2, 3].includes(d.trump))
+      return { ok: false, errorFa: 'حکم فایل نامعتبر است.' };
+    if (!Array.isArray(d.discardsKnown) || d.discardsKnown.length !== 52 || d.discardsKnown.some((x) => !Number.isInteger(x) || x < 0 || x > cfg.nDecks))
+      return { ok: false, errorFa: 'حذفی‌های فایل نامعتبر است.' };
+    if (!cfg.rules || typeof cfg.rules !== 'object') return { ok: false, errorFa: 'قواعد فایل نامعتبر است.' };
     return { ok: true, kind: 'match', data: d };
   }
   if (f.kind === 'table') {

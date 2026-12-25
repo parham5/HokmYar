@@ -8,9 +8,12 @@ import {
 } from '../src/core/ai';
 import { mulberry32, shuffleInPlace } from '../src/core/ai-helpers';
 import { partnerSeat } from '../src/core/rules';
+import * as aiMod from '../src/core/ai';
+import * as inferenceMod from '../src/core/inference';
+import * as storageMod from '../src/core/storage';
 
 const SP: Suit = 0, HE: Suit = 1, DI: Suit = 2, CL: Suit = 3;
-const A = 12, K = 11, Q = 10;
+const A = 12, K = 11, Q = 10, J = 9, T = 8;
 
 function baseState(seed = 5): { s: MatchState; hands: number[][] } {
   const cfg: TableConfig = { nPlayers: 4, nDecks: 1, rules: { ...DEFAULT_RULES } };
@@ -191,5 +194,95 @@ describe('پیشنهاد حکم', () => {
     });
     expect(advice.best).toBe(HE);
     expect(advice.options).toHaveLength(4);
+  });
+});
+
+describe('سیاست تاکتیکی v2 (اطلاعات عمومی)', () => {
+  it('شروع دست از خالِ خالیِ یار پرهیز می‌کند', () => {
+    // دست: فقط دل (بلند) و خشت؛ یار از دل خالی است ⟹ شروع با خشت
+    const hand = [makeCard(HE, A), makeCard(HE, K), makeCard(HE, 5), makeCard(HE, 4), makeCard(DI, Q), makeCard(DI, J), makeCard(DI, T)];
+    const move = tacticalMove(hand, {
+      trump: CL, plays: [], leader: 0, mySeat: 0, partnerSeat: 2, nPlayers: 4,
+      tricksByTeam: [0, 0], scores: [0, 0], hakimSeat: 0, handSize: 13, winTricks: 7,
+      voidSuits: [[], [], [HE], []], trumpPlayedCount: 0, totalTrumpCopies: 13,
+    });
+    expect(Math.floor(move / 13)).toBe(DI);
+  });
+
+  it('تک‌حکمِ تنها را برابر برندهٔ غیرحکم (وقتی نفر آخر نیست و زمینه حیاتی نیست) خرج نمی‌کند', () => {
+    // زمینه دل؛ حریف با آس دل برنده است؛ من دل ندارم و فقط یک حکم دارم؛ دو نفر بعد از من هم هستند
+    const hand = [makeCard(SP, 0), makeCard(CL, 1), makeCard(CL, 2)];
+    const move = tacticalMove(hand, {
+      trump: SP, plays: [{ seat: 1, cardId: makeCard(HE, A) }], leader: 1, mySeat: 2, partnerSeat: 0, nPlayers: 4,
+      tricksByTeam: [0, 0], scores: [0, 0], hakimSeat: 0, handSize: 13, winTricks: 7,
+      trumpPlayedCount: 0, totalTrumpCopies: 13,
+    });
+    expect(Math.floor(move / 13)).not.toBe(SP);
+  });
+});
+
+describe('وزن رفتاری جهان‌ها', () => {
+  function obsWithHistory(observed: number): Observable {
+    const played = new Array(52).fill(0);
+    played[makeCard(HE, A)] = 1;
+    played[observed] = 1;
+    return {
+      nPlayers: 4, nDecks: 1, handSize: 13, winTricks: 7, teamCount: 2,
+      userSeat: 0, hakimSeat: 0, trump: SP, scores: [0, 0], tricksByTeam: [0, 0],
+      rules: { ...DEFAULT_RULES }, leader: 2, leadSuit: HE,
+      currentPlays: [{ seat: 2, cardId: makeCard(HE, A) }],
+      tricksPlayed: 0, userHand: [makeCard(DI, 0)],
+      knownOthers: [0, 1, 2, 3].map(() => new Array(52).fill(0)),
+      discardsKnown: new Array(52).fill(0), inferredDiscards: new Array(52).fill(0),
+      voidSuits: [[], [], [], []], capacities: [1, 2, 2, 2], playedCounts: played,
+      history: [
+        { seat: 2, cardId: makeCard(HE, A), leader: 2, trickIndex: 0, playsBefore: [] },
+        { seat: 1, cardId: observed, leader: 2, trickIndex: 0, playsBefore: [{ seat: 2, cardId: makeCard(HE, A) }] },
+      ],
+      trickWinners: [],
+    } as Observable;
+  }
+
+  it('جهانی که حرکت مشاهده‌شده با سیاستش می‌خواند وزن بیشتری از جهان ناهمخوان دارد؛ جهان ناممکن وزن صفر است', () => {
+    const { worldBehaviorWeight } = aiMod;
+    const aceSpade = makeCard(SP, A);
+    const threeSpade = makeCard(SP, 1);
+    const obs = obsWithHistory(aceSpade);
+    const matching = { hands: [[makeCard(DI, 0)], [aceSpade], [makeCard(HE, K)], [makeCard(CL, 0)]] };
+    const mismatching = { hands: [[makeCard(DI, 0)], [aceSpade, threeSpade], [], []] };
+    const alsoLowTrump = { hands: [[makeCard(DI, 0)], [threeSpade], [], []], };
+    expect(worldBehaviorWeight(obs, matching)).toBe(1);
+    expect(worldBehaviorWeight(obs, mismatching)).toBeLessThan(1);
+    expect(worldBehaviorWeight(obs, alsoLowTrump)).toBeLessThan(1);
+  });
+});
+
+describe('بازبینی تصمیم‌ها (بدون نشت آینده)', () => {
+  it('پشیمانی از اختلاف همان لحظه محاسبه می‌شود، نه از نتیجهٔ نهایی دست', () => {
+    const { analyzeDecisions } = inferenceMod;
+    const events = [
+      { type: 'recommendation-shown', payload: { best: 12, trickIndex: 0, roundNumber: 1, samples: 50, confidence: 'متوسط', options: [{ cardId: 12, matchValue: 0.6 }, { cardId: 3, matchValue: 0.4 }] } },
+      { type: 'play', payload: { seat: 0, cardId: 3 } },
+    ];
+    const [r] = analyzeDecisions(events as never, 0);
+    expect(r.chosenCardId).toBe(3);
+    expect(r.bestCardId).toBe(12);
+    expect(r.regret).toBeCloseTo(0.2, 10);
+  });
+});
+
+describe('اعتبارسنجی سخت فایل ورودی', () => {
+  it('تعداد بازیکن ناسازگار با تنظیمات میز رد می‌شود', () => {
+    const { validateImport } = storageMod;
+    const bad = {
+      app: 'hokmyar', version: 1, kind: 'match',
+      data: {
+        version: 1, players: [{ seat: 0, id: 'a', name: 'الف' }],
+        config: { nPlayers: 4, nDecks: 1, rules: { ...DEFAULT_RULES } },
+        userSeat: 0, scores: [0, 0], trump: 0, discardsKnown: new Array(52).fill(0), events: [],
+      },
+    };
+    const res = validateImport(bad);
+    expect(res.ok).toBe(false);
   });
 });

@@ -19,7 +19,8 @@ import {
   esc, fa, parseFaInt, persistDraft, persistMatch, persistSettings,
   playerName, runAnalysis, suitName, suitSymbol, toast,
 } from './ui-common';
-import { downloadJson, saveTableTemplate, listTables, validateImport, type ExportFile, type SavedTable } from './core/storage';
+import { analyzeDecisions } from './core/inference';
+import { deleteTableTemplate, downloadJson, saveTableTemplate, listTables, validateImport, type ExportFile, type SavedTable } from './core/storage';
 
 export function routeForMatch(m: MatchState): string {
   switch (m.phase) {
@@ -556,6 +557,35 @@ export function doRedeal(): void {
   if (ok) { App.trumpAdvice = null; App.show('register'); }
 }
 
+function decisionReviewHTML(m: MatchState): string {
+  const reviews = analyzeDecisions(m.events, m.userSeat);
+  if (!reviews.length) return '';
+  const withRegret = reviews.filter((r) => r.regret !== null).sort((a, b) => (b.regret ?? 0) - (a.regret ?? 0)).slice(0, 8);
+  const trendPts = reviews.filter((r) => r.bestMatchValue !== null);
+  let trend = '';
+  if (trendPts.length >= 2) {
+    const W = 300; const H = 56;
+    const pts = trendPts.map((r, i) => {
+      const x = (i / (trendPts.length - 1)) * (W - 8) + 4;
+      const y = H - 6 - Math.max(0, Math.min(1, r.bestMatchValue ?? 0)) * (H - 14);
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(' ');
+    trend = `<p style="margin:10px 0 4px"><b>روند تخمین برد مسابقه</b> <span class="muted">(در لحظهٔ هر تصمیم؛ بدون استفاده از اطلاعات آینده)</span></p>
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:64px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px" role="img" aria-label="نمودار روند تخمین برد مسابقه">
+        <polyline points="${pts}" fill="none" stroke="var(--mint)" stroke-width="2.5" stroke-linejoin="round" />
+      </svg>`;
+  }
+  const rows = withRegret.map((r) => `
+    <div class="switch-row">
+      <div>دور ${fa(r.roundNumber)}، دست ${fa(r.trickIndex + 1)}: شما <b>${r.chosenCardId !== null ? esc(cardNameFa(r.chosenCardId)) : '—'}</b> زدید
+        ${r.bestCardId !== null && r.bestCardId !== r.chosenCardId ? `• پیشنهاد همان لحظه: <b>${esc(cardNameFa(r.bestCardId))}</b>` : '• مطابق پیشنهاد'}</div>
+      <span class="chip ${(r.regret ?? 0) > 0.08 ? 'estimate' : ''}">${(r.regret ?? 0) > 0.005 ? `اختلاف تخمینی ${fa(Math.round((r.regret ?? 0) * 100))} واحد درصد` : 'هم‌سطح'}</span>
+    </div>`).join('');
+  return `<div class="card-panel"><h3 style="margin-top:0">بازبینی تصمیم‌های شما</h3>
+    <p class="muted" style="font-size:13px">فقط اختلاف ارزشِ تخمینیِ لحظهٔ تصمیم؛ باختن یک دست به‌تنهایی اشتباه نیست و اطلاعاتِ بعدی به گذشته نشت نمی‌کند.</p>
+    ${trend}${rows}</div>`;
+}
+
 // ─── گزارش پایان دور/مسابقه ─────────────────────────────────────────
 export function renderReport(el: HTMLElement): void {
   const m = App.match;
@@ -591,6 +621,7 @@ export function renderReport(el: HTMLElement): void {
       <p>برندهٔ مسابقه: <b>${esc(teamLabel(m.matchWinnerTeam!, m.players, m.config.nPlayers))}</b></p>`}
     </div>` : '<p>دور هنوز تمام نشده است.</p>'}
     ${practiceHands}
+    ${decisionReviewHTML(m)}
     <div class="btn-row">
       ${!ended ? `<button class="btn primary" data-action="next-round">پخش دور بعد</button>` : `<button class="btn primary" data-action="new-match-same">بازی دوباره با همین میز</button>`}
       <button class="btn" data-action="nav" data-target="history">بازپخش حرکت‌ها</button>
@@ -752,10 +783,8 @@ export const setupActions: Record<string, (el: HTMLElement) => void | Promise<vo
     if (!t) return;
     const ok = await confirmModal('حذف میز؟', `میز «${esc(t.tableName)}» حذف شود؟`, 'حذف کن');
     if (!ok) return;
-    App.tables.splice(idx, 1);
-    try {
-      localStorage.setItem('hokmyar:tables', JSON.stringify(App.tables));
-    } catch { /* noop */ }
+    await deleteTableTemplate(t.tableId).catch(() => undefined);
+    App.tables = await listTables().catch(() => App.tables.filter((_, i) => i !== idx));
     App.render();
   },
   'load-archive': async (el) => {

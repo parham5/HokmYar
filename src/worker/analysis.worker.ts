@@ -15,9 +15,9 @@ ctx.onmessage = (e: MessageEvent<WorkerRequest>) => {
   const { id, kind, payload } = e.data;
   try {
     if (kind === 'recommend') {
-      const p = payload as { observable: Observable; budgetMs: number; seed: number; useExactEndgame?: boolean };
+      const p = payload as { observable: Observable; budgetMs: number; seed: number; useExactEndgame?: boolean; useBehaviorWeights?: boolean };
       const result = recommendMove(p.observable, {
-        budgetMs: p.budgetMs, seed: p.seed, useExactEndgame: p.useExactEndgame,
+        budgetMs: p.budgetMs, seed: p.seed, useExactEndgame: p.useExactEndgame, useBehaviorWeights: p.useBehaviorWeights,
       });
       ctx.postMessage({ id, ok: true, result });
     } else if (kind === 'trump-advice') {
