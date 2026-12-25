@@ -300,6 +300,12 @@ button.playing-card:active { transform: scale(0.94); }
 /* نوار سهم ناشناخته در جدول حساب نسخه‌ها */
 .ana-bar { display: block; height: 7px; min-width: 52px; margin-top: 3px; border-radius: 99px; background: rgba(127,160,145,.25); overflow: hidden; border: 1px solid var(--line); }
 .ana-bar > i { display: block; height: 100%; background: linear-gradient(90deg, #C79A35, var(--gold)); transition: width .3s ease; }
+/* بازپخش قدم‌به‌قدم */
+.replay-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.replay-plays { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; padding: 16px 6px 10px; }
+.replay-play { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 88px; }
+.replay-play .rp-who { font-size: 13px; font-weight: 700; }
+.replay-play.is-winner .playing-card { box-shadow: 0 0 0 3px var(--gold), 0 8px 18px rgba(0,0,0,.45); }
 .hand-group { margin-top: 10px; }
 .hand-group h4 { margin: 8px 0 6px; font-size: 14px; display: flex; gap: 8px; align-items: center; }
 .hand-cards { display: flex; flex-wrap: wrap; gap: 6px; }

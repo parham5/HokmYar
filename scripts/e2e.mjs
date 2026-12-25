@@ -165,6 +165,14 @@ try {
   await page.goto(`${BASE}#/history`, { waitUntil: 'commit' }).catch(() => undefined);
   await page.waitForTimeout(600);
   await shot('09-history');
+  await page.click('[data-action="replay-open"]');
+  await page.waitForTimeout(500);
+  await shot('16-replay');
+  await page.click('[data-action="replay-prev"]');
+  await page.waitForTimeout(300);
+  await page.click('[data-action="modal-close"]');
+  await page.waitForTimeout(300);
+  log('بازپخش قدم‌به‌قدم امتحان شد');
 
   await page.goto(`${BASE}#/live`, { waitUntil: 'commit' }).catch(() => undefined);
   await page.waitForTimeout(600);

@@ -419,6 +419,44 @@ function renderOtherPanel(m: MatchState, seat: number): string {
   </div>`;
 }
 
+// ─── بازپخش قدم‌به‌قدم ───────────────────────────────────────────────
+let replayIdx = 0;
+
+function replayTotal(m: MatchState): number {
+  return m.tricks.length + (m.currentTrick && m.currentTrick.plays.length ? 1 : 0);
+}
+
+function renderReplay(): void {
+  const m = App.match;
+  if (!m) return;
+  const total = replayTotal(m);
+  if (!total) { toast('هنوز حرکتی برای بازپخش ثبت نشده است.'); return; }
+  replayIdx = Math.max(0, Math.min(total - 1, replayIdx));
+  const isCurrent = replayIdx >= m.tricks.length;
+  const trick = isCurrent ? m.currentTrick : m.tricks[replayIdx];
+  if (!trick) return;
+  const cum = new Array(m.scores.length).fill(0);
+  for (let i = 0; i < Math.min(replayIdx, m.tricks.length); i++) {
+    const w = m.tricks[i].winnerSeat;
+    if (w !== null) cum[teamOfSeat(w, m.config.nPlayers)]++;
+  }
+  const playsHtml = trick.plays.map((p) => `
+    <div class="replay-play${trick.winnerSeat === p.seat ? ' is-winner' : ''}">
+      ${cardHTML(p.cardId, { size: 'lg' })}
+      <span class="rp-who">${p.seat === m.userSeat ? 'من' : esc(playerName(p.seat))}${p.violation ? ' • تخلف' : ''}</span>
+      ${trick.winnerSeat === p.seat ? '<span class="badge hakim">♛ برندهٔ دست</span>' : ''}
+    </div>`).join('');
+  openModal(`
+    <div class="replay-head">
+      <button class="btn" data-action="replay-prev" ${replayIdx <= 0 ? 'disabled' : ''}>‹ دست قبل</button>
+      <div><b>دست ${fa(replayIdx + 1)} از ${fa(total)}</b>${isCurrent ? ' <span class="badge teamscore">در جریان</span>' : ''}</div>
+      <button class="btn" data-action="replay-next" ${replayIdx >= total - 1 ? 'disabled' : ''}>دست بعد ›</button>
+    </div>
+    <div class="replay-plays">${playsHtml || '<p class="muted">کارتی در این دست نیست.</p>'}</div>
+    <p class="muted" style="text-align:center;font-size:13px">جمع دست‌های تیم‌ها تا این لحظه: ${m.scores.map((_, t) => `${esc(teamLabel(t, m.players, m.config.nPlayers))} ${fa(cum[t])}`).join(' • ')}</p>
+    <div class="btn-row"><button class="btn" data-action="modal-close">بستن بازپخش</button></div>`);
+}
+
 // ─── تحلیل ──────────────────────────────────────────────────────────
 export function renderAnalysis(el: HTMLElement): void {
   const m = App.match;
@@ -596,6 +634,7 @@ export function renderHistory(el: HTMLElement): void {
       <button class="btn" data-action="undo" ${App.undoStack.length ? '' : 'disabled'}>↩ یک حرکت برگرد</button>
       <button class="btn" data-action="redo" ${App.redoStack.length ? '' : 'disabled'}>بازگردانی ↪</button>
       <button class="btn" data-action="export-match">خروجی پشتیبان</button>
+      <button class="btn primary" data-action="replay-open">بازپخش قدم‌به‌قدم</button>
     </div>
     ${current}${[...m.tricks].reverse().map((t, ri) => trickHtml(t.plays, t.winnerSeat, m.tricks.length - 1 - ri, false)).join('')}
     ${!m.tricks.length && !current ? '<p class="muted">هنوز حرکتی ثبت نشده است.</p>' : ''}
@@ -661,6 +700,9 @@ export function openLiveMenu(): void {
 // ─── اکشن‌های این ماژول ──────────────────────────────────────────────
 export const liveActions: Record<string, (el: HTMLElement) => void | Promise<void>> = {
   'undo': () => { undoLast(); },
+  'replay-open': () => { const m = App.match; if (m) replayIdx = replayTotal(m) - 1; renderReplay(); },
+  'replay-prev': () => { replayIdx--; renderReplay(); },
+  'replay-next': () => { replayIdx++; renderReplay(); },
   'redo': () => { redoLast(); },
   'quick-suit': (el) => {
     App.quickSuit = Number(el.dataset.suit) as Suit;
