@@ -136,6 +136,9 @@ try {
     const tried = new Set();
     for (let attempt = 0; attempt < 40; attempt++) {
       await page.waitForTimeout(200);
+      // حرکتِ پایانیِ دور ممکن است در تلاش اول ثبت شده باشد ولی گزارش با تأخیر بیاید؛ این‌جا تشخیص بده
+      const reportActive = await page.evaluate(() => !!document.querySelector('[data-view="report"].active')).catch(() => false);
+      if (reportActive) { log(`${label}: حرکت پایانی دور ثبت شد (گزارش فعال)`); return; }
       const mine = page.locator('[data-action="my-card"]:not([disabled])');
       if ((await mine.count()) > 0) {
         const mcard = await pickUntried(mine, ['data-card'], tried, 'm');
