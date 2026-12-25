@@ -6,7 +6,7 @@ import {
   registerDiscards, requestRedeal, startNextRound, userDehlokamEligible, voidSuits,
   type MatchState,
 } from '../src/core/engine';
-import { validateImport } from '../src/core/storage';
+import { sanitizeMatchState, validateImport } from '../src/core/storage';
 import { mulberry32, shuffleInPlace } from '../src/core/ai-helpers';
 import { tacticalMove } from '../src/core/ai';
 
@@ -241,6 +241,90 @@ describe('فاز تاکتیکی روی دست‌های تصادفی همیشه �
         }
         leader = trickWinner(plays, CL) ?? leader;
       }
+    }
+  });
+});
+
+describe('پاک‌سازی حالتِ هر پخش در دور تازه (رگرسیون ممیزی انتشار)', () => {
+  it('beginDeal کارت‌های معلوم پخش قبل را صفر می‌کند', () => {
+    const s = playingState(4, 1, 0, 1, HE, partitionedHands(4, 1, deriveTable(cfg(4, 1)).handSize, 5));
+    s.knownOthers[2][7] = 1;
+    s.knownOthers[3][20] = 2;
+    beginDeal(s);
+    expect(s.knownOthers.every((k) => k.every((x) => x === 0))).toBe(true);
+    expect(s.knownOthers).toHaveLength(4);
+  });
+
+  it('startNextRound هم همین پاک‌سازی را انجام می‌دهد و حذفی‌های معلوم ثابت می‌مانند', () => {
+    const config: TableConfig = { nPlayers: 4, nDecks: 1, rules: { ...DEFAULT_RULES, targetScore: 20 } };
+    const d = deriveTable(config);
+    const hands = partitionedHands(4, 1, d.handSize, 11);
+    const s = createMatch({
+      config,
+      players: Array.from({ length: 4 }, (_, i) => ({ name: `نفر ${i + 1}` })),
+      userSeat: 0, hakimSeat: 1,
+    });
+    registerDiscards(s, new Array(52).fill(0));
+    s.trump = HE;
+    s.userHand = [...hands[0]];
+    s.phase = 'playing';
+    const remaining = hands.map((h) => [...h]);
+    let guard = 0;
+    while (s.phase === 'playing' && guard++ < 200) {
+      const seat = currentSeat(s)!;
+      const lead = s.currentTrick?.plays[0] ? Math.floor(s.currentTrick.plays[0].cardId / 13) as Suit : null;
+      const card = legalCards(remaining[seat], lead)[0];
+      remaining[seat] = remaining[seat].filter((c) => c !== card);
+      playCard(s, seat, card);
+    }
+    expect(s.phase).toBe('round-ended');
+    s.knownOthers[2][7] = 1; // بقایای معلومِ دور تمام‌شده (نوشتن مستقیم برای تست ماشین وضعیت)
+    s.discardsKnown[3] = 1;
+    startNextRound(s);
+    expect(s.knownOthers.every((k) => k.every((x) => x === 0))).toBe(true);
+    expect(s.discardsKnown[3]).toBe(1);
+  });
+});
+
+describe('بازسازی دادهٔ خراب/واردشده (ممیزی انتشار)', () => {
+  it('وضعیت ناقص با مقادیر امن ترمیم می‌شود و کرش نمی‌کند', () => {
+    const s = newMatch(4, 1, 0, 1);
+    const raw = JSON.parse(JSON.stringify(s)) as Record<string, unknown>;
+    delete raw['knownOthers'];
+    delete raw['events'];
+    (raw as { scores: unknown }).scores = [1, 'x'];
+    (raw as { userSeat: unknown }).userSeat = 99;
+    (raw as { trump: unknown }).trump = 7;
+    const clean = sanitizeMatchState(raw);
+    expect(clean).not.toBeNull();
+    expect(clean!.knownOthers).toHaveLength(4);
+    expect(clean!.scores).toEqual([1, 0]);
+    expect(clean!.userSeat).toBeLessThan(4);
+    expect(clean!.trump).toBeNull();
+    expect(clean!.events).toEqual([]);
+  });
+
+  it('پیکربندی نامعتبر رد می‌شود، نه ترمیم', () => {
+    expect(sanitizeMatchState({ version: 1, config: { nPlayers: 2, nDecks: 1, rules: {} } })).toBeNull();
+    expect(sanitizeMatchState(null)).toBeNull();
+    expect(sanitizeMatchState({ version: 2 })).toBeNull();
+  });
+
+  it('ورود فایل میز با بازیکنان خراب، نام‌های امن می‌گیرد', () => {
+    const res = validateImport({
+      app: 'hokmyar', version: 1, exportedAt: new Date().toISOString(), kind: 'table',
+      data: {
+        tableId: 't1', tableName: 'میز آزمایشی',
+        config: { nPlayers: 4, nDecks: 1, rules: { ...DEFAULT_RULES } },
+        players: [{ name: 'علی' }], userSeat: 9, hakimSeat: -3, savedAt: 1,
+      },
+    });
+    expect(res.ok).toBe(true);
+    if (res.ok && res.kind === 'table') {
+      expect(res.data.players).toHaveLength(4);
+      expect(res.data.players[0].name).toBe('علی');
+      expect(res.data.userSeat).toBeLessThan(4);
+      expect(res.data.hakimSeat).toBeGreaterThanOrEqual(0);
     }
   });
 });

@@ -200,6 +200,8 @@ small.dot-sep::before { content: " • "; color: var(--muted); }
 [data-theme="dark"][data-fourcolor="1"] .data .suit-2, [data-theme="dark"][data-fourcolor="1"] h3 .suit-2,
 [data-theme="dark"][data-fourcolor="1"] h4 .suit-2, [data-theme="dark"][data-fourcolor="1"] .chip .suit-2,
 [data-theme="dark"][data-fourcolor="1"] .live-statusbar .suit-2 { color: #8FCBF5; }
+/* چیپ حکم پس‌زمینهٔ روشن (شبیه کارت) دارد؛ رنگ روشنِ بالا روی آن خوانا نیست و استثناست */
+[data-theme="dark"] .live-statusbar .trump-chip { color: var(--card-ink); }
 .card-badge {
   position: absolute; top: -8px; inset-inline-end: -8px; z-index: 2;
   background: var(--gold); color: #3A2A05; border-radius: 999px;

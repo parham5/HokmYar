@@ -288,7 +288,10 @@ export function parseFaInt(raw: string): number | null {
 export function suitName(suit: Suit): string { return SUIT_NAMES_FA[suit]; }
 export function suitSymbol(suit: Suit): string { return SUIT_SYMBOLS[suit]; }
 
-export function rankLabel(rankIdx: number): string { return RANKS[rankIdx]; }
+export function rankLabel(rankIdx: number): string {
+  // اعداد روی کارت فارسی‌اند (۲ تا ۱۰) تا با بقیهٔ رابط یکدست باشد؛ A/K/Q/J لاتین می‌مانند.
+  return rankIdx <= 8 ? toFaDigits(String(rankIdx + 2)) : RANKS[rankIdx];
+}
 
 export function cardHTML(cardId: number, opts: { size?: '' | 'mini' | 'lg' | 'xl'; badge?: number; extraClass?: string; style?: string } = {}): string {
   const suit = Math.floor(cardId / 13) as Suit;

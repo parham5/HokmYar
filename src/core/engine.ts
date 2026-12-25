@@ -136,6 +136,9 @@ function dealPhaseFor(s: MatchState): Phase {
 /** شروع پخش جدید (پس از ثبت حذفی‌ها یا در دور بعد) */
 export function beginDeal(s: MatchState): void {
   const d = deriveTable(s.config);
+  // کارت‌های معلومِ دیگران فقط برای پخشِ جاری معتبرند؛ دور تازه = صفرِ تازه.
+  // (بدون این پاک‌سازی، معلوم‌های دور قبل به‌اشتباه وارد استنتاج دور بعد می‌شدند.)
+  s.knownOthers = s.players.map(() => new Array(52).fill(0));
   s.tricks = [];
   s.currentTrick = null;
   s.tricksByTeam = new Array(d.teamCount).fill(0);
@@ -421,8 +424,9 @@ export function playCard(s: MatchState, seat: number, cardId: number, opts: Play
     if (!violation && !cardPossibleForSeat(s, seat, cardId))
       throw new RuleError('impossible-card', 'این کارت با حساب همهٔ نسخه‌ها برای این بازیکن ناممکن است.');
     if (knownOthersHas(s, seat, cardId)) s.knownOthers[seat][cardId]--;
-    pushPlay(s, seat, cardId, violation || !!opts.violationAccepted);
-    pushEvent(s, 'play', { seat, cardId, violation: violation || !!opts.violationAccepted });
+    // «تخلف» فقط یعنی کارت زمینه نزد او معلوم بود و پذیرفت؛ پرچم اضافیِ فراخوان معتبر نیست
+    pushPlay(s, seat, cardId, violation);
+    pushEvent(s, 'play', { seat, cardId, violation });
     afterPlay(s);
     return;
   }
@@ -522,6 +526,7 @@ export function setPlayerName(s: MatchState, seat: number, name: string): void {
 
 /** ویرایش یک حرکت ثبت‌شده؛ اگر برندهٔ دست عوض شود و دست‌های بعدی به آن وابسته باشند، خطا با راه اصلاح */
 export function editPlay(s: MatchState, trickIndex: number, playIndex: number, newCardId: number): void {
+  if (!isValidCardId(newCardId)) throw new RuleError('bad-card', 'کارت تازه نامعتبر است.');
   const isCurrent = trickIndex === s.tricks.length && s.currentTrick !== null;
   const trick = isCurrent ? s.currentTrick! : s.tricks[trickIndex];
   if (!trick || !trick.plays[playIndex]) throw new RuleError('bad-move', 'این حرکت برای ویرایش یافت نشد.');

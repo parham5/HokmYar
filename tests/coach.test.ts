@@ -117,3 +117,44 @@ describe('gradeDrill / weaknessProfile', () => {
     expect(p[0].count).toBe(1);
   });
 });
+
+describe('ممیزی مربی: تخمین ضعیف حکم قطعی نمی‌شود', () => {
+  it('با اطمینان پایین، دستهٔ مشخص (هدر حکم) داده نمی‌شود', () => {
+    const r = classifyMistake({
+      chosenCardId: C(0, 6), bestCardId: C(1, 3), regret: 0.12, trump: 0, leadSuit: 1,
+      userSeat: 0, nPlayers: 4, playsBefore: [{ seat: 3, cardId: C(1, 10) }],
+      confidenceTier: 'پایین', samples: 12,
+    });
+    expect(r.kind).toBe('other');
+  });
+
+  it('با نمونهٔ کم هم دستهٔ قطعی داده نمی‌شود', () => {
+    const r = classifyMistake({
+      chosenCardId: C(0, 6), bestCardId: C(1, 3), regret: 0.12, trump: 0, leadSuit: 1,
+      userSeat: 0, nPlayers: 4, playsBefore: [{ seat: 3, cardId: C(1, 10) }],
+      confidenceTier: 'متوسط', samples: 20,
+    });
+    expect(r.kind).toBe('other');
+  });
+
+  it('وقتی همهٔ کارت‌های زمینه از یار بزرگ‌ترند، نکتهٔ «کوچک بدهید» داده نمی‌شود', () => {
+    // یار با ۸ دل برنده است و کاربر فقط ۱۰/9 دل دارد (هر دو از ۸ بزرگ‌تر)
+    const tip = coachTipForMoment({
+      plays: [{ seat: 2, cardId: C(1, 6) }, { seat: 3, cardId: C(1, 2) }],
+      trump: 0, userSeat: 0, nPlayers: 4,
+      legalCardIds: [C(1, 8), C(1, 7)],
+      voidSuits: [[], [], [], []], leader: 2,
+    });
+    expect(tip).toBeNull();
+  });
+
+  it('شروع با حکم وقتی نفر بعدی از حکم خالی است، متن درست می‌گیرد', () => {
+    const tip = coachTipForMoment({
+      plays: [], trump: 0, userSeat: 0, nPlayers: 4,
+      legalCardIds: [C(0, 10), C(1, 10)],
+      voidSuits: [[], [0], [], []], leader: 0,
+    });
+    expect(tip).toContain('حکم خالیِ قطعی');
+    expect(tip).not.toContain('خرج حکم');
+  });
+});
