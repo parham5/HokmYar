@@ -98,7 +98,10 @@ try {
     await page.waitForTimeout(350);
     const after = await remainingTotal();
     (await toastTexts()).filter((t) => !toastsBefore.has(t)).forEach((t) => log(`توست پس از کلیک: ${t}`));
-    return before >= 0 && after === before - 1;
+    if (before >= 0 && after === before - 1) return true;
+    // حرکتِ پایانیِ دور/مسابقه: گزارش فعال شده و نوار بازیکنان دیگر نیست؛ این هم پذیرش است
+    const reportActive = await page.evaluate(() => !!document.querySelector('[data-view="report"].active')).catch(() => false);
+    return reportActive;
   }
   async function pickUntried(locator, attr, tried, prefix) {
     const n = await locator.count();
