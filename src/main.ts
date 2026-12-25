@@ -10,9 +10,11 @@ import {
   afterEnterView, handleImportFile, renderHome, renderRegister, renderReport,
   renderSettings, renderSetup, renderTrump, setupActions, syncDraftNames,
 } from './ui-setup';
-import { liveActions, renderAnalysis, renderHistory, renderLive, scheduleBots } from './ui-live';
+import { ensureQuickSuit, liveActions, renderAnalysis, renderHistory, renderLive, scheduleBots } from './ui-live';
 import { coachActions, renderCoach } from './ui-coach';
 import { parseFaInt } from './ui-common';
+import { currentSeat } from './core/engine';
+import type { Suit } from './core/cards';
 
 const RENDERERS: Record<string, (el: HTMLElement) => void> = {
   home: renderHome,
@@ -116,12 +118,43 @@ const ALL_ACTIONS: Record<string, (el: HTMLElement) => void | Promise<void>> = {
   },
 };
 
+// ژست کشیدن روی ردیف خال‌های کیبورد سریع: تعویض خال با سوایپ افقی
+let kbSwipeStart: { x: number; y: number } | null = null;
+let lastKbSwipeAt = 0;
+document.addEventListener('touchstart', (ev) => {
+  const t = ev.touches[0];
+  kbSwipeStart = t ? { x: t.clientX, y: t.clientY } : null;
+}, { passive: true });
+document.addEventListener('touchend', (ev) => {
+  const start = kbSwipeStart;
+  kbSwipeStart = null;
+  if (!start) return;
+  const t = ev.changedTouches[0];
+  const target = ev.target as HTMLElement | null;
+  if (!t || !target?.closest || !target.closest('.kb-suits')) return;
+  const dx = t.clientX - start.x;
+  const dy = t.clientY - start.y;
+  if (Math.abs(dx) < 48 || Math.abs(dy) > 40) return;
+  const m = App.match;
+  if (!m || m.phase !== 'playing') return;
+  const turn = currentSeat(m);
+  if (turn === null) return;
+  const cur = ensureQuickSuit(m, turn);
+  if (cur === null) return;
+  const next = ((cur + (dx < 0 ? 1 : 3)) % 4) as Suit;
+  App.quickSuit = next;
+  lastKbSwipeAt = Date.now();
+  App.render();
+}, { passive: true });
+
 document.addEventListener('click', (ev) => {
   const target = ev.target as HTMLElement;
   if (target.id === 'modal-overlay') { closeModal(); return; }
   const el = target.closest<HTMLElement>('[data-action]');
   if (!el) return;
   const action = el.dataset.action ?? '';
+  // کلیکِ ساخته‌شده پس از سوایپِ خال نباید خالِ دیگری انتخاب کند
+  if (action === 'quick-suit' && Date.now() - lastKbSwipeAt < 400) return;
   const fn = ALL_ACTIONS[action];
   if (fn) {
     if (el.tagName === 'BUTTON' && (el as HTMLButtonElement).disabled) return;

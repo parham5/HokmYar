@@ -457,7 +457,7 @@ function renderOtherPanel(m: MatchState, seat: number): string {
   return `<div class="quick-kb">${header}
     <div class="kb-suits" role="group" aria-label="انتخاب خال">${suitButtons}</div>
     <div class="kb-ranks" role="group" aria-label="انتخاب رتبه">${rankButtons}</div>
-    <p class="kb-hint">${lead !== null && qs === lead && !voids.includes(lead) ? 'از زمینه فقط رتبه بزنید؛ خال از پیش انتخاب شده است.' : qs === null ? 'اول خال، بعد رتبه؛ لمس خال به‌تنهایی چیزی ثبت نمی‌کند.' : 'با لمس رتبه، حرکت همان لحظه ثبت می‌شود.'}</p>
+    <p class="kb-hint">${lead !== null && qs === lead && !voids.includes(lead) ? 'از زمینه فقط رتبه بزنید؛ خال از پیش انتخاب شده است. با کشیدن روی ردیف خال‌ها هم خال عوض می‌شود.' : qs === null ? 'اول خال، بعد رتبه؛ لمس خال به‌تنهایی چیزی ثبت نمی‌کند. با کشیدن روی ردیف خال‌ها سریع خال را عوض کنید.' : 'با لمس رتبه، حرکت همان لحظه ثبت می‌شود. با کشیدن روی ردیف خال‌ها هم خال عوض می‌شود.'}</p>
   </div>`;
 }
 
