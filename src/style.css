@@ -191,20 +191,20 @@ button.playing-card:active { transform: scale(0.94); }
   position: relative; border-radius: 28px; overflow: hidden;
   background: radial-gradient(ellipse at center, var(--felt) 0%, var(--felt-deep) 78%);
   border: 2px solid rgba(235,193,108,0.35);
-  min-height: 330px;
+  min-height: 344px;
 }
 .seat-chip {
   position: absolute; transform: translate(-50%, -50%);
   background: rgba(6, 26, 20, 0.85); color: #EFF6F1; border: 1.5px solid var(--line);
-  border-radius: 14px; padding: 5px 9px; text-align: center; min-width: 74px; max-width: 128px;
+  border-radius: 14px; padding: 5px 9px; text-align: center; min-width: 70px; max-width: 110px;
   z-index: 3;
 }
 [data-theme="light"] .seat-chip { background: rgba(6,26,20,0.88); }
 .seat-chip.active-turn { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(235,193,108,0.35); }
 .seat-chip.winning { border-color: var(--mint); }
 .seat-chip .nm { font-weight: 800; font-size: calc(13px * var(--font-scale)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.seat-chip .meta { font-size: 11px; color: #B9D2C4; display: block; }
-.seat-chip .badges { display: flex; gap: 3px; justify-content: center; margin-top: 1px; }
+.seat-chip .meta { font-size: 11px; color: #B9D2C4; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seat-chip .badges { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; margin-top: 1px; }
 .badge {
   font-size: 10px; font-weight: 800; border-radius: 999px; padding: 1px 7px; line-height: 1.5;
   background: rgba(255,255,255,0.16); color: #EFF6F1;

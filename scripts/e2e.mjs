@@ -75,29 +75,74 @@ try {
   await shot('05-live');
 
   // هشت حرکت را بر اساس نوبتِ واقعی ثبت کن: نوبت من = کارت دستم؛ نوبت دیگران = کیبورد سریع.
-  // دکمه‌های رتبه تا انتخاب خال ممکن غیرفعال‌اند، پس خال‌ها را یکی‌یکی امتحان می‌کنیم.
-  async function playOtherCard() {
-    const grid = page.locator('[data-action="other-card"]').first();
-    if (await grid.isVisible().catch(() => false)) { await grid.click(); return true; }
+  // «پذیرش» یعنی مجموع کارت‌های باقی‌مانده (از نوار بازیکنان) دقیقاً یکی کم شده باشد؛
+  // کلیکِ ردشده با توست در لاگ ثبت می‌شود و کارتِ بعدی امتحان می‌شود (نه اینکه حرکت موفق فرض شود).
+  async function remainingTotal() {
+    return page.evaluate(() => {
+      const conv = (t) => t.replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
+      let sum = 0;
+      document.querySelectorAll('.strip-chip').forEach((c) => {
+        const mm = conv(c.textContent ?? '').match(/•\s*(\d+)\s*کارت/);
+        if (mm) sum += Number(mm[1]);
+      });
+      return sum;
+    }).catch(() => -1);
+  }
+  async function toastTexts() {
+    return page.evaluate(() => [...document.querySelectorAll('#toast-box .toast')].map((t) => t.textContent ?? '')).catch(() => []);
+  }
+  async function tryClickAccept(loc) {
+    const before = await remainingTotal();
+    const toastsBefore = new Set(await toastTexts());
+    await loc.click();
+    await page.waitForTimeout(350);
+    const after = await remainingTotal();
+    (await toastTexts()).filter((t) => !toastsBefore.has(t)).forEach((t) => log(`توست پس از کلیک: ${t}`));
+    return before >= 0 && after === before - 1;
+  }
+  async function pickUntried(locator, attr, tried, prefix) {
+    const n = await locator.count();
+    for (let i = 0; i < n; i++) {
+      const parts = [];
+      for (const a of attr) parts.push(await locator.nth(i).getAttribute(a));
+      const key = `${prefix}:${parts.join('/')}`;
+      if (!tried.has(key)) { tried.add(key); return locator.nth(i); }
+    }
+    return null;
+  }
+  async function playOtherCard(tried) {
+    const grid = page.locator('[data-action="other-card"]');
+    if ((await grid.count()) > 0) {
+      const g = await pickUntried(grid, ['data-card'], tried, 'g');
+      if (g) return tryClickAccept(g);
+    }
     const ranks = page.locator('[data-action="quick-rank"]:not([disabled])');
-    if ((await ranks.count()) > 0) { await ranks.first().click(); return true; }
+    let r = await pickUntried(ranks, ['data-suit', 'data-rank'], tried, 'r');
+    if (r) return tryClickAccept(r);
     const suits = page.locator('[data-action="quick-suit"]:not(.void-mark)');
     const n = await suits.count();
     for (let i = 0; i < n; i++) {
       await suits.nth(i).click();
       await page.waitForTimeout(200);
-      if ((await ranks.count()) > 0) { await ranks.first().click(); return true; }
+      r = await pickUntried(ranks, ['data-suit', 'data-rank'], tried, 'r');
+      if (r) return tryClickAccept(r);
     }
     return false;
   }
   async function playOneMove(label) {
+    const tried = new Set();
     for (let attempt = 0; attempt < 40; attempt++) {
       await page.waitForTimeout(200);
       const mine = page.locator('[data-action="my-card"]:not([disabled])');
-      if ((await mine.count()) > 0) { await mine.first().click(); log(`${label}: کارت من بازی شد`); return; }
-      if (await playOtherCard()) { log(`${label}: کارت بازیکن دیگر ثبت شد`); return; }
+      if ((await mine.count()) > 0) {
+        const mcard = await pickUntried(mine, ['data-card'], tried, 'm');
+        if (mcard && (await tryClickAccept(mcard))) { log(`${label}: کارت من بازی شد`); return; }
+        if (mcard) log(`${label}: کارت من رد شد، تلاش دوباره`);
+        continue;
+      }
+      if (await playOtherCard(tried)) { log(`${label}: کارت بازیکن دیگر ثبت شد`); return; }
     }
-    throw new Error(`امکان ثبت حرکت پیدا نشد: ${label}`);
+    throw new Error(`امکان ثبت پذیرفته‌شدهٔ حرکت پیدا نشد: ${label}`);
   }
   for (let i = 1; i <= 4; i++) await playOneMove(`حرکت ${i} (دست اول)`);
   await page.waitForTimeout(600);
