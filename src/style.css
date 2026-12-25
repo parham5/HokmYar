@@ -181,6 +181,20 @@ small.dot-sep::before { content: " • "; color: var(--muted); }
 .playing-card.mini { --card-w: 34px; border-radius: 7px; }
 .suit-0 { color: var(--suit-0); } .suit-1 { color: var(--suit-1); }
 .suit-2 { color: var(--suit-2); } .suit-3 { color: var(--suit-3); }
+/* خال‌های «مشکی» روی زمینهٔ تیره (جدول تحلیل، تیتر گروه دست و چیپ‌ها) باید روشن باشند؛
+   روی صفحهٔ کارت روشن همان رنگ تیرهٔ اصلی می‌ماند. */
+[data-theme="dark"] .data .suit-0, [data-theme="dark"] .data .suit-3,
+[data-theme="dark"] h3 .suit-0, [data-theme="dark"] h3 .suit-3,
+[data-theme="dark"] h4 .suit-0, [data-theme="dark"] h4 .suit-3,
+[data-theme="dark"] .chip .suit-0, [data-theme="dark"] .chip .suit-3,
+[data-theme="dark"] .live-statusbar .suit-0, [data-theme="dark"] .live-statusbar .suit-3 {
+  color: #D7E8DC;
+}
+[data-theme="dark"] .data .suit-2, [data-theme="dark"] h3 .suit-2, [data-theme="dark"] h4 .suit-2,
+[data-theme="dark"] .chip .suit-2, [data-theme="dark"] .live-statusbar .suit-2 { color: #E88B9B; }
+[data-theme="dark"][data-fourcolor="1"] .data .suit-2, [data-theme="dark"][data-fourcolor="1"] h3 .suit-2,
+[data-theme="dark"][data-fourcolor="1"] h4 .suit-2, [data-theme="dark"][data-fourcolor="1"] .chip .suit-2,
+[data-theme="dark"][data-fourcolor="1"] .live-statusbar .suit-2 { color: #8FCBF5; }
 .card-badge {
   position: absolute; top: -8px; inset-inline-end: -8px; z-index: 2;
   background: var(--gold); color: #3A2A05; border-radius: 999px;
@@ -647,6 +661,10 @@ table.data td:first-child, table.data th:first-child { text-align: start; font-w
 .coach-verdict.verdict-wrong { border-color: var(--danger); }
 
 /* ─── واکنش‌گرا ─── */
+@media (max-width: 560px) {
+  table.data { font-size: calc(12.5px * var(--font-scale)); }
+  table.data th, table.data td { padding: 7px 4px; }
+}
 @media (max-width: 420px) {
   .view { padding-inline: 10px; }
   .seat-chip { min-width: 60px; padding: 5px 7px; }

@@ -16,9 +16,10 @@ import { mulberry32, suitStrengthScore, type TrumpAdvice } from './core/ai';
 import { shuffleInPlace } from './core/ai-helpers';
 import {
   App, BUDGET_MS, addArchive, cardHTML, commit, confirmModal, derivedFor,
-  esc, fa, parseFaInt, persistDraft, persistMatch, persistSettings,
+  esc, fa, findDrillByMoment, parseFaInt, persistDraft, persistMatch, persistSettings,
   playerName, runAnalysis, suitName, suitSymbol, toast,
 } from './ui-common';
+import { classifyMistake } from './core/coach';
 import { analyzeDecisions } from './core/inference';
 import { deleteTableTemplate, downloadJson, saveTableTemplate, listTables, validateImport, type ExportFile, type SavedTable } from './core/storage';
 
@@ -610,12 +611,35 @@ function decisionReviewHTML(m: MatchState): string {
         <text x="${W - 8}" y="${H - 4}" font-size="9" fill="var(--muted)" text-anchor="end">۱۰۰٪</text>
       </svg>`;
   }
-  const rows = withRegret.map((r) => `
+  const rows = withRegret.map((r) => {
+    let cls: ReturnType<typeof classifyMistake> | null = null;
+    if (r.chosenCardId !== null && r.bestCardId !== null && r.regret !== null && m.trump !== null) {
+      let playsBefore: { seat: number; cardId: number }[] = [];
+      if (r.roundNumber === m.roundNumber) {
+        const trick = m.tricks[r.trickIndex];
+        if (trick) {
+          const idx = trick.plays.findIndex((p) => p.seat === m.userSeat);
+          if (idx > 0) playsBefore = trick.plays.slice(0, idx).map((p) => ({ seat: p.seat, cardId: p.cardId }));
+        }
+      }
+      cls = classifyMistake({
+        chosenCardId: r.chosenCardId, bestCardId: r.bestCardId, regret: r.regret,
+        trump: m.trump, leadSuit: playsBefore.length ? Math.floor(playsBefore[0].cardId / 13) : null,
+        userSeat: m.userSeat, nPlayers: m.config.nPlayers, playsBefore,
+      });
+    }
+    const drill = findDrillByMoment(r.roundNumber, r.trickIndex);
+    return `
     <div class="switch-row">
       <div>دور ${fa(r.roundNumber)}، دست ${fa(r.trickIndex + 1)}: شما <b>${r.chosenCardId !== null ? esc(cardNameFa(r.chosenCardId)) : '—'}</b> زدید
-        ${r.bestCardId !== null && r.bestCardId !== r.chosenCardId ? `• پیشنهاد همان لحظه: <b>${esc(cardNameFa(r.bestCardId))}</b>` : '• مطابق پیشنهاد'}</div>
-      <span class="chip ${(r.regret ?? 0) > 0.08 ? 'estimate' : ''}">${(r.regret ?? 0) > 0.005 ? `اختلاف تخمینی ${fa(Math.round((r.regret ?? 0) * 100))} واحد درصد` : 'هم‌سطح'}</span>
-    </div>`).join('');
+        ${r.bestCardId !== null && r.bestCardId !== r.chosenCardId ? `• پیشنهاد همان لحظه: <b>${esc(cardNameFa(r.bestCardId))}</b>` : '• مطابق پیشنهاد'}
+        ${cls && cls.kind !== 'minor' ? `<div class="desc" style="margin-top:3px"><span class="chip estimate">${esc(cls.labelFa)}</span> ${esc(cls.tipFa)}</div>` : ''}</div>
+      <span class="btn-row" style="flex:none">
+        <span class="chip ${(r.regret ?? 0) > 0.08 ? 'estimate' : ''}">${(r.regret ?? 0) > 0.005 ? `اختلاف تخمینی ${fa(Math.round((r.regret ?? 0) * 100))} واحد درصد` : 'هم‌سطح'}</span>
+        ${drill ? `<button class="btn" data-action="drill-open" data-id="${esc(drill.id)}">تمرین این موقعیت</button>` : ''}
+      </span>
+    </div>`;
+  }).join('');
   return `<div class="card-panel"><h3 style="margin-top:0">بازبینی تصمیم‌های شما</h3>
     <p class="muted" style="font-size:13px">فقط اختلاف ارزشِ تخمینیِ لحظهٔ تصمیم؛ باختن یک دست به‌تنهایی اشتباه نیست و اطلاعاتِ بعدی به گذشته نشت نمی‌کند.</p>
     ${trend}${rows}</div>`;

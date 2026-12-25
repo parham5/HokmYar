@@ -186,6 +186,30 @@ try {
   await shot('11-settings-light');
   await page.click('[data-action="toggle-theme"]');
 
+  // مربی: درجه، نقاط ضعف و تمرین موقعیت واقعی (اگر تصمیمی ذخیره شده باشد)
+  await page.goto(`${BASE}#/coach`, { waitUntil: 'commit' }).catch(() => undefined);
+  await page.waitForTimeout(700);
+  await waitText(['مربی حکم‌یار']);
+  log('صفحهٔ مربی باز شد');
+  await shot('17-coach');
+  const drillBtn = page.locator('[data-action="drill-open"]').first();
+  if ((await drillBtn.count()) > 0) {
+    await drillBtn.click();
+    await page.waitForTimeout(600);
+    await shot('18-drill');
+    const pick = page.locator('[data-action="drill-pick"]:not([disabled])').first();
+    if ((await pick.count()) > 0) {
+      await pick.click();
+      await page.waitForTimeout(500);
+      await shot('19-drill-verdict');
+      log('تمرین موقعیت: انتخاب کارت و داوری مربی امتحان شد');
+    }
+    await page.click('[data-action="modal-close"]').catch(() => undefined);
+    await page.waitForTimeout(300);
+  } else {
+    log('موقعیت تمرینی ذخیره نشده بود (بدون تحلیل در حرکت‌ها)؛ رد کردن اجرای تمرین');
+  }
+
   // ماندگاری پس از بارگذاری مجدد: وضعیت مسابقه از ذخیره‌سازی برمی‌گردد و مجموع کارت‌ها ثابت می‌ماند
   await page.goto(`${BASE}#/live`, { waitUntil: 'commit' });
   await page.waitForTimeout(500);
@@ -218,6 +242,19 @@ try {
   await page2.screenshot({ path: `${OUT}/14-desktop-settings.png`, animations: 'disabled' });
   log('اسکرین‌شات: 14-desktop-settings');
   await ctx2.close();
+
+  // نمای تبلت (۸۳۴px): خانه و مربی
+  const ctxT = await browser.newContext({ viewport: { width: 834, height: 1112 } });
+  const pageT = await ctxT.newPage();
+  await pageT.goto(BASE, { waitUntil: 'networkidle', timeout: 30000 });
+  await pageT.waitForTimeout(700);
+  await pageT.screenshot({ path: `${OUT}/20-tablet-home.png`, animations: 'disabled' });
+  log('اسکرین‌شات: 20-tablet-home');
+  await pageT.goto(`${BASE}#/coach`, { waitUntil: 'commit' });
+  await pageT.waitForTimeout(700);
+  await pageT.screenshot({ path: `${OUT}/21-tablet-coach.png`, animations: 'disabled' });
+  log('اسکرین‌شات: 21-tablet-coach');
+  await ctxT.close();
 
   // ─── مسابقهٔ کامل از ابتدا تا پایان ────────────────────────────────
   // بین حرکت‌ها فازهای میانی (گزارش دور، انتخاب حکم، ثبت دست تازه) خودکار رد می‌شوند.

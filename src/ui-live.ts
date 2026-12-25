@@ -273,7 +273,7 @@ export function renderLive(el: HTMLElement): void {
       ${m.hakimSeat === p.seat ? '♛' : ''}${isTurn ? ' • نوبت' : ''}</button>`;
   }).join('');
 
-  const teamPills = m.scores.map((sc, t) => `<span class="score-pill" title="${esc(teamLabel(t, m.players, m.config.nPlayers))}">${esc(teamLabel(t, m.players, m.config.nPlayers).split('+')[0].trim())}: ${fa(sc)} امتیاز • ${fa(m.tricksByTeam[t])} دست</span>`).join('');
+  const teamPills = m.scores.map((sc, t) => `<span class="score-pill" title="${esc(teamLabel(t, m.players, m.config.nPlayers))}">${esc(teamLabel(t, m.players, m.config.nPlayers).split('+')[0].trim())}: ${fa(sc)} • دست ${fa(m.tricksByTeam[t])}</span>`).join('');
 
   el.innerHTML = `
     <div class="live-statusbar" role="status" aria-label="وضعیت دست و دور">
@@ -289,7 +289,7 @@ export function renderLive(el: HTMLElement): void {
       <button class="btn" data-action="redo" ${App.redoStack.length ? '' : 'disabled'}>بازگردانی ↪</button>
       <button class="btn" data-action="nav" data-target="analysis">تحلیل و معلوم‌ها</button>
       <button class="btn" data-action="nav" data-target="history">تاریخچه</button>
-      <button class="btn" data-action="live-menu" aria-label="منوی میز">⋯</button>
+      <button class="btn" data-action="live-menu" style="flex:none;padding-inline:16px" aria-label="منوی میز">⋯</button>
     </div>
     <div class="live-grid">
       <div>
