@@ -110,12 +110,14 @@ if __name__ == '__main__':
     ap.add_argument('--init', default='')
     ap.add_argument('--seed', type=int, default=0)
     ap.add_argument('--league-cap', type=int, default=180000)
+    ap.add_argument('--league-policy-weight', type=float, default=0.15)
+    ap.add_argument('--lr', type=float, default=1.2e-3)
     a = ap.parse_args()
     if a.stage == 'fit':
         pats = a.teacher + a.extra
         X, L, T, RW, TD, PW, files = load_shards(pats, policy_weight_map={'league': 0.15})
         if a.league:
-            X2, L2, T2, RW2, TD2, PW2, f2 = load_shards(a.league, policy_weight_map={'league': 0.15})
+            X2, L2, T2, RW2, TD2, PW2, f2 = load_shards(a.league, policy_weight_map={'league': a.league_policy_weight})
             if a.league_cap and len(X2) > a.league_cap:
                 rng = np.random.default_rng(7)
                 sub = rng.choice(len(X2), size=a.league_cap, replace=False)
@@ -126,7 +128,7 @@ if __name__ == '__main__':
         init = PolicyNet.load(a.init) if a.init else None
         log_path = os.path.join(CKPT, f'{a.out}.log.jsonl')
         if os.path.exists(log_path): os.remove(log_path)
-        net, hist = train_policy(X, L, T, RW, TD, PW, epochs=a.epochs, hidden=a.hidden, seed=a.seed, init=init, log_path=log_path)
+        net, hist = train_policy(X, L, T, RW, TD, PW, epochs=a.epochs, hidden=a.hidden, seed=a.seed, init=init, log_path=log_path, lr=a.lr)
         path = os.path.join(CKPT, f'{a.out}.npz')
         net.save(path)
         meta = {'stage': 'fit', 'files': files, 'n_records': int(len(X)), 'params': net.count_params(),

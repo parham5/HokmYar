@@ -4,7 +4,7 @@
 // ترتیب ویژگی‌ها عیناً همان training/nn_ai/features.py است و با تست parity
 // (tests/neural.test.ts روی training/bridge/obs_cases.json) قفل شده است.
 import {
-  exactSolve, finalRoundGains, legalFromHand, matchValueDP, metaFromObservable, sampleWorld, simulateToEnd,
+  cloneSim, exactSolve, finalRoundGains, legalFromHand, matchValueDP, metaFromObservable, sampleWorld, simulateToEnd,
   suitStrengthScore, tacticalMove, tacticalMoveV3, worldBehaviorWeight,
   type Observable, type Recommendation, type MoveOption, type SimState,
 } from './ai';
@@ -291,12 +291,87 @@ export type NeuralPowerMode = 'fast' | 'balanced' | 'pro' | 'ultimate';
 export interface NeuralRecommendOptions {
   budgetMs: number; seed: number; powerMode?: NeuralPowerMode; useExactEndgame?: boolean;
 }
-export const POWER_PRESETS: Record<NeuralPowerMode, { maxWorlds: number; topK: number; exactMaxCards: number; behaviorWeights: boolean; rolloutV3: boolean }> = {
-  fast: { maxWorlds: 0, topK: 99, exactMaxCards: 0, behaviorWeights: false, rolloutV3: true },
-  balanced: { maxWorlds: 48, topK: 4, exactMaxCards: 14, behaviorWeights: false, rolloutV3: true },
-  pro: { maxWorlds: 160, topK: 5, exactMaxCards: 16, behaviorWeights: false, rolloutV3: true },
-  ultimate: { maxWorlds: 400, topK: 99, exactMaxCards: 16, behaviorWeights: true, rolloutV3: true },
+export const POWER_PRESETS: Record<NeuralPowerMode, { maxWorlds: number; topK: number; exactMaxCards: number; behaviorWeights: boolean; rolloutV3: boolean; searchPlies: number; searchMaxCards: number }> = {
+  fast: { maxWorlds: 0, topK: 99, exactMaxCards: 0, behaviorWeights: false, rolloutV3: true, searchPlies: 0, searchMaxCards: 0 },
+  balanced: { maxWorlds: 48, topK: 4, exactMaxCards: 14, behaviorWeights: false, rolloutV3: true, searchPlies: 0, searchMaxCards: 0 },
+  pro: { maxWorlds: 160, topK: 5, exactMaxCards: 16, behaviorWeights: false, rolloutV3: true, searchPlies: 10, searchMaxCards: 24 },
+  ultimate: { maxWorlds: 400, topK: 99, exactMaxCards: 16, behaviorWeights: true, rolloutV3: true, searchPlies: 12, searchMaxCards: 24 },
 };
+
+/**
+ * جست‌وجوی آلفا-بتا در جهانِ تعیین‌شده (هر دو تیم در جهان بهینه بازی می‌کنند؛
+ * برخلاف رول‌اوت تاکتیکی که حریف در جهان «احمق» فرض می‌شود). در مرز عمق/گره
+ * با رول‌اوت تاکتیکی v3 ادامه می‌یابد. خروجی: بردار دست‌های نهاییِ تخمینی.
+ */
+interface DSearchState { hands: number[][]; plays: { seat: number; cardId: number }[]; leader: number; tricksByTeam: number[]; tricksPlayed: number }
+function determinizedSearch(
+  init: DSearchState,
+  meta: ReturnType<typeof metaFromObservable>,
+  rootSeat: number,
+  maxPlies: number,
+  nodeLimit: number,
+  rollout: (seat: number, hand: number[], ctx: Parameters<typeof tacticalMoveV3>[1]) => number,
+): number[] {
+  const n = meta.nPlayers;
+  const rootTeam = teamOfSeat(rootSeat, n);
+  let oppTeam = -1; let oppBest = -1;
+  meta.scores.forEach((sc, ti) => { if (ti !== rootTeam && sc > oppBest) { oppBest = sc; oppTeam = ti; } });
+  const utility = (finalTricks: number[]): number => {
+    const { gains, winningTeam } = finalRoundGains(finalTricks, meta);
+    const myP = winningTeam === rootTeam ? (gains[rootTeam] ?? 0) : 0;
+    const oppP = winningTeam !== null && winningTeam !== rootTeam ? (gains[winningTeam] ?? 0) : 0;
+    return (myP - oppP) * 100 + (finalTricks[rootTeam] - (oppTeam >= 0 ? finalTricks[oppTeam] : 0));
+  };
+  const finished = (st: DSearchState) => st.tricksPlayed >= meta.handSize || st.tricksByTeam.some((t) => t >= meta.winTricks);
+  const leafRollout = (st: DSearchState): number[] => {
+    const sim: SimState = {
+      hands: st.hands.map((h) => [...h]), plays: st.plays.map((x) => ({ ...x })), leader: st.leader,
+      tricksByTeam: [...st.tricksByTeam], tricksPlayed: st.tricksPlayed,
+      voids: Array.from({ length: n }, () => []), trumpPlayed: 0,
+    };
+    return simulateToEnd(sim, meta, rollout);
+  };
+  let nodes = 0;
+  const search = (st: DSearchState, plies: number, alpha: number, beta: number): { u: number; final: number[] } => {
+    if (finished(st)) { const f = [...st.tricksByTeam]; return { u: utility(f), final: f }; }
+    nodes++;
+    if (plies <= 0 || nodes > nodeLimit) { const f = leafRollout(st); return { u: utility(f), final: f }; }
+    const off = st.plays.length;
+    const turnSeat = (st.leader + off) % n;
+    const maximizing = teamOfSeat(turnSeat, n) === rootTeam;
+    const hand = st.hands[turnSeat];
+    const lead = st.plays.length ? cardSuit(st.plays[0].cardId) : null;
+    const legal = distinctSorted(legalFromHand(hand, lead));
+    // مرتب‌سازی حرکت: برنده‌های ارزان اول (هرس آلفا-بتا بهتر)
+    legal.sort((a, b) => {
+      const wa = trickWinner([...st.plays, { seat: turnSeat, cardId: a }], meta.trump) === turnSeat ? 0 : 1;
+      const wb = trickWinner([...st.plays, { seat: turnSeat, cardId: b }], meta.trump) === turnSeat ? 0 : 1;
+      if (wa !== wb) return wa - wb;
+      return (rankStrength(a % 13) + (cardSuit(a) === meta.trump ? 20 : 0)) - (rankStrength(b % 13) + (cardSuit(b) === meta.trump ? 20 : 0));
+    });
+    let best: { u: number; final: number[] } | null = null;
+    let aBound = alpha; let bBound = beta;
+    for (const card of legal) {
+      const nhands = st.hands.map((h, i) => (i === turnSeat ? h.filter((c, ci, arr) => c !== card || arr.indexOf(c) !== ci) : [...h]));
+      const nst: DSearchState = {
+        hands: nhands, plays: [...st.plays, { seat: turnSeat, cardId: card }],
+        leader: st.leader, tricksByTeam: [...st.tricksByTeam], tricksPlayed: st.tricksPlayed,
+      };
+      if (nst.plays.length === n) {
+        const winner = trickWinner(nst.plays, meta.trump) ?? nst.leader;
+        nst.tricksByTeam[teamOfSeat(winner, n)]++;
+        nst.tricksPlayed++; nst.plays = []; nst.leader = winner;
+      }
+      const res = search(nst, plies - 1, aBound, bBound);
+      if (!best || (maximizing ? res.u > best.u : res.u < best.u)) best = res;
+      if (maximizing) { if (best.u > aBound) aBound = best.u; } else if (best.u < bBound) bBound = best.u;
+      if (bBound <= aBound) break;
+    }
+    void cloneSim;
+    return best ?? (() => { const f = leafRollout(st); return { u: utility(f), final: f }; })();
+  };
+  return search(init, maxPlies, -Infinity, Infinity).final;
+}
 
 function emptyRec(o: Observable, t0: number, msg: string): Recommendation {
   void o;
@@ -401,7 +476,13 @@ export function neuralRecommend(o: Observable, opts: NeuralRecommendOptions, wei
       }
       let finalTricks: number[] | null = null;
       if (useExact) {
-        finalTricks = exactSolve({ hands: sim.hands, plays: sim.plays, leader: sim.leader, tricksByTeam: sim.tricksByTeam, tricksPlayed: sim.tricksPlayed }, meta, o.userSeat);
+        finalTricks = exactSolve({ hands: sim.hands, plays: sim.plays, leader: sim.leader, tricksByTeam: sim.tricksByTeam, tricksPlayed: sim.tricksPlayed }, meta, o.userSeat, 8000);
+      }
+      if (!finalTricks && preset.searchPlies > 0 && remainingTotal <= preset.searchMaxCards) {
+        finalTricks = determinizedSearch(
+          { hands: sim.hands.map((h) => [...h]), plays: sim.plays.map((x) => ({ ...x })), leader: sim.leader, tricksByTeam: [...sim.tricksByTeam], tricksPlayed: sim.tricksPlayed },
+          meta, o.userSeat, preset.searchPlies, 700, rollout,
+        );
       }
       if (!finalTricks) finalTricks = simulateToEnd(sim, meta, rollout);
       const { gains, winningTeam } = finalRoundGains(finalTricks, meta);

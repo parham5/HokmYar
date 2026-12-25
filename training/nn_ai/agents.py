@@ -90,6 +90,9 @@ def make_agent(name, net=None, trump_net=None, seed=0, worlds=32):
     if name == 'pimc-teacher':
         ag = PimcAgent(n_worlds=worlds, rollout='v3', exact_max=14, seed=seed)
         return _PimcCallable(ag)
+    if name == 'pimc-behavior':
+        ag = PimcAgent(n_worlds=worlds, rollout='v3', exact_max=14, seed=seed, behavior_weights=True)
+        return _PimcCallable(ag)
     if name in ZOO:
         fn = ZOO[name]
         return lambda o, c, r: fn(list((o() if callable(o) else o).userHand), c, r)
