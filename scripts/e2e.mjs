@@ -1,7 +1,7 @@
 // ─── تست مرورگری واقعی (Playwright/Chromium) ─────────────────────────
 // اجرا در CI یا محلی: BASE_URL=http://127.0.0.1:8899/hokmyar/ node scripts/e2e.mjs
 // اسکرین‌شات‌ها در test-results/ ذخیره می‌شوند؛ خطای JS یا شبکهٔ ناموفق = شکست تست.
-import { chromium } from 'playwright';
+import { chromium, firefox, webkit } from 'playwright';
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 
 const BASE = process.env.E2E_BASE_URL ?? 'http://127.0.0.1:8899/hokmyar/';
@@ -19,13 +19,17 @@ function log(msg) {
   try { appendFileSync(`${OUT}/e2e-log.txt`, `${msg}\n`); } catch { /* noop */ }
 }
 
-const browser = await chromium.launch({ headless: true });
-const ctx = await browser.newContext({
-  viewport: { width: 412, height: 915 },
-  isMobile: true,
-  hasTouch: true,
-  userAgent: 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36',
-});
+const BROWSER_NAME = process.env.E2E_BROWSER ?? 'chromium';
+const launcher = BROWSER_NAME === 'firefox' ? firefox : BROWSER_NAME === 'webkit' ? webkit : chromium;
+const browser = await launcher.launch({ headless: true });
+const ctx = await browser.newContext(BROWSER_NAME === 'firefox'
+  ? { viewport: { width: 412, height: 915 }, hasTouch: true }
+  : {
+      viewport: { width: 412, height: 915 },
+      isMobile: true,
+      hasTouch: true,
+      userAgent: 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36',
+    });
 const page = await ctx.newPage();
 page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
 page.on('pageerror', (e) => pageErrors.push(String(e)));
