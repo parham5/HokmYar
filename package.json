@@ -15,7 +15,8 @@
     "tune": "tsx scripts/tune.ts",
     "analyze-errors": "tsx scripts/analyze-errors.ts",
     "trump-bench": "tsx scripts/trump-benchmark.ts",
-    "component-eval": "tsx scripts/component-eval.ts"
+    "component-eval": "tsx scripts/component-eval.ts",
+    "evaluate-neural": "tsx scripts/evaluate-neural.ts"
   },
   "repository": {
     "type": "git",

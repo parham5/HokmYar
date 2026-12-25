@@ -15,6 +15,7 @@ import {
   isDehlokam, partnerSeat, teamOfSeat, trickWinner, type RulesConfig, type TableConfig,
 } from './rules';
 import { ZOO, type ZooPolicyName } from './zoo';
+import { neuralRecommend, neuralAvailable, type NeuralPowerMode } from './neural';
 
 export interface SeatInfo {
   seat: number;
@@ -349,3 +350,25 @@ export function wilsonCI95(wins: number, n: number): [number, number] {
 }
 
 export interface TableConfigLike { nPlayers: number; nDecks: number }
+
+/** سیاست شبکهٔ عصبی (از نمای قابل مشاهدهٔ همان صندلی؛ بدون نشت) */
+export function neuralPolicy(opts: { budgetMs: number; powerMode?: NeuralPowerMode | 'raw'; seedBase?: number }): SeatPolicy {
+  let call = 0;
+  return (info) => {
+    if (!neuralAvailable() && opts.powerMode !== 'raw') {
+      // بدون وزن: سقوط به تاکتیکی (ارزیابی باید از نبود وزن آگاه باشد؛ اینجا فقط برای ایمنی)
+      return tacticalMoveV3(info.hand, info.ctx);
+    }
+    const obs = info.buildObservable();
+    try {
+      const rec = neuralRecommend(obs, {
+        budgetMs: opts.budgetMs, seed: (opts.seedBase ?? 777) + (call++),
+        powerMode: opts.powerMode === 'raw' ? 'fast' : opts.powerMode,
+      });
+      (info as unknown as { _predicted?: number | null })._predicted = rec.options.find((o) => o.cardId === rec.best)?.roundWinProb ?? null;
+      (info as unknown as { _samples?: number })._samples = rec.samples;
+      if (rec.best !== null && info.hand.includes(rec.best)) return rec.best;
+    } catch { /* fallback below */ }
+    return tacticalMoveV3(info.hand, info.ctx);
+  };
+}
