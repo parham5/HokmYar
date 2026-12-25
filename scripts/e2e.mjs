@@ -172,6 +172,39 @@ try {
   await shot('11-settings-light');
   await page.click('[data-action="toggle-theme"]');
 
+  // ماندگاری پس از بارگذاری مجدد: وضعیت مسابقه از ذخیره‌سازی برمی‌گردد و مجموع کارت‌ها ثابت می‌ماند
+  await page.goto(`${BASE}#/live`, { waitUntil: 'commit' });
+  await page.waitForTimeout(500);
+  const beforeReload = await remainingTotal();
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForTimeout(800);
+  await page.goto(`${BASE}#/live`, { waitUntil: 'commit' });
+  await page.waitForTimeout(600);
+  const afterReload = await remainingTotal();
+  log(`ماندگاری پس از reload: قبل=${beforeReload} بعد=${afterReload}`);
+  if (!(beforeReload > 0 && afterReload === beforeReload)) throw new Error(`ماندگاری مسابقه پس از reload برقرار نیست: ${beforeReload} → ${afterReload}`);
+
+  // آفلاین واقعی: با Service Worker و کش، بارگذاری مجدد بدون شبکه هم پوستهٔ برنامه را می‌دهد
+  await ctx.setOffline(true);
+  await page.reload({ waitUntil: 'load', timeout: 20000 });
+  await waitText(['حکم‌یار']);
+  await shot('12-offline');
+  await ctx.setOffline(false);
+  log('بارگذاری آفلاین (از کش SW) موفق بود');
+
+  // نمای دسکتاپ: خانه و تنظیمات در عرض بزرگ
+  const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const page2 = await ctx2.newPage();
+  await page2.goto(BASE, { waitUntil: 'networkidle', timeout: 30000 });
+  await page2.waitForTimeout(700);
+  await page2.screenshot({ path: `${OUT}/13-desktop-home.png`, animations: 'disabled' });
+  log('اسکرین‌شات: 13-desktop-home');
+  await page2.goto(`${BASE}#/settings`, { waitUntil: 'commit' });
+  await page2.waitForTimeout(600);
+  await page2.screenshot({ path: `${OUT}/14-desktop-settings.png`, animations: 'disabled' });
+  log('اسکرین‌شات: 14-desktop-settings');
+  await ctx2.close();
+
   const perf = await page.evaluate(() => {
     const nav = performance.getEntriesByType('navigation')[0];
     return {

@@ -435,7 +435,9 @@ export function renderAnalysis(el: HTMLElement): void {
     }
     const unknown = m.config.nDecks * 13 - pl - mn - kn - dk - inf;
     void total;
-    return `<tr><td><span class="suit-${su}">${suitSymbol(su as Suit)} ${suitName(su as Suit)}</span></td><td>${fa(pl)}</td><td>${fa(mn)}</td><td>${fa(kn)}</td><td>${fa(dk)}</td><td>${fa(inf)}</td><td><b>${fa(Math.max(0, unknown))}</b></td></tr>`;
+    const unk = Math.max(0, unknown);
+    const unkPct = Math.round((unk / Math.max(1, m.config.nDecks * 13)) * 100);
+    return `<tr><td><span class="suit-${su}">${suitSymbol(su as Suit)} ${suitName(su as Suit)}</span></td><td>${fa(pl)}</td><td>${fa(mn)}</td><td>${fa(kn)}</td><td>${fa(dk)}</td><td>${fa(inf)}</td><td><b>${fa(unk)}</b><span class="ana-bar" role="img" aria-label="${fa(unkPct)} درصد ناشناخته"><i style="width:${unkPct}%"></i></span></td></tr>`;
   }).join('');
 
   // سرِ باقی‌ماندهٔ هر خال

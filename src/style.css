@@ -297,6 +297,9 @@ button.playing-card:active { transform: scale(0.94); }
 .opt-bar > i { display: block; height: 100%; background: linear-gradient(90deg, #2E9E6B, var(--mint)); transition: width .35s ease; }
 .opt-row.best .opt-bar > i { background: linear-gradient(90deg, #C79A35, var(--gold)); }
 .opt-val { font-size: 12px; font-weight: 800; text-align: left; }
+/* نوار سهم ناشناخته در جدول حساب نسخه‌ها */
+.ana-bar { display: block; height: 7px; min-width: 52px; margin-top: 3px; border-radius: 99px; background: rgba(127,160,145,.25); overflow: hidden; border: 1px solid var(--line); }
+.ana-bar > i { display: block; height: 100%; background: linear-gradient(90deg, #C79A35, var(--gold)); transition: width .3s ease; }
 .hand-group { margin-top: 10px; }
 .hand-group h4 { margin: 8px 0 6px; font-size: 14px; display: flex; gap: 8px; align-items: center; }
 .hand-cards { display: flex; flex-wrap: wrap; gap: 6px; }
