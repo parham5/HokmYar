@@ -273,7 +273,7 @@ export function renderLive(el: HTMLElement): void {
       ${m.hakimSeat === p.seat ? '♛' : ''}${isTurn ? ' • نوبت' : ''}</button>`;
   }).join('');
 
-  const teamPills = m.scores.map((sc, t) => `<span class="score-pill" title="${esc(teamLabel(t, m.players, m.config.nPlayers))}">${esc(teamLabel(t, m.players, m.config.nPlayers).split('+')[0].trim())}: ${fa(sc)}</span>`).join('');
+  const teamPills = m.scores.map((sc, t) => `<span class="score-pill" title="${esc(teamLabel(t, m.players, m.config.nPlayers))}">${esc(teamLabel(t, m.players, m.config.nPlayers).split('+')[0].trim())}: ${fa(sc)} امتیاز • ${fa(m.tricksByTeam[t])} دست</span>`).join('');
 
   el.innerHTML = `
     <div class="live-statusbar" role="status" aria-label="وضعیت دست و دور">
