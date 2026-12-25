@@ -97,7 +97,7 @@ async function computeBotMove(s: MatchState, seat: number): Promise<number> {
     const obs = buildObservable(fake);
     if (!obs) return tacticalMove(hand, ctx);
     const rec = await runAnalysis<Recommendation>('recommend', {
-      observable: obs, budgetMs: 350, seed: hashNum(JSON.stringify(hand) + s.events.length), useExactEndgame: false, useBehaviorWeights: true,
+      observable: obs, budgetMs: 350, seed: hashNum(JSON.stringify(hand) + s.events.length), useExactEndgame: false,
     }, 3000);
     if (rec.best !== null && hand.includes(rec.best)) return rec.best;
   } catch { /* سقوط به تاکتیکی */ }
@@ -157,7 +157,7 @@ export function maybeRequestRecommendation(): void {
   const budget = BUDGET_MS[App.settings.budget];
   void runAnalysis<Recommendation>('recommend', {
     observable: obs, budgetMs: budget, seed: hashNum(key) || 7, useExactEndgame: true,
-    useBehaviorWeights: budget >= BUDGET_MS.smart,
+    // وزن‌دهی رفتاری فعلاً پیش‌فرض نیست: در سنجش A/B (۵۰ و ۲۵۰ms) سود قدرتی نداشت (docs/COMPLIANCE)
   }, budget + 5000)
     .then((rec) => {
       if (token !== App.recToken || !App.match) return;
