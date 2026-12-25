@@ -148,3 +148,56 @@ export function behaviorStats(s: MatchState): BehaviorStats[] {
   }
   return stats;
 }
+
+export interface DecisionReview {
+  roundNumber: number;
+  trickIndex: number;
+  chosenCardId: number | null;
+  bestCardId: number | null;
+  /** پشیمانی تخمینی در لحظهٔ تصمیم: ارزش بهترین گزینه منهای کارت بازی‌شده (از دامنهٔ احتمالات؛ null اگر نامعلوم) */
+  regret: number | null;
+  bestMatchValue: number | null;
+  samples: number;
+  confidence: string;
+}
+
+/**
+ * بازبینی تصمیم‌ها فقط با تخمین‌های «همان لحظه» (ثبت‌شده در رخدادها)؛
+ * اطلاعات آینده به تحلیل گذشته نشت نمی‌کند. باختن یک دست به‌تنهایی «اشتباه» حساب نمی‌شود —
+ * فقط اختلاف ارزش تخمینیِ همان لحظه گزارش می‌شود.
+ */
+export function analyzeDecisions(events: { type: string; payload: Record<string, unknown> }[], userSeat: number): DecisionReview[] {
+  const out: DecisionReview[] = [];
+  for (let i = 0; i < events.length; i++) {
+    const e = events[i];
+    if (e.type !== 'recommendation-shown') continue;
+    const p = e.payload as {
+      best?: number | null; trickIndex?: number; roundNumber?: number;
+      samples?: number; confidence?: string;
+      options?: { cardId: number; matchValue: number }[];
+    };
+    let chosen: number | null = null;
+    for (let j = i + 1; j < events.length; j++) {
+      const pe = events[j].payload as { seat?: number; cardId?: number };
+      if (events[j].type === 'play' && pe.seat === userSeat) { chosen = pe.cardId ?? null; break; }
+      if (events[j].type === 'recommendation-shown') break;
+    }
+    const opts = p.options ?? [];
+    const bestOpt = opts.find((o) => o.cardId === p.best) ?? (opts[0] ?? null);
+    const chosenOpt = chosen !== null ? opts.find((o) => o.cardId === chosen) : undefined;
+    const regret = bestOpt && chosen !== null && chosenOpt
+      ? Math.max(0, bestOpt.matchValue - chosenOpt.matchValue)
+      : chosen !== null && p.best === chosen ? 0 : null;
+    out.push({
+      roundNumber: p.roundNumber ?? 1,
+      trickIndex: p.trickIndex ?? 0,
+      chosenCardId: chosen,
+      bestCardId: p.best ?? null,
+      regret,
+      bestMatchValue: bestOpt?.matchValue ?? null,
+      samples: p.samples ?? 0,
+      confidence: p.confidence ?? '',
+    });
+  }
+  return out;
+}

@@ -54,6 +54,7 @@ async function releaseWakeLock(): Promise<void> {
 function show(view: string, pushHash = true): void {
   if (!RENDERERS[view]) view = 'home';
   const prev = App.view;
+  if (prev !== view && isModalOpen()) closeModal();
   App.view = view;
   document.querySelectorAll<HTMLElement>('[data-view]').forEach((s) => {
     s.classList.toggle('active', s.dataset.view === view);

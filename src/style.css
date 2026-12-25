@@ -140,6 +140,11 @@ small.dot-sep::before { content: " • "; color: var(--muted); }
   border: 2px solid var(--felt-deep);
 }
 button.playing-card { transition: transform 90ms ease, box-shadow 90ms ease; }
+@media (hover: hover) {
+  .hand-cards .playing-card:not(:disabled):hover { transform: translateY(-4px); }
+  .strip-chip:hover, .menu-item:hover { border-color: var(--gold); }
+}
+.rec-card .playing-card.xl { box-shadow: 0 0 0 3px rgba(134,230,178,0.45), 0 6px 18px rgba(0,0,0,0.4); }
 button.playing-card:active { transform: scale(0.94); }
 
 /* شبکهٔ کارت */
