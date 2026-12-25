@@ -242,12 +242,12 @@ try {
     return false;
   }
   async function hasMoveControl() {
-    return page.evaluate(() => !!(
-      document.querySelector('[data-view="live"].active') &&
-      (document.querySelector('[data-action="my-card"]:not([disabled])') ||
-        document.querySelector('[data-action="quick-suit"]') ||
-        document.querySelector('[data-action="other-card"]')),
-    )).catch(() => false);
+    return page.evaluate(() => {
+      if (!document.querySelector('[data-view="live"].active')) return false;
+      return !!document.querySelector('[data-action="my-card"]:not([disabled])')
+        || !!document.querySelector('[data-action="quick-suit"]')
+        || !!document.querySelector('[data-action="other-card"]');
+    }).catch(() => false);
   }
   let guard = 0;
   let matchEnded = false;
