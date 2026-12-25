@@ -236,12 +236,17 @@ try {
   if (!(beforeReload > 0 && afterReload === beforeReload)) throw new Error(`ماندگاری مسابقه پس از reload برقرار نیست: ${beforeReload} → ${afterReload}`);
 
   // آفلاین واقعی: با Service Worker و کش، بارگذاری مجدد بدون شبکه هم پوستهٔ برنامه را می‌دهد
-  await ctx.setOffline(true);
-  await page.reload({ waitUntil: 'load', timeout: 20000 });
-  await waitText(['حکم‌یار']);
-  await shot('12-offline');
-  await ctx.setOffline(false);
-  log('بارگذاری آفلاین (از کش SW) موفق بود');
+  // (در WebKitِ Playwright رفتار SW کامل نیست؛ آن موتور با E2E_SKIP_OFFLINE=1 رد می‌شود و جداگانه گزارش می‌شود)
+  if (process.env.E2E_SKIP_OFFLINE === '1') {
+    log('آزمون آفلاین SW در این موتور رد شد (E2E_SKIP_OFFLINE=1)');
+  } else {
+    await ctx.setOffline(true);
+    await page.reload({ waitUntil: 'load', timeout: 20000 });
+    await waitText(['حکم‌یار']);
+    await shot('12-offline');
+    await ctx.setOffline(false);
+    log('بارگذاری آفلاین (از کش SW) موفق بود');
+  }
 
   // نمای دسکتاپ: خانه و تنظیمات در عرض بزرگ
   const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 800 } });

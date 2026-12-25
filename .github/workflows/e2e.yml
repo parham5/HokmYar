@@ -15,7 +15,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, firefox]
+        include:
+          - browser: chromium
+            skipOffline: '0'
+          - browser: firefox
+            skipOffline: '0'
+          - browser: webkit
+            skipOffline: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -36,6 +42,7 @@ jobs:
         env:
           E2E_BASE_URL: http://127.0.0.1:8899/hokmyar/
           E2E_BROWSER: ${{ matrix.browser }}
+          E2E_SKIP_OFFLINE: ${{ matrix.skipOffline }}
         run: node scripts/e2e.mjs
       - name: Lighthouse (گزارش کامل، غیرمسدودکننده)
         continue-on-error: true
