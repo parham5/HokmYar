@@ -7,7 +7,7 @@ import {
   recordEvent, setKnownCards, voidSuits, type MatchState,
 } from './core/engine';
 import {
-  buildObservable, tacticalMove, type PolicyCtx, type Recommendation,
+  buildObservable, tacticalMove, tacticalMoveV3, type PolicyCtx, type Recommendation,
 } from './core/ai';
 import {
   App, BUDGET_MS, addArchive, addDrill, cardHTML, closeModal, commit, confirmModal, esc, fa,
@@ -119,19 +119,20 @@ function policyCtxFor(s: MatchState, seat: number): PolicyCtx {
 async function computeBotMove(s: MatchState, seat: number): Promise<number> {
   const hand = [...(s.practice?.hands[seat] ?? [])];
   const ctx = policyCtxFor(s, seat);
-  if (!s.practice?.botSmart) return tacticalMove(hand, ctx);
+  if (!s.practice?.botSmart) return tacticalMoveV3(hand, ctx);
   try {
     const fake = structuredClone(s) as MatchState;
     fake.userSeat = seat;
     fake.userHand = [...hand];
     const obs = buildObservable(fake);
-    if (!obs) return tacticalMove(hand, ctx);
+    if (!obs) return tacticalMoveV3(hand, ctx);
     const rec = await runAnalysis<Recommendation>('recommend', {
       observable: obs, budgetMs: 350, seed: hashNum(JSON.stringify(hand) + s.events.length), useExactEndgame: false,
+      algorithm: App.settings.algorithm === 'pimc2' ? 'pimc2' : 'pimc',
     }, 3000);
     if (rec.best !== null && hand.includes(rec.best)) return rec.best;
   } catch { /* سقوط به تاکتیکی */ }
-  return tacticalMove(hand, ctx);
+  return tacticalMoveV3(hand, ctx);
 }
 
 function hashNum(s: string): number { return Math.abs(parseInt(hashKey(s), 10)) || 1; }

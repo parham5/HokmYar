@@ -1,0 +1,266 @@
+{
+  "generatedAt": "2026-12-25T18:30:52.167Z",
+  "args": {
+    "iterations": 140,
+    "seeds": 24,
+    "seedBase": 700001,
+    "configs": [
+      "4x1",
+      "6x1"
+    ],
+    "out": "docs/tuned-policy.json",
+    "validateSeeds": 60
+  },
+  "tuneSeedBase": 700001,
+  "validationSeedBase": 1200001,
+  "bestTune": {
+    "score": 0.5910732323232324,
+    "params": {
+      "leadLen": 7.5,
+      "leadAce": 13,
+      "leadTrumpMany": 7.6,
+      "leadTrumpOne": 9.1,
+      "leadPartnerVoid": 23.8,
+      "leadOppVoid": 4,
+      "leadMustWinAce": 19.9,
+      "trumpInMinCount": 1,
+      "overtrumpMinBeaters": 1,
+      "aceSaveUnseen": 99,
+      "duckForPartnerAfter": 14,
+      "discardShortMaxLen": 2,
+      "discardHighPenalty": 6.7,
+      "katTrumpIn": 0,
+      "leadTrumpHigh": 1
+    },
+    "wins": 53,
+    "played": 96
+  },
+  "heldOut": {
+    "v2": {
+      "wins": 106,
+      "played": 240,
+      "roundWins": 416,
+      "roundsDecided": 995,
+      "illegal": 0
+    },
+    "v3Default": {
+      "wins": 116,
+      "played": 240,
+      "roundWins": 427,
+      "roundsDecided": 969,
+      "illegal": 0
+    },
+    "tuned": {
+      "wins": 133,
+      "played": 240,
+      "roundWins": 482,
+      "roundsDecided": 1000,
+      "illegal": 0
+    }
+  },
+  "validated": true,
+  "validatedParams": {
+    "leadLen": 7.5,
+    "leadAce": 13,
+    "leadTrumpMany": 7.6,
+    "leadTrumpOne": 9.1,
+    "leadPartnerVoid": 23.8,
+    "leadOppVoid": 4,
+    "leadMustWinAce": 19.9,
+    "trumpInMinCount": 1,
+    "overtrumpMinBeaters": 1,
+    "aceSaveUnseen": 99,
+    "duckForPartnerAfter": 14,
+    "discardShortMaxLen": 2,
+    "discardHighPenalty": 6.7,
+    "katTrumpIn": 0,
+    "leadTrumpHigh": 1
+  },
+  "elapsedMs": 27016,
+  "historyTop": [
+    {
+      "iter": 110,
+      "score": 0.5910732323232324,
+      "wins": 53,
+      "played": 96,
+      "params": {
+        "leadLen": 7.5,
+        "leadAce": 13,
+        "leadTrumpMany": 7.6,
+        "leadTrumpOne": 9.1,
+        "leadPartnerVoid": 23.8,
+        "leadOppVoid": 4,
+        "leadMustWinAce": 19.9,
+        "trumpInMinCount": 1,
+        "overtrumpMinBeaters": 1,
+        "aceSaveUnseen": 99,
+        "duckForPartnerAfter": 14,
+        "discardShortMaxLen": 2,
+        "discardHighPenalty": 6.7,
+        "katTrumpIn": 0,
+        "leadTrumpHigh": 1
+      }
+    },
+    {
+      "iter": 111,
+      "score": 0.5910732323232324,
+      "wins": 53,
+      "played": 96,
+      "params": {
+        "leadLen": 7.5,
+        "leadAce": 13,
+        "leadTrumpMany": 7.6,
+        "leadTrumpOne": 9.1,
+        "leadPartnerVoid": 23.8,
+        "leadOppVoid": 4,
+        "leadMustWinAce": 19.9,
+        "trumpInMinCount": 1,
+        "overtrumpMinBeaters": 1,
+        "aceSaveUnseen": 99,
+        "duckForPartnerAfter": 14,
+        "discardShortMaxLen": 2,
+        "discardHighPenalty": 5.3,
+        "katTrumpIn": 0,
+        "leadTrumpHigh": 1
+      }
+    },
+    {
+      "iter": 112,
+      "score": 0.5910732323232324,
+      "wins": 53,
+      "played": 96,
+      "params": {
+        "leadLen": 7.5,
+        "leadAce": 13,
+        "leadTrumpMany": 7.6,
+        "leadTrumpOne": 9.1,
+        "leadPartnerVoid": 23.8,
+        "leadOppVoid": 4,
+        "leadMustWinAce": 24,
+        "trumpInMinCount": 1,
+        "overtrumpMinBeaters": 1,
+        "aceSaveUnseen": 99,
+        "duckForPartnerAfter": 14,
+        "discardShortMaxLen": 2,
+        "discardHighPenalty": 6.7,
+        "katTrumpIn": 0,
+        "leadTrumpHigh": 1
+      }
+    },
+    {
+      "iter": 115,
+      "score": 0.5910732323232324,
+      "wins": 53,
+      "played": 96,
+      "params": {
+        "leadLen": 7.5,
+        "leadAce": 13,
+        "leadTrumpMany": 7.6,
+        "leadTrumpOne": 9.1,
+        "leadPartnerVoid": 23.8,
+        "leadOppVoid": 4,
+        "leadMustWinAce": 16.2,
+        "trumpInMinCount": 1,
+        "overtrumpMinBeaters": 1,
+        "aceSaveUnseen": 99,
+        "duckForPartnerAfter": 14,
+        "discardShortMaxLen": 2,
+        "discardHighPenalty": 6.7,
+        "katTrumpIn": 0,
+        "leadTrumpHigh": 1
+      }
+    },
+    {
+      "iter": 117,
+      "score": 0.5910732323232324,
+      "wins": 53,
+      "played": 96,
+      "params": {
+        "leadLen": 7.5,
+        "leadAce": 13,
+        "leadTrumpMany": 7.6,
+        "leadTrumpOne": 7.6,
+        "leadPartnerVoid": 23.8,
+        "leadOppVoid": 4,
+        "leadMustWinAce": 19.9,
+        "trumpInMinCount": 1,
+        "overtrumpMinBeaters": 1,
+        "aceSaveUnseen": 99,
+        "duckForPartnerAfter": 14,
+        "discardShortMaxLen": 2,
+        "discardHighPenalty": 6.7,
+        "katTrumpIn": 0,
+        "leadTrumpHigh": 1
+      }
+    },
+    {
+      "iter": 118,
+      "score": 0.5910732323232324,
+      "wins": 53,
+      "played": 96,
+      "params": {
+        "leadLen": 7.5,
+        "leadAce": 13,
+        "leadTrumpMany": 7.6,
+        "leadTrumpOne": 9.1,
+        "leadPartnerVoid": 21.3,
+        "leadOppVoid": 4,
+        "leadMustWinAce": 19.9,
+        "trumpInMinCount": 1,
+        "overtrumpMinBeaters": 1,
+        "aceSaveUnseen": 99,
+        "duckForPartnerAfter": 14,
+        "discardShortMaxLen": 2,
+        "discardHighPenalty": 6.7,
+        "katTrumpIn": 0,
+        "leadTrumpHigh": 1
+      }
+    },
+    {
+      "iter": 120,
+      "score": 0.5910732323232324,
+      "wins": 53,
+      "played": 96,
+      "params": {
+        "leadLen": 7.5,
+        "leadAce": 13,
+        "leadTrumpMany": 7.6,
+        "leadTrumpOne": 9.1,
+        "leadPartnerVoid": 23.8,
+        "leadOppVoid": 4.5,
+        "leadMustWinAce": 19.9,
+        "trumpInMinCount": 1,
+        "overtrumpMinBeaters": 1,
+        "aceSaveUnseen": 99,
+        "duckForPartnerAfter": 14,
+        "discardShortMaxLen": 2,
+        "discardHighPenalty": 6.7,
+        "katTrumpIn": 0,
+        "leadTrumpHigh": 1
+      }
+    },
+    {
+      "iter": 121,
+      "score": 0.5910732323232324,
+      "wins": 53,
+      "played": 96,
+      "params": {
+        "leadLen": 7.5,
+        "leadAce": 13,
+        "leadTrumpMany": 7.6,
+        "leadTrumpOne": 9.1,
+        "leadPartnerVoid": 23.8,
+        "leadOppVoid": 4.6,
+        "leadMustWinAce": 19.9,
+        "trumpInMinCount": 1,
+        "overtrumpMinBeaters": 1,
+        "aceSaveUnseen": 99,
+        "duckForPartnerAfter": 14,
+        "discardShortMaxLen": 2,
+        "discardHighPenalty": 6.7,
+        "katTrumpIn": 0,
+        "leadTrumpHigh": 1
+      }
+    }
+  ]
+}

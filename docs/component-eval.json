@@ -1,0 +1,84 @@
+{
+  "generatedAt": "2026-12-25T18:56:12.597Z",
+  "args": {
+    "matches": 150,
+    "seedBase": 51000001,
+    "out": "docs/component-eval.json"
+  },
+  "elapsedMs": 1133,
+  "tacticalV3Tuned": {
+    "matchesWon": 157,
+    "played": 300,
+    "illegal": 0,
+    "roundWinRate": 0.517,
+    "counters": {
+      "decisions": 24192,
+      "partnerWinningMoments": 5820,
+      "overtrumpPartner": 473,
+      "overtrumpPartnerWithTrump": 174,
+      "duckedUnderPartner": 5347,
+      "leads": 6180,
+      "leadIntoPartnerVoid": 330,
+      "aceLeadIntoPartnerVoid": 11,
+      "endgameDecisions": 2698,
+      "endgameOvertrumpPartner": 78,
+      "voidInfoAvailableDecisions": 14918,
+      "voidClaimsChecked": 8681,
+      "voidClaimsCorrect": 8681
+    },
+    "rates": {
+      "overtrumpPartnerPer100PartnerWinning": 8.13,
+      "overtrumpWithTrumpPer100PartnerWinning": 2.99,
+      "duckUnderPartnerPer100PartnerWinning": 91.87,
+      "leadIntoPartnerVoidPer100Leads": 5.34,
+      "aceLeadIntoPartnerVoidPer100Leads": 0.18,
+      "endgameOvertrumpPer100EndgameDecisions": 2.89,
+      "voidCorrectRate": 1,
+      "voidInfoAvailableRate": 0.617
+    }
+  },
+  "tacticalV2": {
+    "matchesWon": 141,
+    "played": 300,
+    "illegal": 0,
+    "roundWinRate": 0.485,
+    "counters": {
+      "decisions": 24018,
+      "partnerWinningMoments": 5463,
+      "overtrumpPartner": 467,
+      "overtrumpPartnerWithTrump": 168,
+      "duckedUnderPartner": 4996,
+      "leads": 5969,
+      "leadIntoPartnerVoid": 313,
+      "aceLeadIntoPartnerVoid": 17,
+      "endgameDecisions": 2628,
+      "endgameOvertrumpPartner": 72,
+      "voidInfoAvailableDecisions": 14942,
+      "voidClaimsChecked": 8553,
+      "voidClaimsCorrect": 8553
+    },
+    "rates": {
+      "overtrumpPartnerPer100PartnerWinning": 8.55,
+      "overtrumpWithTrumpPer100PartnerWinning": 3.08,
+      "duckUnderPartnerPer100PartnerWinning": 91.45,
+      "leadIntoPartnerVoidPer100Leads": 5.24,
+      "aceLeadIntoPartnerVoidPer100Leads": 0.28,
+      "endgameOvertrumpPer100EndgameDecisions": 2.74,
+      "voidCorrectRate": 1,
+      "voidInfoAvailableRate": 0.622
+    }
+  },
+  "sampleWorldCheck": {
+    "sampled": 300,
+    "violations": 0,
+    "capturedVoidSuits": 2,
+    "capturedCapacities": [
+      9,
+      8,
+      8,
+      8
+    ],
+    "noteFa": "جهان‌های نمونه‌گیری‌شده باید ظرفیت‌ها و خالی‌های قطعیِ علنی را رعایت کنند و دست خودم دقیقاً همان بماند."
+  },
+  "noteFa": "حریف هر دو نسخه tactical-v2 بود؛ صندلی/تیم جابه‌جا شد؛ شمارنده‌های یار فقط از اطلاعات عمومی می‌آیند و صحت خالی‌ها سنجش داور روی دست واقعی خودِ تصمیم‌گیرنده است."
+}

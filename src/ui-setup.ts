@@ -794,6 +794,12 @@ export function renderSettings(el: HTMLElement): void {
           <option value="max" ${s.budget === 'max' ? 'selected' : ''}>حداکثر (۲–۵ ثانیه)</option>
         </select>
         <div class="muted" style="font-size:13px">این‌ها سقف‌اند، نه تأخیر اجباری. حرکت یکتا بی‌درنگ داده می‌شود.</div></div>
+      <div class="field"><label for="algo-sel">موتور تحلیل (آزمایشی)</label>
+        <select id="algo-sel" data-setting-select="algorithm">
+          <option value="pimc" ${s.algorithm !== 'pimc2' ? 'selected' : ''}>PIMC — پیش‌فرض اثبات‌شده</option>
+          <option value="pimc2" ${s.algorithm === 'pimc2' ? 'selected' : ''}>PIMC2 — آزمایشی (بدون برتری معنادار در سنجش‌ها)</option>
+        </select>
+        <div class="muted" style="font-size:13px">در سنجش‌های جفت‌شده PIMC2 روی PIMC برتری معنادار نداشت؛ پیش‌فرض PIMC می‌ماند و PIMC2 برای آزمون کاربر در دسترس است.</div></div>
     </div>
     <div class="card-panel">
       <h3>داده‌ها</h3>

@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-12-25T18:41:24.021Z",
+  "args": {
+    "matches": 4,
+    "budget": 50,
+    "snapshots": 60,
+    "seedBase": 880001
+  },
+  "decisionsTotal": 672,
+  "snapshotsAnalyzed": 60,
+  "meanRegret": 0.06,
+  "regretKnown": 8,
+  "blunders": 1,
+  "byCause": {
+    "minor": 52,
+    "low-samples": 6,
+    "tactical-bias": 1,
+    "waste-strength": 1
+  },
+  "worst": [
+    {
+      "chosenFa": "۲ گشنیز",
+      "teacherBestFa": "۳ پیک",
+      "candidateBestFa": "۲ گشنیز",
+      "regret": 0.152,
+      "cause": "low-samples",
+      "kindFa": "نمونه‌گیری کم یا اطمینان پایین در بودجهٔ معمول",
+      "candSamples": 71,
+      "candConfidence": "پایین",
+      "partnerSeat": 0
+    }
+  ],
+  "noteFa": "Regret نسبت به تخمین معلم با بودجهٔ بالاتر از همان نمای قابل‌مشاهده سنجیده شده است؛ علت‌ها دسته‌بندی تقریبی‌اند نه حکم قطعی، و کارت پنهانی در هیچ مرحله‌ای وارد نشده است."
+}
