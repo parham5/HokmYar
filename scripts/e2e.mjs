@@ -210,10 +210,13 @@ try {
   async function advancePhaseIfNeeded() {
     const view = await page.evaluate(() => document.querySelector('[data-view].active')?.dataset.view ?? '');
     if (view === 'report') {
+      const reportText = await page.evaluate(() => document.querySelector('[data-view="report"]')?.textContent ?? '');
+      if (reportText.includes('پایان مسابقه')) { log('پایان مسابقه در گزارش تشخیص داده شد'); return true; }
       const nr = page.locator('[data-action="next-round"]');
-      if (await nr.isVisible().catch(() => false)) { await nr.click(); log('پخش دور بعد'); await page.waitForTimeout(700); return false; }
+      if ((await nr.count()) > 0) { await nr.first().click(); log('پخش دور بعد'); await page.waitForTimeout(700); return false; }
       const again = page.locator('[data-action="new-match-same"]');
-      if (await again.isVisible().catch(() => false)) { log('مسابقه تمام شد'); return true; }
+      if ((await again.count()) > 0) { log('مسابقه تمام شد (دکمهٔ بازی دوباره)'); return true; }
+      log('گزارش فعال اما بدون دکمهٔ ادامه/پایان — یک گام صبر');
       return false;
     }
     if (view === 'live') {
