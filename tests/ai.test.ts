@@ -310,4 +310,19 @@ describe('ISMCTS', () => {
     const rb = ismctsRecommend(ob, { budgetMs: 10, seed: 4242, fixedIterations: 60 });
     expect(rb.best).toBe(r1.best);
   }, 30000);
+
+  it('کلید سریع و کلید رشته‌ای درختاً معادل‌اند (خروجی یکسان با تکرار ثابت)', () => {
+    const { ismctsRecommend, ismctsRecommendLegacy } = aiMod;
+    const a = baseState(777);
+    const obs = buildObservable(a.s)!;
+    const fast = ismctsRecommend(obs, { budgetMs: 10, seed: 99, fixedIterations: 240 });
+    const legacy = ismctsRecommendLegacy(structuredClone(obs), { budgetMs: 10, seed: 99, fixedIterations: 240 });
+    expect(fast.best).toBe(legacy.best);
+    expect(fast.samples).toBe(legacy.samples);
+    for (const fo of fast.options) {
+      const lo = legacy.options.find((o) => o.cardId === fo.cardId);
+      expect(lo).toBeTruthy();
+      expect(Math.abs(lo!.matchValue - fo.matchValue)).toBeLessThan(1e-9);
+    }
+  }, 30000);
 });

@@ -98,7 +98,10 @@ try {
     await page.waitForTimeout(350);
     const after = await remainingTotal();
     (await toastTexts()).filter((t) => !toastsBefore.has(t)).forEach((t) => log(`توست پس از کلیک: ${t}`));
-    return before >= 0 && after === before - 1;
+    if (before >= 0 && after === before - 1) return true;
+    // حرکتِ پایانیِ دور/مسابقه: گزارش فعال شده و نوار بازیکنان دیگر نیست؛ این هم پذیرش است
+    const reportActive = await page.evaluate(() => !!document.querySelector('[data-view="report"].active')).catch(() => false);
+    return reportActive;
   }
   async function pickUntried(locator, attr, tried, prefix) {
     const n = await locator.count();
@@ -133,6 +136,9 @@ try {
     const tried = new Set();
     for (let attempt = 0; attempt < 40; attempt++) {
       await page.waitForTimeout(200);
+      // حرکتِ پایانیِ دور ممکن است در تلاش اول ثبت شده باشد ولی گزارش با تأخیر بیاید؛ این‌جا تشخیص بده
+      const reportActive = await page.evaluate(() => !!document.querySelector('[data-view="report"].active')).catch(() => false);
+      if (reportActive) { log(`${label}: حرکت پایانی دور ثبت شد (گزارش فعال)`); return; }
       const mine = page.locator('[data-action="my-card"]:not([disabled])');
       if ((await mine.count()) > 0) {
         const mcard = await pickUntried(mine, ['data-card'], tried, 'm');
@@ -159,6 +165,14 @@ try {
   await page.goto(`${BASE}#/history`, { waitUntil: 'commit' }).catch(() => undefined);
   await page.waitForTimeout(600);
   await shot('09-history');
+  await page.click('[data-action="replay-open"]');
+  await page.waitForTimeout(500);
+  await shot('16-replay');
+  await page.click('[data-action="replay-prev"]');
+  await page.waitForTimeout(300);
+  await page.click('[data-action="modal-close"]');
+  await page.waitForTimeout(300);
+  log('بازپخش قدم‌به‌قدم امتحان شد');
 
   await page.goto(`${BASE}#/live`, { waitUntil: 'commit' }).catch(() => undefined);
   await page.waitForTimeout(600);
@@ -171,6 +185,97 @@ try {
   await page.waitForTimeout(400);
   await shot('11-settings-light');
   await page.click('[data-action="toggle-theme"]');
+
+  // ماندگاری پس از بارگذاری مجدد: وضعیت مسابقه از ذخیره‌سازی برمی‌گردد و مجموع کارت‌ها ثابت می‌ماند
+  await page.goto(`${BASE}#/live`, { waitUntil: 'commit' });
+  await page.waitForTimeout(500);
+  const beforeReload = await remainingTotal();
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForTimeout(800);
+  await page.goto(`${BASE}#/live`, { waitUntil: 'commit' });
+  await page.waitForTimeout(600);
+  const afterReload = await remainingTotal();
+  log(`ماندگاری پس از reload: قبل=${beforeReload} بعد=${afterReload}`);
+  if (!(beforeReload > 0 && afterReload === beforeReload)) throw new Error(`ماندگاری مسابقه پس از reload برقرار نیست: ${beforeReload} → ${afterReload}`);
+
+  // آفلاین واقعی: با Service Worker و کش، بارگذاری مجدد بدون شبکه هم پوستهٔ برنامه را می‌دهد
+  await ctx.setOffline(true);
+  await page.reload({ waitUntil: 'load', timeout: 20000 });
+  await waitText(['حکم‌یار']);
+  await shot('12-offline');
+  await ctx.setOffline(false);
+  log('بارگذاری آفلاین (از کش SW) موفق بود');
+
+  // نمای دسکتاپ: خانه و تنظیمات در عرض بزرگ
+  const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const page2 = await ctx2.newPage();
+  await page2.goto(BASE, { waitUntil: 'networkidle', timeout: 30000 });
+  await page2.waitForTimeout(700);
+  await page2.screenshot({ path: `${OUT}/13-desktop-home.png`, animations: 'disabled' });
+  log('اسکرین‌شات: 13-desktop-home');
+  await page2.goto(`${BASE}#/settings`, { waitUntil: 'commit' });
+  await page2.waitForTimeout(600);
+  await page2.screenshot({ path: `${OUT}/14-desktop-settings.png`, animations: 'disabled' });
+  log('اسکرین‌شات: 14-desktop-settings');
+  await ctx2.close();
+
+  // ─── مسابقهٔ کامل از ابتدا تا پایان ────────────────────────────────
+  // بین حرکت‌ها فازهای میانی (گزارش دور، انتخاب حکم، ثبت دست تازه) خودکار رد می‌شوند.
+  async function advancePhaseIfNeeded() {
+    const view = await page.evaluate(() => document.querySelector('[data-view].active')?.dataset.view ?? '');
+    if (view === 'report') {
+      const reportText = await page.evaluate(() => document.querySelector('[data-view="report"]')?.textContent ?? '');
+      if (reportText.includes('پایان مسابقه')) { log('پایان مسابقه در گزارش تشخیص داده شد'); return true; }
+      const nr = page.locator('[data-action="next-round"]');
+      if ((await nr.count()) > 0) { await nr.first().click(); log('پخش دور بعد'); await page.waitForTimeout(700); return false; }
+      const again = page.locator('[data-action="new-match-same"]');
+      if ((await again.count()) > 0) { log('مسابقه تمام شد (دکمهٔ بازی دوباره)'); return true; }
+      log('گزارش فعال اما بدون دکمهٔ ادامه/پایان — یک گام صبر');
+      return false;
+    }
+    if (view === 'live') {
+      const gp = page.locator('[data-action="goto-phase"]');
+      if (await gp.isVisible().catch(() => false)) { await gp.click(); await page.waitForTimeout(500); }
+      return false;
+    }
+    if (view === 'trump') {
+      const pick = page.locator('[data-action="trump-pick"]').first();
+      if (await pick.isVisible().catch(() => false)) { await pick.click(); log('حکم دور تازه انتخاب شد'); await page.waitForTimeout(450); }
+      return false;
+    }
+    if (view === 'register') {
+      // کارت به‌اندازهٔ کافی انتخاب کن تا دکمهٔ تأیید فعال شود (همهٔ حالت‌های ثبت)، بعد تأیید
+      const conf = page.locator('[data-action="reg-confirm"]');
+      for (let i = 0; i < 20; i++) {
+        if (await conf.isEnabled().catch(() => false)) break;
+        const b = page.locator('[data-action="grid-card"]:not(.selected):not([disabled])').first();
+        if (!(await b.isVisible().catch(() => false))) break;
+        await b.click();
+        await page.waitForTimeout(40);
+      }
+      if (await conf.isEnabled().catch(() => false)) { await conf.click(); log('ثبت دور تازه انجام شد'); await page.waitForTimeout(500); }
+      return false;
+    }
+    return false;
+  }
+  async function hasMoveControl() {
+    return page.evaluate(() => {
+      if (!document.querySelector('[data-view="live"].active')) return false;
+      return !!document.querySelector('[data-action="my-card"]:not([disabled])')
+        || !!document.querySelector('[data-action="quick-suit"]')
+        || !!document.querySelector('[data-action="other-card"]');
+    }).catch(() => false);
+  }
+  let guard = 0;
+  let matchEnded = false;
+  while (guard++ < 1400) {
+    if (await advancePhaseIfNeeded()) { matchEnded = true; break; }
+    if (!(await hasMoveControl())) { await page.waitForTimeout(450); continue; }
+    await playOneMove(`مسابقهٔ کامل ${guard}`);
+  }
+  if (!matchEnded) throw new Error('مسابقهٔ کامل در سقف گام‌ها تمام نشد');
+  await shot('15-match-end-report');
+  log('مسابقهٔ کامل تا پایان بازی شد');
 
   const perf = await page.evaluate(() => {
     const nav = performance.getEntriesByType('navigation')[0];

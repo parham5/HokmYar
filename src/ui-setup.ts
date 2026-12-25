@@ -565,15 +565,26 @@ function decisionReviewHTML(m: MatchState): string {
   const trendPts = reviews.filter((r) => r.bestMatchValue !== null);
   let trend = '';
   if (trendPts.length >= 2) {
-    const W = 300; const H = 56;
-    const pts = trendPts.map((r, i) => {
-      const x = (i / (trendPts.length - 1)) * (W - 8) + 4;
-      const y = H - 6 - Math.max(0, Math.min(1, r.bestMatchValue ?? 0)) * (H - 14);
-      return `${x.toFixed(1)},${y.toFixed(1)}`;
-    }).join(' ');
+    const W = 300; const H = 74; const padT = 14; const padB = 16;
+    const X = (i: number): number => (i / (trendPts.length - 1)) * (W - 16) + 8;
+    const Y = (v: number): number => H - padB - Math.max(0, Math.min(1, v)) * (H - padT - padB);
+    const line = trendPts.map((r, i) => `${X(i).toFixed(1)},${Y(r.bestMatchValue ?? 0).toFixed(1)}`).join(' ');
+    const area = `${X(0).toFixed(1)},${(H - padB).toFixed(1)} ${line} ${X(trendPts.length - 1).toFixed(1)},${(H - padB).toFixed(1)}`;
+    const first = trendPts[0].bestMatchValue ?? 0;
+    const last = trendPts[trendPts.length - 1].bestMatchValue ?? 0;
+    const grid = [0.25, 0.5, 0.75].map((g) => `<line x1="8" x2="${W - 8}" y1="${Y(g).toFixed(1)}" y2="${Y(g).toFixed(1)}" stroke="rgba(255,255,255,.08)" stroke-dasharray="3 4" />`).join('');
     trend = `<p style="margin:10px 0 4px"><b>روند تخمین برد مسابقه</b> <span class="muted">(در لحظهٔ هر تصمیم؛ بدون استفاده از اطلاعات آینده)</span></p>
-      <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:64px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px" role="img" aria-label="نمودار روند تخمین برد مسابقه">
-        <polyline points="${pts}" fill="none" stroke="var(--mint)" stroke-width="2.5" stroke-linejoin="round" />
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:80px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px" role="img" aria-label="نمودار روند تخمین برد مسابقه">
+        <defs><linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--mint)" stop-opacity=".35" /><stop offset="100%" stop-color="var(--mint)" stop-opacity="0" /></linearGradient></defs>
+        ${grid}
+        <polygon points="${area}" fill="url(#trendFill)" />
+        <polyline points="${line}" fill="none" stroke="var(--mint)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+        <circle cx="${X(0).toFixed(1)}" cy="${Y(first).toFixed(1)}" r="3" fill="var(--surface-2)" stroke="var(--mint)" stroke-width="2" />
+        <circle cx="${X(trendPts.length - 1).toFixed(1)}" cy="${Y(last).toFixed(1)}" r="3.5" fill="var(--mint)" />
+        <text x="${(X(0) + 2).toFixed(1)}" y="${Math.max(11, Y(first) - 6).toFixed(1)}" font-size="10" fill="var(--muted)">${fa(Math.round(first * 100))}٪</text>
+        <text x="${(X(trendPts.length - 1) - 2).toFixed(1)}" y="${Math.max(11, Y(last) - 6).toFixed(1)}" font-size="10" font-weight="bold" fill="var(--text)" text-anchor="end">${fa(Math.round(last * 100))}٪</text>
+        <text x="8" y="${H - 4}" font-size="9" fill="var(--muted)">۰٪</text>
+        <text x="${W - 8}" y="${H - 4}" font-size="9" fill="var(--muted)" text-anchor="end">۱۰۰٪</text>
       </svg>`;
   }
   const rows = withRegret.map((r) => `

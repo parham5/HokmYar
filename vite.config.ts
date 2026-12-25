@@ -5,6 +5,9 @@ import { VitePWA } from 'vite-plugin-pwa';
 export default defineConfig({
   base: './',
   worker: { format: 'es' },
+  // فقط هاست پیش‌نمایش ابری و محلی مجازند (حفاظت DNS-rebinding سرور توسعه؛ بیلد تولیدی بی‌تأثیر است)
+  server: { allowedHosts: ['localhost', '127.0.0.1', '.e2b.app'] },
+  preview: { allowedHosts: ['localhost', '127.0.0.1', '.e2b.app'] },
   build: {
     outDir: 'dist',
     sourcemap: false,

@@ -211,8 +211,9 @@ export function renderLive(el: HTMLElement): void {
     const isHakim = m.hakimSeat === p.seat;
     const count = p.seat === m.userSeat ? (m.userHand?.length ?? 0) : caps[p.seat];
     const teamTricks = m.tricksByTeam[teamOfSeat(p.seat, m.config.nPlayers)];
+    const displayName = p.seat === m.userSeat ? 'من' : playerName(p.seat);
     return `<div class="seat-chip team-${teamOfSeat(p.seat, m.config.nPlayers)}${isTurn ? ' active-turn' : ''}${isWinNow ? ' winning' : ''}" style="left:${pos.x}%;top:${pos.y}%" role="status">
-      <span class="nm">${p.seat === m.userSeat ? 'من' : esc(playerName(p.seat))}</span>
+      <span class="nm"><span class="avatar" aria-hidden="true">${esc(displayName.trim().charAt(0) || '؟')}</span>${esc(displayName)}</span>
       <span class="meta">${fa(count)} کارت • ${fa(teamTricks)} برد تیم</span>
       <span class="badges">
         ${isHakim ? '<span class="badge hakim">♛ حاکم</span>' : ''}
@@ -325,6 +326,7 @@ function renderMyPanel(m: MatchState): string {
           <div class="prob-bar"><i style="width:${bestOpt ? Math.round(bestOpt.matchValue * 100) : 0}%"></i></div>
           <div style="font-size:13px">برد این دور (تخمین): <b>${bestOpt ? pct(bestOpt.roundWinProb) : '—'}</b> • اطمینان: <b>${rec.confidenceTier}</b> • ${fa(rec.samples)} نمونه${rec.kind === 'exact-endgame' ? ' • پایان دقیق نمونه‌ای' : ''}</div>`}
         ${secondOpt ? `<div style="font-size:13px" class="muted">گزینهٔ دوم: ${esc(cardNameFa(secondOpt.cardId))} (${pct(secondOpt.matchValue)})</div>` : ''}
+        ${rec.kind !== 'single' ? `<div class="opt-bars" role="group" aria-label="قدرت نسبی حرکت‌های قانونی">${[...rec.options].filter((op) => op.samples > 0).sort((x, y) => y.matchValue - x.matchValue).slice(0, 6).map((op) => `<button type="button" class="opt-row${op.cardId === rec.best ? ' best' : ''}" data-action="my-card" data-card="${op.cardId}" aria-label="${esc(cardNameFa(op.cardId))} — احتمال برد مسابقه ${pct(op.matchValue)}${op.cardId === rec.best ? '، پیشنهاد حکم‌یار' : ''}"><span class="opt-card suit-${Math.floor(op.cardId / 13)}">${RANK_LABEL[op.cardId % 13]}${suitSymbol(Math.floor(op.cardId / 13) as Suit)}</span><span class="opt-bar"><i style="width:${Math.max(2, Math.round(op.matchValue * 100))}%"></i></span><span class="opt-val">${pct(op.matchValue)}</span></button>`).join('')}</div>` : ''}
         <details style="margin-top:6px">
           <summary style="cursor:pointer;font-weight:700;min-height:36px">چرا این کارت؟</summary>
           <p style="margin:6px 0;font-size:14px">${esc(rec.explanationFa)}</p>
@@ -349,11 +351,18 @@ function renderMyPanel(m: MatchState): string {
   </div>`;
 }
 
-function ensureQuickSuit(m: MatchState, seat: number): Suit | null {
+export function ensureQuickSuit(m: MatchState, seat: number): Suit | null {
   const lead = leadSuitOf(m);
-  if (lead === null) return App.quickSuit;
   const voids = voidSuits(m)[seat];
-  if (voids.includes(lead)) return null;
+  if (lead !== null && voids.includes(lead)) {
+    // بازیکن از زمینه خالیِ قطعی است: خال مؤثر باید انتخابِ کاربر باشد (یا حکم، یا نخستین خالِ غیرخالی)،
+    // وگرنه همهٔ دکمه‌های رتبه برای همیشه غیرفعال می‌مانند و کارتِ این بازیکن ثبت‌ناپذیر می‌شود.
+    if (App.quickSuit !== null && !voids.includes(App.quickSuit)) return App.quickSuit;
+    if (m.trump !== null && !voids.includes(m.trump)) return m.trump;
+    const alt = ([0, 1, 2, 3] as Suit[]).find((su) => !voids.includes(su));
+    return alt ?? null;
+  }
+  if (lead === null) return App.quickSuit;
   if (App.quickSuit === null) App.quickSuit = lead;
   return App.quickSuit;
 }
@@ -410,6 +419,44 @@ function renderOtherPanel(m: MatchState, seat: number): string {
   </div>`;
 }
 
+// ─── بازپخش قدم‌به‌قدم ───────────────────────────────────────────────
+let replayIdx = 0;
+
+function replayTotal(m: MatchState): number {
+  return m.tricks.length + (m.currentTrick && m.currentTrick.plays.length ? 1 : 0);
+}
+
+function renderReplay(): void {
+  const m = App.match;
+  if (!m) return;
+  const total = replayTotal(m);
+  if (!total) { toast('هنوز حرکتی برای بازپخش ثبت نشده است.'); return; }
+  replayIdx = Math.max(0, Math.min(total - 1, replayIdx));
+  const isCurrent = replayIdx >= m.tricks.length;
+  const trick = isCurrent ? m.currentTrick : m.tricks[replayIdx];
+  if (!trick) return;
+  const cum = new Array(m.scores.length).fill(0);
+  for (let i = 0; i < Math.min(replayIdx, m.tricks.length); i++) {
+    const w = m.tricks[i].winnerSeat;
+    if (w !== null) cum[teamOfSeat(w, m.config.nPlayers)]++;
+  }
+  const playsHtml = trick.plays.map((p) => `
+    <div class="replay-play${trick.winnerSeat === p.seat ? ' is-winner' : ''}">
+      ${cardHTML(p.cardId, { size: 'lg' })}
+      <span class="rp-who">${p.seat === m.userSeat ? 'من' : esc(playerName(p.seat))}${p.violation ? ' • تخلف' : ''}</span>
+      ${trick.winnerSeat === p.seat ? '<span class="badge hakim">♛ برندهٔ دست</span>' : ''}
+    </div>`).join('');
+  openModal(`
+    <div class="replay-head">
+      <button class="btn" data-action="replay-prev" ${replayIdx <= 0 ? 'disabled' : ''}>‹ دست قبل</button>
+      <div><b>دست ${fa(replayIdx + 1)} از ${fa(total)}</b>${isCurrent ? ' <span class="badge teamscore">در جریان</span>' : ''}</div>
+      <button class="btn" data-action="replay-next" ${replayIdx >= total - 1 ? 'disabled' : ''}>دست بعد ›</button>
+    </div>
+    <div class="replay-plays">${playsHtml || '<p class="muted">کارتی در این دست نیست.</p>'}</div>
+    <p class="muted" style="text-align:center;font-size:13px">جمع دست‌های تیم‌ها تا این لحظه: ${m.scores.map((_, t) => `${esc(teamLabel(t, m.players, m.config.nPlayers))} ${fa(cum[t])}`).join(' • ')}</p>
+    <div class="btn-row"><button class="btn" data-action="modal-close">بستن بازپخش</button></div>`);
+}
+
 // ─── تحلیل ──────────────────────────────────────────────────────────
 export function renderAnalysis(el: HTMLElement): void {
   const m = App.match;
@@ -433,7 +480,9 @@ export function renderAnalysis(el: HTMLElement): void {
     }
     const unknown = m.config.nDecks * 13 - pl - mn - kn - dk - inf;
     void total;
-    return `<tr><td><span class="suit-${su}">${suitSymbol(su as Suit)} ${suitName(su as Suit)}</span></td><td>${fa(pl)}</td><td>${fa(mn)}</td><td>${fa(kn)}</td><td>${fa(dk)}</td><td>${fa(inf)}</td><td><b>${fa(Math.max(0, unknown))}</b></td></tr>`;
+    const unk = Math.max(0, unknown);
+    const unkPct = Math.round((unk / Math.max(1, m.config.nDecks * 13)) * 100);
+    return `<tr><td><span class="suit-${su}">${suitSymbol(su as Suit)} ${suitName(su as Suit)}</span></td><td>${fa(pl)}</td><td>${fa(mn)}</td><td>${fa(kn)}</td><td>${fa(dk)}</td><td>${fa(inf)}</td><td><b>${fa(unk)}</b><span class="ana-bar" role="img" aria-label="${fa(unkPct)} درصد ناشناخته"><i style="width:${unkPct}%"></i></span></td></tr>`;
   }).join('');
 
   // سرِ باقی‌ماندهٔ هر خال
@@ -585,6 +634,7 @@ export function renderHistory(el: HTMLElement): void {
       <button class="btn" data-action="undo" ${App.undoStack.length ? '' : 'disabled'}>↩ یک حرکت برگرد</button>
       <button class="btn" data-action="redo" ${App.redoStack.length ? '' : 'disabled'}>بازگردانی ↪</button>
       <button class="btn" data-action="export-match">خروجی پشتیبان</button>
+      <button class="btn primary" data-action="replay-open">بازپخش قدم‌به‌قدم</button>
     </div>
     ${current}${[...m.tricks].reverse().map((t, ri) => trickHtml(t.plays, t.winnerSeat, m.tricks.length - 1 - ri, false)).join('')}
     ${!m.tricks.length && !current ? '<p class="muted">هنوز حرکتی ثبت نشده است.</p>' : ''}
@@ -650,6 +700,9 @@ export function openLiveMenu(): void {
 // ─── اکشن‌های این ماژول ──────────────────────────────────────────────
 export const liveActions: Record<string, (el: HTMLElement) => void | Promise<void>> = {
   'undo': () => { undoLast(); },
+  'replay-open': () => { const m = App.match; if (m) replayIdx = replayTotal(m) - 1; renderReplay(); },
+  'replay-prev': () => { replayIdx--; renderReplay(); },
+  'replay-next': () => { replayIdx++; renderReplay(); },
   'redo': () => { redoLast(); },
   'quick-suit': (el) => {
     App.quickSuit = Number(el.dataset.suit) as Suit;

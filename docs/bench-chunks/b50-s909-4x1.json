@@ -1,0 +1,55 @@
+{
+  "generatedAt": "2026-12-25T15:41:17.233Z",
+  "args": {
+    "matches": 25,
+    "budgetMs": 50,
+    "seed": 909,
+    "configs": [
+      "4x1"
+    ],
+    "out": "docs/bench-chunks/b50-s909-4x1.json",
+    "candidates": [
+      "mc",
+      "ismcts"
+    ]
+  },
+  "noteFa": "نتایج واقعی همین اجراهاست؛ هر مسابقه با بذر جفت‌شده و جابه‌جایی تیم کاندید تکرار شده است.",
+  "configs": {
+    "4x1": {
+      "mc": {
+        "matchWinRateWilson95": [
+          0.482,
+          0.741
+        ],
+        "matchesPlayed": 50,
+        "candidateMatchWins": 31,
+        "candidateMatchWinRate": 0.62,
+        "candidateRoundWinRate": 0.5647668393782384,
+        "roundsPlayed": 193,
+        "illegalMoves": 0,
+        "mcDecisions": 4298,
+        "mcMedianMs": 50.5,
+        "mcP95Ms": 51.9,
+        "brierRoundWin": 0.172,
+        "elapsedMs": 190477
+      },
+      "ismcts": {
+        "matchWinRateWilson95": [
+          0.276,
+          0.538
+        ],
+        "matchesPlayed": 50,
+        "candidateMatchWins": 20,
+        "candidateMatchWinRate": 0.4,
+        "candidateRoundWinRate": 0.44607843137254904,
+        "roundsPlayed": 204,
+        "illegalMoves": 0,
+        "mcDecisions": 4412,
+        "mcMedianMs": 50.5,
+        "mcP95Ms": 52.7,
+        "brierRoundWin": 0.176,
+        "elapsedMs": 186393
+      }
+    }
+  }
+}

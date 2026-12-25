@@ -3,7 +3,7 @@
 // هر مسابقه با بذرهای جفت‌شده تکرار می‌شود و سیاست کاندید بین دو تیم جابه‌جا می‌شود.
 // سیاست کاندید در هر صندلی فقط دست همان صندلی و اطلاعات عمومی را می‌بیند.
 import {
-  buildObservable, greedyLegalMove, ismctsRecommend, recommendMove, randomLegalMove, suitStrengthScore,
+  buildObservable, greedyLegalMove, ismctsRecommend, ismctsRecommendLegacy, recommendMove, randomLegalMove, suitStrengthScore,
   tacticalMove, type PolicyCtx,
 } from '../src/core/ai';
 import { mulberry32, shuffleInPlace } from '../src/core/ai-helpers';
@@ -12,8 +12,8 @@ import { DEFAULT_RULES, deriveTable, partnerSeat, teamOfSeat } from '../src/core
 import type { Suit } from '../src/core/cards';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
-type PolicyName = 'random' | 'greedy' | 'tactical' | 'mc' | 'mcB' | 'ismcts';
-const ALL_CANDIDATES: PolicyName[] = ['random', 'greedy', 'tactical', 'mc', 'mcB', 'ismcts'];
+type PolicyName = 'random' | 'greedy' | 'tactical' | 'mc' | 'mcB' | 'ismcts' | 'ismctsL';
+const ALL_CANDIDATES: PolicyName[] = ['random', 'greedy', 'tactical', 'mc', 'mcB', 'ismcts', 'ismctsL'];
 
 interface Args { matches: number; budgetMs: number; seed: number; configs: string[]; out: string; candidates: PolicyName[] }
 function parseArgs(): Args {
@@ -95,7 +95,9 @@ function chooseMove(
   if (!obs) return tacticalMove(hand, ctx);
   const rec = policy === 'ismcts'
     ? ismctsRecommend(obs, { budgetMs, seed: (Math.floor(rng() * 1e9) | 0) })
-    : recommendMove(obs, { budgetMs, seed: (Math.floor(rng() * 1e9) | 0), useExactEndgame: true, useBehaviorWeights: policy === 'mcB' });
+    : policy === 'ismctsL'
+      ? ismctsRecommendLegacy(obs, { budgetMs, seed: (Math.floor(rng() * 1e9) | 0) })
+      : recommendMove(obs, { budgetMs, seed: (Math.floor(rng() * 1e9) | 0), useExactEndgame: true, useBehaviorWeights: policy === 'mcB' });
   stats.mcDecisionMs.push(performance.now() - t0);
   if (rec.best !== null && hand.includes(rec.best)) {
     const opt = rec.options.find((o) => o.cardId === rec.best);

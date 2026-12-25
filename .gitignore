@@ -8,3 +8,4 @@ docs/benchmark-results.json.tmp
 test-results/
 lighthouse-report.html
 ci-shots/
+logs/
