@@ -1,0 +1,179 @@
+{
+  "generatedAt": "2026-12-25T14:28:41.250Z",
+  "args": {
+    "matches": 6,
+    "budgetMs": 50,
+    "seed": 20241225,
+    "configs": [
+      "4x1",
+      "4x2",
+      "6x1"
+    ],
+    "out": "docs/benchmark-results.json"
+  },
+  "noteFa": "نتایج واقعی همین اجراهاست؛ هر مسابقه با بذر جفت‌شده و جابه‌جایی تیم کاندید تکرار شده است.",
+  "configs": {
+    "4x1": {
+      "random": {
+        "matchesPlayed": 12,
+        "candidateMatchWins": 1,
+        "candidateMatchWinRate": 0.08333333333333333,
+        "candidateRoundWinRate": 0.275,
+        "roundsPlayed": 40,
+        "illegalMoves": 0,
+        "mcDecisions": 0,
+        "mcMedianMs": 0,
+        "mcP95Ms": 0,
+        "brierRoundWin": null,
+        "elapsedMs": 42
+      },
+      "greedy": {
+        "matchesPlayed": 12,
+        "candidateMatchWins": 3,
+        "candidateMatchWinRate": 0.25,
+        "candidateRoundWinRate": 0.20588235294117646,
+        "roundsPlayed": 34,
+        "illegalMoves": 0,
+        "mcDecisions": 0,
+        "mcMedianMs": 0,
+        "mcP95Ms": 0,
+        "brierRoundWin": null,
+        "elapsedMs": 18
+      },
+      "tactical": {
+        "matchesPlayed": 12,
+        "candidateMatchWins": 8,
+        "candidateMatchWinRate": 0.6666666666666666,
+        "candidateRoundWinRate": 0.5909090909090909,
+        "roundsPlayed": 44,
+        "illegalMoves": 0,
+        "mcDecisions": 0,
+        "mcMedianMs": 0,
+        "mcP95Ms": 0,
+        "brierRoundWin": null,
+        "elapsedMs": 18
+      },
+      "mc": {
+        "matchesPlayed": 12,
+        "candidateMatchWins": 8,
+        "candidateMatchWinRate": 0.6666666666666666,
+        "candidateRoundWinRate": 0.6578947368421053,
+        "roundsPlayed": 38,
+        "illegalMoves": 0,
+        "mcDecisions": 822,
+        "mcMedianMs": 50.5,
+        "mcP95Ms": 51.2,
+        "brierRoundWin": 0.191,
+        "elapsedMs": 35623
+      }
+    },
+    "4x2": {
+      "random": {
+        "matchesPlayed": 12,
+        "candidateMatchWins": 0,
+        "candidateMatchWinRate": 0,
+        "candidateRoundWinRate": 0.05,
+        "roundsPlayed": 40,
+        "illegalMoves": 0,
+        "mcDecisions": 0,
+        "mcMedianMs": 0,
+        "mcP95Ms": 0,
+        "brierRoundWin": null,
+        "elapsedMs": 28
+      },
+      "greedy": {
+        "matchesPlayed": 12,
+        "candidateMatchWins": 0,
+        "candidateMatchWinRate": 0,
+        "candidateRoundWinRate": 0,
+        "roundsPlayed": 37,
+        "illegalMoves": 0,
+        "mcDecisions": 0,
+        "mcMedianMs": 0,
+        "mcP95Ms": 0,
+        "brierRoundWin": null,
+        "elapsedMs": 25
+      },
+      "tactical": {
+        "matchesPlayed": 12,
+        "candidateMatchWins": 5,
+        "candidateMatchWinRate": 0.4166666666666667,
+        "candidateRoundWinRate": 0.4117647058823529,
+        "roundsPlayed": 51,
+        "illegalMoves": 0,
+        "mcDecisions": 0,
+        "mcMedianMs": 0,
+        "mcP95Ms": 0,
+        "brierRoundWin": null,
+        "elapsedMs": 33
+      },
+      "mc": {
+        "matchesPlayed": 12,
+        "candidateMatchWins": 1,
+        "candidateMatchWinRate": 0.08333333333333333,
+        "candidateRoundWinRate": 0.16666666666666666,
+        "roundsPlayed": 42,
+        "illegalMoves": 0,
+        "mcDecisions": 1652,
+        "mcMedianMs": 51,
+        "mcP95Ms": 53.2,
+        "brierRoundWin": 0.123,
+        "elapsedMs": 80701
+      }
+    },
+    "6x1": {
+      "random": {
+        "matchesPlayed": 12,
+        "candidateMatchWins": 0,
+        "candidateMatchWinRate": 0,
+        "candidateRoundWinRate": 0.11940298507462686,
+        "roundsPlayed": 67,
+        "illegalMoves": 0,
+        "mcDecisions": 0,
+        "mcMedianMs": 0,
+        "mcP95Ms": 0,
+        "brierRoundWin": null,
+        "elapsedMs": 17
+      },
+      "greedy": {
+        "matchesPlayed": 12,
+        "candidateMatchWins": 1,
+        "candidateMatchWinRate": 0.08333333333333333,
+        "candidateRoundWinRate": 0.11290322580645161,
+        "roundsPlayed": 62,
+        "illegalMoves": 0,
+        "mcDecisions": 0,
+        "mcMedianMs": 0,
+        "mcP95Ms": 0,
+        "brierRoundWin": null,
+        "elapsedMs": 18
+      },
+      "tactical": {
+        "matchesPlayed": 12,
+        "candidateMatchWins": 3,
+        "candidateMatchWinRate": 0.25,
+        "candidateRoundWinRate": 0.2558139534883721,
+        "roundsPlayed": 86,
+        "illegalMoves": 0,
+        "mcDecisions": 0,
+        "mcMedianMs": 0,
+        "mcP95Ms": 0,
+        "brierRoundWin": null,
+        "elapsedMs": 16
+      },
+      "mc": {
+        "matchesPlayed": 12,
+        "candidateMatchWins": 4,
+        "candidateMatchWinRate": 0.3333333333333333,
+        "candidateRoundWinRate": 0.2982456140350877,
+        "roundsPlayed": 57,
+        "illegalMoves": 0,
+        "mcDecisions": 882,
+        "mcMedianMs": 50.5,
+        "mcP95Ms": 51.1,
+        "brierRoundWin": 0.174,
+        "elapsedMs": 30280
+      }
+    }
+  }
+}

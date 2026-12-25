@@ -1,0 +1,195 @@
+import { describe, expect, it } from 'vitest';
+import { makeCard, type Suit } from '../src/core/cards';
+import { DEFAULT_RULES, deriveTable, type TableConfig } from '../src/core/rules';
+import { beginDeal, createMatch, currentSeat, playCard, type MatchState } from '../src/core/engine';
+import {
+  adviseTrump, buildObservable, exactSolve, legalFromHand, matchValueDP,
+  recommendMove, sampleWorld, tacticalMove, type Observable, type SimMeta,
+} from '../src/core/ai';
+import { mulberry32, shuffleInPlace } from '../src/core/ai-helpers';
+import { partnerSeat } from '../src/core/rules';
+
+const SP: Suit = 0, HE: Suit = 1, DI: Suit = 2, CL: Suit = 3;
+const A = 12, K = 11, Q = 10;
+
+function baseState(seed = 5): { s: MatchState; hands: number[][] } {
+  const cfg: TableConfig = { nPlayers: 4, nDecks: 1, rules: { ...DEFAULT_RULES } };
+  const d = deriveTable(cfg);
+  const pool: number[] = [];
+  for (let i = 0; i < 52; i++) pool.push(i);
+  const rng = mulberry32(seed);
+  shuffleInPlace(pool, rng);
+  const hands = Array.from({ length: 4 }, (_, i) => pool.slice(i * d.handSize, (i + 1) * d.handSize));
+  const s = createMatch({ config: cfg, players: [0, 1, 2, 3].map((i) => ({ name: `نفر ${i + 1}` })), userSeat: 0, hakimSeat: 0 });
+  beginDeal(s);
+  s.trump = SP;
+  s.userHand = [...hands[0]];
+  s.phase = 'playing';
+  return { s, hands };
+}
+
+describe('قانونی‌بودن ۱۰۰٪ پیشنهادها در پخش‌های تصادفی', () => {
+  it('در هر نوبت من، best داخل مجموعهٔ قانونی است و پس از بازی موجودی سازگار می‌ماند', () => {
+    for (const seed of [11, 23, 37]) {
+      const { s, hands } = baseState(seed);
+      const remaining = hands.map((h) => [...h]);
+      let guard = 0;
+      while (s.phase === 'playing' && guard++ < 80) {
+        const seat = currentSeat(s)!;
+        let card: number;
+        if (seat === s.userSeat) {
+          const obs = buildObservable(s)!;
+          const rec = recommendMove(obs, { budgetMs: 40, seed: 900 + guard, useExactEndgame: false, fixedSamples: 24 });
+          const lead = s.currentTrick?.plays[0] ? (Math.floor(s.currentTrick.plays[0].cardId / 13) as Suit) : null;
+          const legal = legalFromHand(s.userHand!, lead);
+          expect(rec.best).not.toBeNull();
+          expect(legal).toContain(rec.best!);
+          card = rec.best!;
+          // احتمالات معتبرند
+          for (const o of rec.options) {
+            expect(o.matchValue).toBeGreaterThanOrEqual(0);
+            expect(o.matchValue).toBeLessThanOrEqual(1);
+            expect(o.roundWinProb).toBeGreaterThanOrEqual(0);
+            expect(o.roundWinProb).toBeLessThanOrEqual(1);
+          }
+        } else {
+          const lead = s.currentTrick?.plays[0] ? (Math.floor(s.currentTrick.plays[0].cardId / 13) as Suit) : null;
+          const legal = legalFromHand(remaining[seat], lead);
+          card = tacticalMove(remaining[seat], {
+            trump: SP, plays: s.currentTrick?.plays ?? [], leader: s.currentTrick?.leader ?? seat,
+            mySeat: seat, partnerSeat: partnerSeat(seat, 4), nPlayers: 4,
+            tricksByTeam: [...s.tricksByTeam], scores: [...s.scores], hakimSeat: 0, handSize: 13, winTricks: 7,
+          });
+          expect(legal).toContain(card);
+        }
+        remaining[seat] = remaining[seat].filter((c) => c !== card);
+        playCard(s, seat, card);
+        // بقای ظرفیت‌ها
+        const caps: number[] = [0, 1, 2, 3].map((x) => 13 - s.tricks.flatMap((t) => t.plays).concat(s.currentTrick?.plays ?? []).filter((p) => p.seat === x).length);
+        expect(caps.every((c) => c >= 0)).toBe(true);
+      }
+      expect(['round-ended', 'match-ended']).toContain(s.phase);
+    }
+  }, 60000);
+});
+
+describe('تکرارپذیری با بذر ثابت و عدم نشت اطلاعات', () => {
+  it('دو دنیای پنهان متفاوت با نمای قابل مشاهدهٔ یکسان، خروجی یکسان می‌دهند', () => {
+    const a = baseState(101);
+    const b = baseState(202);
+    // نمای قابل مشاهده را کاملاً یکسان کن (دست من، ظرفیت‌ها، تاریخچه خالی)
+    b.s.userHand = [...a.s.userHand!];
+    const oa = buildObservable(a.s)!;
+    const ob = buildObservable(b.s)!;
+    expect(ob).toEqual(oa);
+    const ra = recommendMove(oa, { budgetMs: 50, seed: 777, useExactEndgame: false, fixedSamples: 24 });
+    const rb = recommendMove(ob, { budgetMs: 50, seed: 777, useExactEndgame: false, fixedSamples: 24 });
+    expect(rb.best).toBe(ra.best);
+    expect(rb.options.map((o) => o.matchValue)).toEqual(ra.options.map((o) => o.matchValue));
+  });
+
+  it('با بذر و بودجهٔ ثابت، اجرا تکرارپذیر است', () => {
+    const { s } = baseState(55);
+    const obs = buildObservable(s)!;
+    const r1 = recommendMove(obs, { budgetMs: 50, seed: 42, useExactEndgame: false, fixedSamples: 24 });
+    const r2 = recommendMove(structuredClone(obs), { budgetMs: 50, seed: 42, useExactEndgame: false, fixedSamples: 24 });
+    expect(r2.best).toBe(r1.best);
+    expect(r2.samples).toBe(r1.samples);
+  });
+});
+
+describe('نمونه‌گیر مقید در برابر شمارش فضای کوچک', () => {
+  it('با دو کارت و دو صندلی، احتمال مالکیت آس ≈ ۵۰٪ است (توزیع یکنواخت مشروط)', () => {
+    const played = new Array(52).fill(1);
+    played[makeCard(HE, 0)] = 0; // دست من
+    played[makeCard(SP, A)] = 0;
+    played[makeCard(SP, K)] = 0;
+    const obs: Observable = {
+      nPlayers: 3, nDecks: 1, handSize: 1, winTricks: 1, teamCount: 3,
+      userSeat: 0, hakimSeat: 0, trump: SP, scores: [0, 0, 0], tricksByTeam: [0, 0, 0],
+      rules: { ...DEFAULT_RULES }, leader: 0, leadSuit: null, currentPlays: [],
+      tricksPlayed: 0, userHand: [makeCard(HE, 0)],
+      knownOthers: [new Array(52).fill(0), new Array(52).fill(0), new Array(52).fill(0)],
+      discardsKnown: new Array(52).fill(0), inferredDiscards: new Array(52).fill(0),
+      voidSuits: [[], [], []], capacities: [1, 1, 1], playedCounts: played,
+    };
+    const rng = mulberry32(2024);
+    let aceTo1 = 0; let n = 0;
+    for (let i = 0; i < 400; i++) {
+      const w = sampleWorld(obs, rng);
+      if (!w) continue;
+      n++;
+      // هر جهان: ظرفیت‌ها دقیق و هر کارت حداکثر یک‌بار
+      const all = w.hands.flat();
+      expect(new Set(all).size).toBe(all.length);
+      expect(w.hands[1]).toHaveLength(1);
+      expect(w.hands[2]).toHaveLength(1);
+      if (w.hands[1].includes(makeCard(SP, A))) aceTo1++;
+    }
+    expect(n).toBeGreaterThan(350);
+    const p = aceTo1 / n;
+    expect(p).toBeGreaterThan(0.40);
+    expect(p).toBeLessThan(0.60);
+  });
+
+  it('خالی قطعی در نمونه‌ها رعایت می‌شود', () => {
+    const { s } = baseState(8);
+    // صندلی ۱ از دل خالی است (مثلاً بعد از رد کردن)
+    s.tricks.push({ leader: 2, plays: [{ seat: 2, cardId: makeCard(HE, A) }, { seat: 3, cardId: makeCard(HE, K) }, { seat: 0, cardId: makeCard(HE, Q) }], winnerSeat: 2 });
+    // توجه: capacityها با این تاریخچه ناسازگار می‌شوند چون دست کامل فرض شده؛ فقط نمونه‌گیری با void را می‌سنجیم
+    const obs = buildObservable(s)!;
+    obs.voidSuits[1] = [HE];
+    obs.capacities = [13, 13, 13, 13];
+    obs.playedCounts = new Array(52).fill(0);
+    obs.userHand = [...s.userHand!];
+    obs.knownOthers = [new Array(52).fill(0), new Array(52).fill(0), new Array(52).fill(0), new Array(52).fill(0)];
+    obs.discardsKnown = new Array(52).fill(0);
+    obs.inferredDiscards = new Array(52).fill(0);
+    // pool باید ۵۲−۱۳=۳۹ کارت و جایگاه دیگران ۳۹ باشد: playedCounts صفر یعنی pool=۵۲−۱۳(من)=۳۹ ✓
+    const rng = mulberry32(31);
+    let checked = 0;
+    for (let i = 0; i < 60; i++) {
+      const w = sampleWorld(obs, rng);
+      expect(w).not.toBeNull();
+      checked++;
+      expect(w!.hands[1].some((c) => Math.floor(c / 13) === HE)).toBe(false);
+      expect(w!.hands[1]).toHaveLength(13);
+    }
+    expect(checked).toBe(60);
+  });
+});
+
+describe('حل‌کنندهٔ دقیق پایان و ارزش مسابقه', () => {
+  it('تک‌دستِ پایانی: آس حکم برنده است و نتیجهٔ دقیق برمی‌گردد', () => {
+    const meta: SimMeta = {
+      teamCount: 2, nPlayers: 4, trump: SP, handSize: 1, winTricks: 1, hakimSeat: 0, userSeat: 0,
+      partnerOf: (seat) => partnerSeat(seat, 4), scores: [0, 0], rules: { ...DEFAULT_RULES },
+    };
+    const out = exactSolve({
+      hands: [[makeCard(SP, A)], [makeCard(SP, K)], [makeCard(SP, 0)], [makeCard(HE, A)]],
+      plays: [], leader: 0, tricksByTeam: [0, 0], tricksPlayed: 0,
+    }, meta, 0);
+    expect(out).toEqual([1, 0]);
+  });
+
+  it('ارزش مسابقه: برد قطعی=۱، باخت قطعی=۰، حلقهٔ تساوی با جبر حل می‌شود', () => {
+    expect(matchValueDP([2, 0], 0, 1, 3, new Map([['1|0', 1]]))).toBe(1);
+    expect(matchValueDP([2, 0], 0, 1, 3, new Map([['0|1', 1]]))).toBe(0);
+    expect(matchValueDP([2, 0], 0, 1, 3, new Map([['0|0', 0.5], ['1|0', 0.5]]))).toBe(1);
+    const mid = matchValueDP([0, 0], 0, 1, 3, new Map([['1|0', 0.5], ['0|1', 0.5]]));
+    expect(mid).toBeCloseTo(0.5, 6);
+  });
+});
+
+describe('پیشنهاد حکم', () => {
+  it('با دست اولیهٔ پر از دل، دل بهترین پیشنهاد است', () => {
+    const fCards = [makeCard(HE, A), makeCard(HE, K), makeCard(HE, 7), makeCard(DI, 0), makeCard(CL, 2)];
+    const advice = adviseTrump({
+      fCards, nPlayers: 4, nDecks: 1, handSize: 13, winTricks: 7, hakimSeat: 0, userSeat: 0,
+      scores: [0, 0], discardsKnown: new Array(52).fill(0), rules: { ...DEFAULT_RULES },
+      budgetMs: 250, seed: 99, dehlokamEligible: false,
+    });
+    expect(advice.best).toBe(HE);
+    expect(advice.options).toHaveLength(4);
+  });
+});
