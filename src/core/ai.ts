@@ -1130,6 +1130,15 @@ interface IsmNode {
 }
 
 export function ismctsRecommend(o: Observable, opts: IsmctsOptions): Recommendation {
+  return ismctsCore(o, opts, true);
+}
+
+/** نسخهٔ قبلی با کلید رشته‌ای ده‌دهی (فقط برای مقایسهٔ تجربی A/B سرعت؛ پیش‌فرض نیست) */
+export function ismctsRecommendLegacy(o: Observable, opts: IsmctsOptions): Recommendation {
+  return ismctsCore(o, opts, false);
+}
+
+function ismctsCore(o: Observable, opts: IsmctsOptions, fastKey: boolean): Recommendation {
   const t0 = performance.now();
   const rng = mulberry32(opts.seed);
   const meta = metaFromObservable(o);
@@ -1157,11 +1166,25 @@ export function ismctsRecommend(o: Observable, opts: IsmctsOptions): Recommendat
   let nodeCount = 0;
   const NODE_CAP = 40000;
 
+  // کلید سریع: رشته‌ای از کد کاراکترها به‌جای اعداد ده‌دهیِ جداشده با کاما.
+  // تزریقی است (برخورد ندارد): بخش‌ها با ۰ جدا می‌شوند و کد بازی‌ها (≥۶۵) از مقادیر شمارشی (≤۵۳) متمایزند؛
+  // در نتیجهٔ درخت و مصرف RNG دقیقاً مانند کلید رشته‌ای است، فقط ساخت و هشِ کلید ارزان‌تر است.
   const infoKey = (sim: SimState, seat: number): string => {
-    const hand = sim.hands[seat];
-    const plays = sim.plays.map((p) => `${p.seat}:${p.cardId}`).join(',');
-    const voids = (sim.voids?.[seat] ?? []).join('.');
-    return `${seat}|${hand.join(',')}|${sim.leader}|${plays}|${sim.tricksByTeam.join(',')}|${sim.tricksPlayed}|${voids}`;
+    if (!fastKey) {
+      const hand = sim.hands[seat];
+      const plays = sim.plays.map((p) => `${p.seat}:${p.cardId}`).join(',');
+      const voids = (sim.voids?.[seat] ?? []).join('.');
+      return `${seat}|${hand.join(',')}|${sim.leader}|${plays}|${sim.tricksByTeam.join(',')}|${sim.tricksPlayed}|${voids}`;
+    }
+    const parts: number[] = [seat + 1];
+    for (const c of sim.hands[seat]) parts.push(c + 1);
+    parts.push(0, sim.leader + 1);
+    for (const p of sim.plays) parts.push((p.seat + 1) * 64 + p.cardId + 1);
+    parts.push(0);
+    for (const t of sim.tricksByTeam) parts.push(t + 1);
+    parts.push((sim.tricksPlayed ?? 0) + 1, 0);
+    for (const v of sim.voids?.[seat] ?? []) parts.push(v + 1);
+    return String.fromCharCode(...parts);
   };
 
   const getNode = (sim: SimState, seat: number): IsmNode => {
