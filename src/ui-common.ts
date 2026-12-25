@@ -299,7 +299,9 @@ export function cardHTML(cardId: number, opts: { size?: '' | 'mini' | 'lg' | 'xl
   const sizeCls = opts.size ? ` ${opts.size}` : '';
   const badge = opts.badge && opts.badge > 1 ? `<span class="card-badge">${fa(opts.badge)}</span>` : '';
   const style = opts.style ? ` style="${opts.style}"` : '';
-  return `<span class="playing-card${sizeCls} suit-${suit} ${opts.extraClass ?? ''}"${style}><span class="rk">${rankLabel(rank)}</span><span class="sym">${suitSymbol(suit)}</span>${badge}</span>`;
+  const sym = suitSymbol(suit);
+  const rk = rankLabel(rank);
+  return `<span class="playing-card${sizeCls} suit-${suit} ${opts.extraClass ?? ''}"${style}><span class="corner corner-t" aria-hidden="true">${rk}<i>${sym}</i></span><span class="rk">${rk}</span><span class="sym">${sym}</span><span class="corner corner-b" aria-hidden="true">${rk}<i>${sym}</i></span>${badge}</span>`;
 }
 
 export function playerName(seat: number): string {
