@@ -12,7 +12,7 @@ import {
 import {
   App, BUDGET_MS, addArchive, addDrill, cardHTML, closeModal, commit, confirmModal, esc, fa,
   isModalOpen, openModal, pct, playerName, redoLast, runAnalysis, suitName, suitSymbol,
-  toast, undoLast, vibrate,
+  toast, undoLast, vibrate, rankLabel,
   type Settings,
 } from './ui-common';
 import { behaviorStats, playerBounds, trumpRemainingBounds } from './core/inference';
@@ -332,7 +332,7 @@ function renderMyPanel(m: MatchState): string {
       const isBest = bestCard === c;
       return `<button type="button" class="playing-card suit-${su}${isLegal ? '' : ' illegal'}${isBest ? ' legal-rec' : ''}" data-action="my-card" data-card="${c}" ${isLegal ? '' : 'disabled'}
         aria-label="${esc(cardNameFa(c))}${isBest ? '، پیشنهاد حکم‌یار' : ''}${isLegal ? '' : '، نامجاز در این زمینه'}" style="--card-w:${App.settings.bigText ? 52 : 44}px">
-        <span class="rk">${c % 13 === 12 ? 'A' : c % 13 === 11 ? 'K' : c % 13 === 10 ? 'Q' : c % 13 === 9 ? 'J' : String((c % 13) + 2)}</span>
+        <span class="rk">${rankLabel(c % 13)}</span>
         <span class="sym">${suitSymbol(su as Suit)}</span></button>`;
     }).join('');
     return `<div class="hand-group"><h4><span class="suit-${su}">${suitSymbol(su as Suit)} ${suitName(su as Suit)}</span>${lead === su ? '<span class="badge teamscore">زمینه</span>' : ''}${su === m.trump ? '<span class="badge hakim">حکم</span>' : ''}</h4><div class="hand-cards">${chips}</div></div>`;
@@ -431,7 +431,7 @@ function renderOtherPanel(m: MatchState, seat: number): string {
         if (!cardPossibleForSeat(m, seat, id)) continue;
         const known = knownOthersHas(m, seat, id);
         buttons.push(`<button type="button" class="playing-card mini suit-${su}" data-action="other-card" data-card="${id}"
-          aria-label="${esc(cardNameFa(id))}${known ? '، نزد او معلوم است' : ''}"><span class="rk">${rankIdx === 12 ? 'A' : rankIdx === 11 ? 'K' : rankIdx === 10 ? 'Q' : rankIdx === 9 ? 'J' : String(rankIdx + 2)}</span><span class="sym">${suitSymbol(su as Suit)}</span></button>`);
+          aria-label="${esc(cardNameFa(id))}${known ? '، نزد او معلوم است' : ''}"><span class="rk">${rankLabel(rankIdx)}</span><span class="sym">${suitSymbol(su as Suit)}</span></button>`);
       }
     }
     return `<div class="quick-kb">${header}
@@ -618,7 +618,7 @@ function knownEditHTML(): string {
       const c = ed.counts[id] ?? 0;
       const max = knownMaxFor(m, seat, id);
       return `<button type="button" class="playing-card mini grid-card suit-${su}${c ? ' selected' : ''}" data-action="known-card" data-card="${id}" ${c >= max ? 'disabled' : ''}
-        aria-label="${esc(cardNameFa(id))}${c ? `، ${fa(c)} نسخه معلوم` : ''}"><span class="rk">${rankIdx === 12 ? 'A' : rankIdx === 11 ? 'K' : rankIdx === 10 ? 'Q' : rankIdx === 9 ? 'J' : String(rankIdx + 2)}</span><span class="sym">${suitSymbol(su as Suit)}</span>${c > 1 ? `<span class="card-badge">${fa(c)}</span>` : ''}</button>`;
+        aria-label="${esc(cardNameFa(id))}${c ? `، ${fa(c)} نسخه معلوم` : ''}"><span class="rk">${rankLabel(rankIdx)}</span><span class="sym">${suitSymbol(su as Suit)}</span>${c > 1 ? `<span class="card-badge">${fa(c)}</span>` : ''}</button>`;
     }).join('');
     return `<div class="suit-group"><h3><span class="suit-${su}">${suitSymbol(su as Suit)}</span> ${suitName(su as Suit)}</h3><div class="cards-row">${cards}</div></div>`;
   }).join('');
@@ -716,7 +716,7 @@ export function openEditPlay(trickIndex: number, playIndex: number, isCurrent: b
     <h3 style="margin-top:0">اصلاح حرکت دست ${fa(trickIndex + 1)} — ${esc(playerName(play.seat))}</h3>
     <p class="muted" style="font-size:13px">کارت فعلی: <b>${esc(cardNameFa(play.cardId))}</b>. کارت تازه را انتخاب کنید. اگر برندهٔ دست عوض شود و دست‌های بعدی به آن وابسته باشند، برنامه ناسازگاری را نشان می‌دهد و بی‌صدا چیزی را جابه‌جا نمی‌کند.</p>
     <div class="cards-row" style="max-height:46dvh;overflow-y:auto">
-      ${candidates.map((id) => `<button type="button" class="playing-card suit-${Math.floor(id / 13)}${id === play.cardId ? ' legal-rec' : ''}" data-action="edit-pick" data-trick="${trickIndex}" data-play="${playIndex}" data-current="${isCurrent ? 1 : 0}" data-card="${id}" aria-label="${esc(cardNameFa(id))}"><span class="rk">${id % 13 === 12 ? 'A' : id % 13 === 11 ? 'K' : id % 13 === 10 ? 'Q' : id % 13 === 9 ? 'J' : String((id % 13) + 2)}</span><span class="sym">${suitSymbol(Math.floor(id / 13) as Suit)}</span></button>`).join('')}
+      ${candidates.map((id) => `<button type="button" class="playing-card suit-${Math.floor(id / 13)}${id === play.cardId ? ' legal-rec' : ''}" data-action="edit-pick" data-trick="${trickIndex}" data-play="${playIndex}" data-current="${isCurrent ? 1 : 0}" data-card="${id}" aria-label="${esc(cardNameFa(id))}"><span class="rk">${rankLabel(id % 13)}</span><span class="sym">${suitSymbol(Math.floor(id / 13) as Suit)}</span></button>`).join('')}
     </div>
     <div class="btn-row" style="margin-top:12px"><button class="btn ghost" data-action="modal-close">لغو</button></div>`);
 }

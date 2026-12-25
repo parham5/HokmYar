@@ -9,7 +9,7 @@ import {
   weaknessProfile, BLUNDER_REGRET, type DrillPosition, type MistakeClassification,
 } from './core/coach';
 import {
-  App, AppDrills, cardHTML, esc, fa, openModal, pct, recordDrillAttempt, suitName, suitSymbol,
+  App, AppDrills, cardHTML, esc, fa, openModal, pct, rankLabel, recordDrillAttempt, suitName, suitSymbol,
 } from './ui-common';
 
 interface ClassifiedReview { review: DecisionReview; cls: MistakeClassification }
@@ -139,7 +139,7 @@ function drillHTML(d: DrillPosition): string {
     return `<button type="button" class="playing-card suit-${Math.floor(c / 13)}${isBest ? ' legal-rec' : ''}${answered && c !== d.bestCardId ? ' illegal' : ''}"
       data-action="drill-pick" data-card="${c}" ${isLegal && !drillAnswered ? '' : 'disabled'}
       aria-label="${esc(cardNameFa(c))}${isLegal ? '' : '، نامجاز در این زمینه'}${isBest ? '، بهترین گزینهٔ لحظه' : ''}">
-      <span class="rk">${c % 13 === 12 ? 'A' : c % 13 === 11 ? 'K' : c % 13 === 10 ? 'Q' : c % 13 === 9 ? 'J' : String(c % 13 + 2)}</span>
+      <span class="rk">${rankLabel(c % 13)}</span>
       <span class="sym">${suitSymbol(Math.floor(c / 13) as Suit)}</span></button>`;
   }).join('');
   const playsHtml = obs.currentPlays.length ? `<div class="cards-row" style="margin:8px 0">
