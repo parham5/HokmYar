@@ -4,7 +4,8 @@ import { DEFAULT_RULES, deriveTable, type TableConfig } from '../src/core/rules'
 import { beginDeal, createMatch, playCard, type MatchState } from '../src/core/engine';
 import { buildObservable, legalFromHand, mulberry32 } from '../src/core/ai';
 import { shuffleInPlace } from '../src/core/ai-helpers';
-import { councilRecommend, DEFAULT_COUNCIL_EXPERTS } from '../src/core/council';
+import { adjudicatedRecommend, councilRecommend, DEFAULT_COUNCIL_EXPERTS } from '../src/core/council';
+import { recommendMove } from '../src/core/ai';
 
 const SP: Suit = 0;
 
@@ -73,5 +74,19 @@ describe('council adapters on real observables', () => {
     const obs = buildObservable(s)!;
     const res = councilRecommend(obs, { budgetMs: 60, seed: 1, fixedSamples: 12, experts: ['pimc'] });
     expect(res.decision.best).toBe(makeCard(SP, 0));
+  });
+
+  it('adjudicator: legal, never escalates with trigger 0, always escalates with trigger 1 when 2+ cards', () => {
+    const s0 = freshState(61);
+    const obs = buildObservable(s0)!;
+    const legal = legalFromHand(obs.userHand, obs.leadSuit);
+    const never = adjudicatedRecommend(obs, { budgetMs: 80, seed: 2, fixedSamples: 16, marginTrigger: 0 });
+    expect(never.escalated).toBe(false);
+    expect(legal).toContain(never.best!);
+    const always = adjudicatedRecommend(obs, { budgetMs: 80, seed: 2, fixedSamples: 16, marginTrigger: 1 });
+    if (legal.length >= 2) expect(always.escalated).toBe(true);
+    expect(legal).toContain(always.best!);
+    const pimc = recommendMove(obs, { budgetMs: 80, seed: 2, useExactEndgame: true, fixedSamples: 16 });
+    expect(never.pimcBest).toBe(pimc.best);
   });
 });

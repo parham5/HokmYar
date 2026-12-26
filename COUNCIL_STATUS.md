@@ -107,3 +107,23 @@ rm -rf /tmp/hokm-frozen && mkdir -p /tmp/hokm-frozen && git archive 09ac17699290
 # R3 council screen (screening seeds)
 npx tsx scripts/evaluate-independent.ts --protocol=A --seeds=16 --seed-base=145000001 --candidate=council --experts=pimc,omega,ismcts:0.2,neural:0.5 --vote=rank --fixed-samples=32 --out=docs/council-screens/r2-weights-rank.json
 ```
+
+## Session 3: PIMC-anchored adjudicator (`adjudicatedRecommend`)
+
+Design: PIMC v1 decides every move. Only when PIMC's top-2 margin is below `marginTrigger`, Omega (v3/seq/zoo) re-estimates the same legal cards with a new seed, and the decision is the argmax of the mean round-win probability of the two estimates (same quantity, same scale; this is variance reduction, not a vote). Otherwise the PIMC move is returned unchanged.
+
+Fresh screening seeds `147000001`, protocol A, 32 seeds (64 primary matches), fixed 32 samples per engine:
+
+| Trigger margin | Cand / base (primary) | Discordant | McNemar p | Median decision |
+|---|---|---|---|---|
+| 0.05 | 33 / 31 (51.6%, CI 39.6–63.4%) | 12 vs 10 | 0.83 | 13.6 ms (PIMC ~10 ms) |
+| 0.15 | 33 / 31 (51.6%) | 10 vs 8 | 0.81 | 14.0 ms |
+
+Verdict: no detectable gain over PIMC v1. Not promoted. Raw JSON: `docs/council-screens/adjudicator-*.json`.
+
+Status of the brief's remaining items (honest):
+- Done: adjudicator PIMC-anchored escalation (above), with tests.
+- Not done: learned gating/calibration, counterfactual value learning, persistent information-set trees, particle filter, opponent models, training factory, DeepHokm optimization, WASM/SIMD, latency-mode comparison, browser E2E, GitHub Pages deploy.
+- Evidence is far below the 5000-match target. Fresh final seeds for any future claim must come from the reserved range `300000001+` (confirmation stage), since `150000001+` is now exposed.
+
+Next experiments (only if a new signal source is added): specialists evaluated in their own situations (opening, endgame), not in full matches only; a learned trigger fitted on a separate tuning seed range before any held-out test.

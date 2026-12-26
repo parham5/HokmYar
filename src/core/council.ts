@@ -95,3 +95,56 @@ export function councilRecommend(o: Observable, opts: CouncilRunOptions): Counci
   const decision = aggregateCouncil(reports, { ...DEFAULT_COUNCIL_OPTIONS, ...opts.vote });
   return { decision, reports, bestByExpert };
 }
+
+// ─── Adjudicator: PIMC-anchored، با تشدید جست‌وجو فقط برای تصمیم‌های مناقشه‌برانگیز ───
+// دلیل طراحی: شورای رأی‌گیری (بالا) نسبت به PIMC زیان داشت. این آداپتور PIMC را
+// مرجع نگه می‌دارد. فقط وقتی حاشیهٔ دو کارت برتر PIMC کمتر از marginTrigger باشد،
+// Omega همان کارت‌های مشترک را دوباره برآورد می‌کند و میانگین احتمال‌های برد دور
+// (هر دو در یک مقیاس، یعنی کاهش واریانس همان کمیت) تصمیم نهایی است.
+// Agreement یا رأی‌گیری در این مسیر استفاده نمی‌شود.
+export interface AdjudicatorOptions {
+  budgetMs: number;
+  seed: number;
+  fixedSamples?: number;
+  /** اگر حاشیهٔ بالا-دوم PIMC کمتر از این مقدار باشد، تشدید انجام می‌شود */
+  marginTrigger: number;
+}
+
+export interface AdjudicatorResult {
+  best: number | null;
+  escalated: boolean;
+  pimcBest: number | null;
+  costMs: number;
+}
+
+export function adjudicatedRecommend(o: Observable, opts: AdjudicatorOptions): AdjudicatorResult {
+  const legal = new Set(legalFromHand(o.userHand, o.leadSuit));
+  const pimc = recommendMove(o, {
+    budgetMs: opts.budgetMs, seed: opts.seed, useExactEndgame: true,
+    ...(opts.fixedSamples ? { fixedSamples: opts.fixedSamples } : {}),
+  });
+  const pimcBest = pimc.best !== null && legal.has(pimc.best) ? pimc.best : null;
+  const opts1 = pimc.options.filter((x) => legal.has(x.cardId)).sort((a, b) => b.roundWinProb - a.roundWinProb);
+  if (pimcBest === null || opts1.length < 2) {
+    return { best: pimcBest, escalated: false, pimcBest, costMs: pimc.elapsedMs };
+  }
+  const margin = opts1[0].roundWinProb - opts1[1].roundWinProb;
+  if (margin >= opts.marginTrigger) {
+    return { best: pimcBest, escalated: false, pimcBest, costMs: pimc.elapsedMs };
+  }
+  const second = recommendOmega(o, {
+    budgetMs: opts.budgetMs, seed: opts.seed + 104729, rollout: 'v3', allocation: 'seq', behavior: 'zoo',
+    ...(opts.fixedSamples ? { fixedSamples: opts.fixedSamples } : {}),
+  });
+  const pRW = new Map(pimc.options.map((x) => [x.cardId, x.roundWinProb]));
+  const oRW = new Map(second.options.map((x) => [x.cardId, x.roundWinProb]));
+  let best = pimcBest;
+  let bestVal = -Infinity;
+  for (const c of opts1.map((x) => x.cardId)) {
+    const b = oRW.get(c);
+    if (b === undefined) continue;
+    const avg = (pRW.get(c)! + b) / 2;
+    if (avg > bestVal) { bestVal = avg; best = c; }
+  }
+  return { best, escalated: true, pimcBest, costMs: pimc.elapsedMs + second.elapsedMs };
+}

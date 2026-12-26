@@ -36,7 +36,7 @@ interface EngineApi { simulate: SimModule; rules: RulesModule; ai: AiModule; neu
 interface Args {
   protocol: 'A' | 'B' | 'both'; seeds: number; seedBase: number; config: string;
   mode: 'fixed' | 'latency'; budget: number; fixedSamples: number; frozenDir: string; out: string;
-  candidate: 'pimc' | 'pimc2' | 'tactical' | 'neural' | 'omega' | 'council'; experts: string; vote: 'majority' | 'calibrated' | 'rank'; maxAttempts: number; stage: 'screen' | 'final' | 'confirmation';
+  candidate: 'pimc' | 'pimc2' | 'tactical' | 'neural' | 'omega' | 'council' | 'adjudicator'; delta: number; experts: string; vote: 'majority' | 'calibrated' | 'rank'; maxAttempts: number; stage: 'screen' | 'final' | 'confirmation';
   powerMode: 'fast' | 'balanced' | 'pro' | 'ultimate'; weights: string;
   /** Omega variant spec, e.g. rollout=ab8,alloc=seq,behavior=off,blend=0.03,exact=14,nodes=2500 */
   omega: string;
@@ -66,7 +66,7 @@ function parseArgs(): Args {
   const a: Args = {
     protocol: 'both', seeds: 1, seedBase: 140000001, config: '4x1', mode: 'fixed',
     budget: 50, fixedSamples: 12, frozenDir: '/tmp/hokm-frozen',
-    out: 'docs/eval-independent-smoke.json', candidate: 'pimc', maxAttempts: 80, stage: 'screen', powerMode: 'pro', weights: '', omega: '', dhWeights: '', experts: '', vote: 'calibrated',
+    out: 'docs/eval-independent-smoke.json', candidate: 'pimc', maxAttempts: 80, stage: 'screen', powerMode: 'pro', weights: '', omega: '', dhWeights: '', experts: '', vote: 'calibrated', delta: 0.05,
   };
   for (const raw of process.argv.slice(2)) {
     const m = raw.match(/^--([^=]+)=(.*)$/); if (!m) continue;
@@ -86,10 +86,11 @@ function parseArgs(): Args {
     else if (k === 'frozen-dir') a.frozenDir = v;
     else if (k === 'out') a.out = v;
     else if (k === 'candidate') {
-      if (!['pimc', 'pimc2', 'tactical', 'neural', 'omega', 'council'].includes(v)) throw new Error('candidate must be pimc, pimc2, tactical, neural, omega, or council');
+      if (!['pimc', 'pimc2', 'tactical', 'neural', 'omega', 'council', 'adjudicator'].includes(v)) throw new Error('candidate must be pimc, pimc2, tactical, neural, omega, or council');
       a.candidate = v as Args['candidate'];
     } else if (k === 'omega') a.omega = v;
     else if (k === 'experts') a.experts = v;
+    else if (k === 'delta') a.delta = Number(v);
     else if (k === 'vote') {
       if (!['majority', 'calibrated', 'rank'].includes(v)) throw new Error('vote must be majority, calibrated, or rank');
       a.vote = v as Args['vote'];
@@ -320,6 +321,18 @@ function candidatePolicy(api: EngineApi, times: number[], errors: string[], a: A
       // evaluation.  Ordinary application calls do not pass this override.
       maxWorlds: a.powerMode === 'fast' ? 0 : Number.POSITIVE_INFINITY,
     });
+    return timedPolicy(policy, times, errors);
+  }
+  if (a.candidate === 'adjudicator') {
+    if (!api.council) throw new Error('council module unavailable in candidate engine');
+    const policy: SeatPolicy = (info) => {
+      const r = api.council!.adjudicatedRecommend(info.buildObservable(), {
+        budgetMs: a.budget, seed: Math.floor(info.rng() * 1e9) | 0, marginTrigger: a.delta,
+        ...(a.mode === 'fixed' ? { fixedSamples: a.fixedSamples } : {}),
+      });
+      if (r.best !== null && info.hand.includes(r.best)) return r.best;
+      return api.simulate.tacticalV3Policy()(info);
+    };
     return timedPolicy(policy, times, errors);
   }
   if (a.candidate === 'council') {
