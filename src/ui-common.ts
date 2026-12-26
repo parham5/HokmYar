@@ -1,11 +1,11 @@
 // ─── هستهٔ مشترک رابط: وضعیت برنامه، Worker، مودال، ذخیره ──────────
 import { SUIT_NAMES_FA, SUIT_SYMBOLS, RANKS, toFaDigits, type Suit } from './core/cards';
-import { DEFAULT_RULES, deriveTable, type RulesConfig, type TableConfig } from './core/rules';
+import { DEFAULT_RULES, deriveTable, validateTableConfig, type RulesConfig, type TableConfig } from './core/rules';
 import { RuleError, type MatchState } from './core/engine';
 import { adviseTrump, adviseTrumpV2, ismctsRecommend, recommendMove, recommendMoveV2, suitStrengthScore, type Recommendation, type TrumpAdvice } from './core/ai';
 import { neuralAvailable, neuralRecommend, neuralTrumpAdvice, type NeuralPowerMode } from './core/neural';
 import {
-  clearActiveMatch, listTables, loadActiveMatch, saveActiveMatch, saveTableTemplate,
+  clearActiveMatch, listTables, loadActiveMatch, sanitizeMatchState, saveActiveMatch, saveTableTemplate,
   type SavedTable,
 } from './core/storage';
 import type { DrillPosition } from './core/coach';
@@ -90,11 +90,24 @@ export const App = {
 };
 
 function loadSettings(): Settings {
+  const base: Settings = { theme: 'dark', fourColor: false, bigText: false, vibration: true, wakeLock: false, leftHanded: false, keyboardMode: 'quick', budget: 'smart' };
   try {
     const raw = localStorage.getItem('hokmyar-settings');
-    if (raw) return { theme: 'dark', fourColor: false, bigText: false, vibration: true, wakeLock: false, leftHanded: false, keyboardMode: 'quick', budget: 'smart', ...(JSON.parse(raw) as Partial<Settings>) };
-  } catch { /* noop */ }
-  return { theme: 'dark', fourColor: false, bigText: false, vibration: true, wakeLock: false, leftHanded: false, keyboardMode: 'quick', budget: 'smart' };
+    if (!raw) return base;
+    const value: unknown = JSON.parse(raw);
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return base;
+    const d = value as Partial<Settings>;
+    const out: Settings = { ...base };
+    if (d.theme === 'dark' || d.theme === 'light') out.theme = d.theme;
+    if (d.keyboardMode === 'quick' || d.keyboardMode === 'grid') out.keyboardMode = d.keyboardMode;
+    if (d.budget === 'economy' || d.budget === 'fast' || d.budget === 'smart' || d.budget === 'max') out.budget = d.budget;
+    if (d.algorithm === 'pimc' || d.algorithm === 'pimc2' || d.algorithm === 'neural') out.algorithm = d.algorithm;
+    if (d.powerMode === 'fast' || d.powerMode === 'balanced' || d.powerMode === 'pro' || d.powerMode === 'ultimate') out.powerMode = d.powerMode;
+    for (const key of ['fourColor', 'bigText', 'vibration', 'wakeLock', 'leftHanded'] as const) {
+      if (typeof d[key] === 'boolean') out[key] = d[key];
+    }
+    return out;
+  } catch { return base; }
 }
 
 export function persistSettings(): void {
@@ -110,11 +123,37 @@ export function applySettings(): void {
 }
 
 function loadDraft(): SetupDraft {
+  const base = defaultDraft();
   try {
     const raw = localStorage.getItem('hokmyar-draft');
-    if (raw) return { ...defaultDraft(), ...(JSON.parse(raw) as Partial<SetupDraft>) };
-  } catch { /* noop */ }
-  return defaultDraft();
+    if (!raw) return base;
+    const value: unknown = JSON.parse(raw);
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return base;
+    const d = value as Partial<SetupDraft>;
+    const nPlayers = typeof d.nPlayers === 'number' && Number.isInteger(d.nPlayers) ? d.nPlayers : base.nPlayers;
+    const nDecks = typeof d.nDecks === 'number' && Number.isInteger(d.nDecks) ? d.nDecks : base.nDecks;
+    if (nPlayers < 3 || nPlayers > 500 || nDecks < 1 || nDecks > 50) return base;
+    const rules: RulesConfig = d.rules && typeof d.rules === 'object' && !Array.isArray(d.rules)
+      ? { ...DEFAULT_RULES, ...d.rules } : { ...DEFAULT_RULES };
+    if (validateTableConfig({ nPlayers, nDecks, rules }) !== null) return base;
+    const names = Array.from({ length: nPlayers }, (_, i) => {
+      const name = Array.isArray(d.names) ? d.names[i] : undefined;
+      return typeof name === 'string' && name.trim() ? name.trim().slice(0, 40) : base.names[i] ?? `نفر ${i + 1}`;
+    });
+    const seat = (value: unknown, fallback: number): number =>
+      typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < nPlayers ? value : fallback;
+    const bool = (value: unknown, fallback: boolean): boolean => typeof value === 'boolean' ? value : fallback;
+    return {
+      ...base,
+      nPlayers, nDecks, names, rules: structuredClone(rules),
+      userSeat: seat(d.userSeat, Math.min(base.userSeat, nPlayers - 1)),
+      hakimSeat: seat(d.hakimSeat, Math.min(base.hakimSeat, nPlayers - 1)),
+      practice: bool(d.practice, base.practice),
+      practiceSmart: bool(d.practiceSmart, base.practiceSmart),
+      educational: bool(d.educational, base.educational),
+      tableName: typeof d.tableName === 'string' ? d.tableName.slice(0, 60) : base.tableName,
+    };
+  } catch { return base; }
 }
 export function persistDraft(): void {
   try { localStorage.setItem('hokmyar-draft', JSON.stringify(App.draft)); } catch { /* noop */ }
@@ -123,7 +162,20 @@ export function persistDraft(): void {
 export function loadArchive(): void {
   try {
     const raw = localStorage.getItem('hokmyar-archive');
-    App.archive = raw ? (JSON.parse(raw) as ArchiveEntry[]) : [];
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(parsed)) { App.archive = []; return; }
+    App.archive = parsed.flatMap((value): ArchiveEntry[] => {
+      if (!value || typeof value !== 'object' || Array.isArray(value)) return [];
+      const entry = value as Partial<ArchiveEntry>;
+      const state = sanitizeMatchState(entry.state);
+      if (!state) return [];
+      return [{
+        at: typeof entry.at === 'number' && Number.isFinite(entry.at) ? entry.at : state.updatedAt,
+        tableName: typeof entry.tableName === 'string' ? entry.tableName.slice(0, 60) : state.tableName,
+        summaryFa: typeof entry.summaryFa === 'string' ? entry.summaryFa.slice(0, 300) : 'مسابقهٔ ذخیره‌شده',
+        state,
+      }];
+    }).slice(0, 5);
   } catch { App.archive = []; }
 }
 function persistArchive(): void {

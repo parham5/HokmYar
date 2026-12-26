@@ -168,35 +168,47 @@ export interface DecisionReview {
  */
 export function analyzeDecisions(events: { type: string; payload: Record<string, unknown> }[], userSeat: number): DecisionReview[] {
   const out: DecisionReview[] = [];
+  if (!Array.isArray(events)) return out;
+  const record = (value: unknown): value is Record<string, unknown> =>
+    !!value && typeof value === 'object' && !Array.isArray(value);
+  const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
+  const card = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 0 && (value as number) < 52;
   for (let i = 0; i < events.length; i++) {
     const e = events[i];
-    if (e.type !== 'recommendation-shown') continue;
-    const p = e.payload as {
-      best?: number | null; trickIndex?: number; roundNumber?: number;
-      samples?: number; confidence?: string;
-      options?: { cardId: number; matchValue: number }[];
-    };
+    if (!record(e) || e.type !== 'recommendation-shown') continue;
+    const p = record(e.payload) ? e.payload : {};
+    const opts = (Array.isArray(p.options) ? p.options : []).flatMap((value) => {
+      if (!record(value) || !card(value.cardId) || !finite(value.matchValue)) return [];
+      return [{ cardId: value.cardId, matchValue: value.matchValue }];
+    });
+    const best = card(p.best) ? p.best : null;
     let chosen: number | null = null;
     for (let j = i + 1; j < events.length; j++) {
-      const pe = events[j].payload as { seat?: number; cardId?: number };
-      if (events[j].type === 'play' && pe.seat === userSeat) { chosen = pe.cardId ?? null; break; }
-      if (events[j].type === 'recommendation-shown') break;
+      const next = events[j];
+      if (!record(next) || next.type === 'recommendation-shown') {
+        if (record(next) && next.type === 'recommendation-shown') break;
+        continue;
+      }
+      const payload = record(next.payload) ? next.payload : {};
+      if (next.type === 'play' && payload.seat === userSeat && card(payload.cardId)) {
+        chosen = payload.cardId;
+        break;
+      }
     }
-    const opts = p.options ?? [];
-    const bestOpt = opts.find((o) => o.cardId === p.best) ?? (opts[0] ?? null);
+    const bestOpt = opts.find((o) => o.cardId === best) ?? (opts[0] ?? null);
     const chosenOpt = chosen !== null ? opts.find((o) => o.cardId === chosen) : undefined;
     const regret = bestOpt && chosen !== null && chosenOpt
       ? Math.max(0, bestOpt.matchValue - chosenOpt.matchValue)
-      : chosen !== null && p.best === chosen ? 0 : null;
+      : chosen !== null && best === chosen ? 0 : null;
     out.push({
-      roundNumber: p.roundNumber ?? 1,
-      trickIndex: p.trickIndex ?? 0,
+      roundNumber: finite(p.roundNumber) ? p.roundNumber : 1,
+      trickIndex: finite(p.trickIndex) ? p.trickIndex : 0,
       chosenCardId: chosen,
-      bestCardId: p.best ?? null,
+      bestCardId: best,
       regret,
       bestMatchValue: bestOpt?.matchValue ?? null,
-      samples: p.samples ?? 0,
-      confidence: p.confidence ?? '',
+      samples: finite(p.samples) ? p.samples : 0,
+      confidence: typeof p.confidence === 'string' ? p.confidence : '',
     });
   }
   return out;

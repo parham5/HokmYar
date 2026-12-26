@@ -4,7 +4,7 @@
 // ترتیب ویژگی‌ها عیناً همان training/nn_ai/features.py است و با تست parity
 // (tests/neural.test.ts روی training/bridge/obs_cases.json) قفل شده است.
 import {
-  cloneSim, exactSolve, finalRoundGains, legalFromHand, matchValueDP, metaFromObservable, sampleWorld, simulateToEnd,
+  cloneSim, exactSolve, finalRoundGains, legalFromHand, matchOutcomeKey, matchValueDP, metaFromObservable, sampleWorld, simulateToEnd,
   suitStrengthScore, tacticalMove, tacticalMoveV3, worldBehaviorWeight,
   type Observable, type Recommendation, type MoveOption, type SimState,
 } from './ai';
@@ -491,9 +491,7 @@ export function neuralRecommend(o: Observable, opts: NeuralRecommendOptions, wei
       rec.n++;
       rec.tricksSum += finalTricks[myTeam] - o.tricksByTeam[myTeam];
       if (winningTeam === myTeam) rec.roundWins++;
-      const gUs = gains[myTeam] ?? 0;
-      const gOpp = oppTeam >= 0 ? (gains[oppTeam] ?? 0) : 0;
-      const gk = `${gUs}|${gOpp}`;
+      const gk = matchOutcomeKey(gains, myTeam, oppTeam);
       rec.gains.set(gk, (rec.gains.get(gk) ?? 0) + 1);
     }
   };

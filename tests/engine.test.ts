@@ -128,8 +128,13 @@ describe('تخلف و شاهد قطعی', () => {
   it('اگر کارت زمینه نزد بازیکن معلوم باشد و او غیرزمینه بدهد: یا رد، یا تخلف ثبت‌شده', () => {
     const hands = explicitHands({ 0: [makeCard(HE, A)], 1: [makeCard(HE, K)] }, 4, 1, 13, 5);
     const s = playingState(4, 1, 3, 0, SP, hands);
-    // شاه دل نزد صندلی ۱ معلوم ثبت می‌شود
+    // Keep the tested club card out of the user's hand and identify its
+    // actual holder; otherwise the fixture itself makes the play impossible.
+    const testedClub = makeCard(CL, 0);
+    s.userHand = s.userHand!.filter((c) => c !== testedClub);
+    // شاه دل و کارت آزمایشی نزد صندلی ۱ معلوم ثبت می‌شوند
     s.knownOthers[1][makeCard(HE, K)] = 1;
+    s.knownOthers[1][testedClub] = 1;
     playCard(s, 0, makeCard(HE, A));
     expect(() => playCard(s, 1, makeCard(CL, 0))).toThrow(/معلوم/);
     expect(() => playCard(s, 1, makeCard(CL, 0), { violationAccepted: true })).not.toThrow();

@@ -55,6 +55,7 @@
     "pairedMatches": true,
     "seatAndTeamRotation": true,
     "partnerDiversityRequired": true,
+    "screeningSeedBase": 140000001,
     "heldOutFinalSeedBase": 150000001,
     "heldOutConfirmationSeedBase": 260000001,
     "trainingSeedRanges": {
@@ -67,7 +68,8 @@
     "minimumFinalIndependentMatchesIfResourcesPermit": 5000,
     "successThreshold": "lower 95% confidence bound >= 0.80; otherwise target remains unverified",
     "legacyMatchSeedFormula": "seedBase + seedIdx*1009 + cfgHash*7919 + swap*1013904223",
-    "harnessNote": "New harness must use one common deal seed for paired candidate/baseline matches and must not include swap in the deal seed; swap changes seats only."
+    "harnessMatchSeedFormula": "seedBase + seedIdx*1009 + cfgHash*7919",
+    "harnessNote": "New harness must use one common deal seed for paired candidate/baseline matches and must not include swap in the deal seed; swap changes seats only. The initial hakim is seedIdx-based and is also independent of swap. To keep later deals identical, the frozen archive precomputes one common round plan for each X/Y pair: identical hands, trump choices, round seeds, and hakim seats. Hakim rotates by round index so later deals never depend on divergent earlier winners. Protocol A reverses candidate/baseline teams in Y; Protocol B replaces only the candidate policy at the same seat in Y with the same partner and opponents. Primary McNemar compares X candidate with Y baseline on the same physical team/seat. Screening uses seed base 140000001; final and confirmation use their reserved ranges."
   },
   "prohibitions": [
     "never weaken or silently replace the frozen baseline",

@@ -91,3 +91,86 @@ parity check, not a claim of equal playing strength or statistical evaluation.
 The tactical fast path also has a 5,000-case randomized card-by-card parity test
 against the reference policies, and the rollout has state-equivalence tests plus
 a regression test for shared observable play objects.
+
+## Independent paired evaluation harness
+
+`scripts/evaluate-independent.ts` compares a candidate policy in the current
+checkout with the archived frozen PIMC v1 baseline. It verifies the frozen
+source hashes from `BASELINE-FREEZE.json` before loading the archive. The frozen
+archive is also the common referee; candidate policy code still comes from the
+current checkout. No engine baseline is replaced.
+
+A pair uses one precomputed round plan, including hands, trump choices, round
+seeds, and hakim seats. This is stronger than reusing only the initial `playMatch`
+seed: later deals in an ordinary match can differ after an earlier winner differs.
+The hakim rotates by round index in this controlled referee so the plan remains
+independent of the policies. The initial hakim and match/deal seed are based on
+`seedIdx` only: **`swap` is never included in the deal seed and changes seats only**,
+as required by the freeze contract. The plan hash and raw outcomes are saved in the
+JSON report.
+
+- **Protocol A:** X has the candidate on team `swap` and frozen PIMC on the other
+  team; Y reverses those roles. X candidate and Y baseline therefore occupy the
+  same physical team/seats for the primary paired comparison.
+- **Protocol B:** X uses the candidate at one seat; Y replaces only that policy
+  with frozen PIMC at the same seat. The tactical-v3 partner and frozen PIMC
+  opponents are unchanged. Seats, teams, and partners rotate across pairs.
+- **Primary statistic:** compare X candidate with Y baseline on the same physical
+  team/seat. Report Wilson 95% intervals and exact McNemar p-values for small
+  discordant counts (continuity-corrected normal approximation for larger
+  counts). Invalid matches with illegal moves or policy errors are excluded from
+  the statistical rates and counted separately in the raw report.
+
+Screening uses seed base **140000001**, separate from the reserved final
+(**150000001+**) and confirmation (**260000001+**) ranges. The harness rejects
+accidental use of reserved ranges with the wrong `--stage`. Example commands:
+
+```bash
+# Small smoke test
+npx tsx scripts/evaluate-independent.ts --protocol=both --seeds=1 \
+  --candidate=pimc --fixed-samples=12 --seed-base=140000001 --stage=screen \
+  --out=/tmp/eval-independent-smoke.json
+
+# Fixed-compute screen (equal sampled-world budget)
+npx tsx scripts/evaluate-independent.ts --protocol=both --seeds=20 \
+  --candidate=pimc --fixed-samples=12 --seed-base=140000001 --stage=screen \
+  --out=docs/eval-independent-fixed-20.json
+
+# Equal-wall-clock screen; label separately from equal compute
+npx tsx scripts/evaluate-independent.ts --protocol=both --seeds=20 \
+  --candidate=pimc --mode=latency --budget=50 --seed-base=140000001 --stage=screen \
+  --out=docs/eval-independent-latency-20.json
+
+# Validate raw pair and aggregate invariants
+node scripts/validate-evaluation.mjs docs/eval-independent-fixed-20.json
+```
+
+The `allRuns` fields are supplementary. In Protocol A they include both role
+orientations; the primary comparison is always X candidate versus Y baseline on
+the same physical team/seat, as described above.
+
+The 100-seed fixed-compute screen used **800 matches** (400 per protocol) and
+**400 paired observations**. Both protocols had zero illegal moves, zero
+failures, and zero discordant paired outcomes for optimized versus frozen PIMC
+(exact McNemar p=1). This is sampled behavioral parity, not evidence of a
+playing-strength improvement. Decision-call CPU timings were:
+
+| Protocol | Optimized median / p95 | Frozen median / p95 |
+|---|---:|---:|
+| A | 1.12 / 7.26 ms | 2.59 / 17.62 ms |
+| B | 1.10 / 7.27 ms | 2.50 / 17.23 ms |
+
+The raw report is `docs/eval-independent-fixed-100.json`; the smaller
+`docs/eval-independent-fixed-20.json` is also retained. Both contain raw pair
+outcomes, plan hashes, decision latencies, and CPU/memory resources.
+
+A separate **5-seed, 50 ms equal-wall-clock screen** used 40 matches and 20
+paired observations. Each protocol had one candidate-discordant pair and zero
+baseline-discordant pairs (exact McNemar p=1). Median policy-call times were
+approximately 50.15 ms optimized versus 50.19 ms frozen in Protocol A, and
+50.15 ms versus 50.18 ms in Protocol B. This small screen is inconclusive for
+playing strength and is not a browser-latency measurement. Its raw report is
+`docs/eval-independent-latency-5.json`.
+
+Browser latency was not measured, and no final 5,000-match confirmation has been
+run. The 80% target remains unverified.
