@@ -799,9 +799,10 @@ export function renderSettings(el: HTMLElement): void {
         <select id="algo-sel" data-setting-select="algorithm">
           <option value="pimc" ${!s.algorithm || s.algorithm === 'pimc' ? 'selected' : ''}>PIMC — قوی‌ترین موتور سنجش‌شده؛ پیش‌فرض</option>
           <option value="pimc2" ${s.algorithm === 'pimc2' ? 'selected' : ''}>PIMC2 — آزمایشی (بدون برتری معنادار در سنجش‌ها)</option>
+          <option value="omega" ${s.algorithm === 'omega' ? 'selected' : ''}>PIMC پیشرفته (Omega) — آزمایشی؛ وزن‌دهی رفتاری نرم روی حرکت‌های دیده‌شده</option>
           <option value="neural" ${s.algorithm === 'neural' ? 'selected' : ''} ${neuralAvailable() ? '' : 'disabled'}>شبکهٔ عصبی آموزش‌دیده + جست‌وجو (آزمایشی)${neuralAvailable() ? '' : ' (وزن‌ها در این نسخه موجود نیست)'}</option>
         </select>
-        <div class="muted" style="font-size:13px">PIMC بر اساس کمپین جفت‌شدهٔ ۶۰۰ مسابقه انتخاب شد؛ neural و PIMC2 آزمایشی‌اند و برتری معنادار نسبت به PIMC نشان نداده‌اند. برای تمرین مستقیم با ربات قوی، PIMC و «ربات قوی» را فعال کنید.</div></div>
+        <div class="muted" style="font-size:13px">PIMC بر اساس کمپین جفت‌شدهٔ ۶۰۰ مسابقه انتخاب شد؛ neural و PIMC2 آزمایشی‌اند و برتری معنادار نسبت به PIMC نشان نداده‌اند. Omega در سنجش‌های جفت‌شدهٔ تازه در سطح دور برتر بود (۵۳٪ در برابر ۴۷٪، تجمیعی) ولی برتری مسابقه‌اش هنوز قطعی نیست؛ جزئیات: docs/OMEGA-AI.md. برای تمرین مستقیم با ربات قوی، PIMC و «ربات قوی» را فعال کنید.</div></div>
       <div class="field"><label for="power-sel">حالت قدرت شبکهٔ عصبی</label>
         <select id="power-sel" data-setting-select="powerMode">
           <option value="fast" ${s.powerMode === 'fast' ? 'selected' : ''}>سریع — فقط شبکه، پاسخ آنی (مناسب گوشی ضعیف)</option>
