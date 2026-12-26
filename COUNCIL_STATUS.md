@@ -14,9 +14,9 @@ The frozen archive was rebuilt with `git archive` and all 8 source SHA-256 hashe
 | Council real-expert adapters (`src/core/council.ts`) | implemented, 5 tests |
 | Council candidate in independent harness (`--candidate=council`) | implemented |
 | Council in UI / worker | **not integrated** (experimental, harness-only) |
-| Promotion evidence | see "Results" below; not promoted unless confirmation passes |
+| Promotion evidence | held-out final (150000001+) shows no advantage on A or B; **not promoted** |
 | DeepHokm Q-Hybrid K6144 | adapter exists (`src/core/deephokm.ts`), weights **not in repo** (owner gate) |
-| 5000-match / 80% target | **not reached** (see Results) |
+| 5000-match / 80% target | **not reached**; held-out final used 192 primary matches total |
 
 ## Expert registry
 
@@ -67,9 +67,25 @@ Screen seeds `145000001` (same seeds reused for selection, so these are **not** 
 
 Diagnostic (30 first-lead deals, 32 samples): median roundWinProb range per expert: PIMC 0.19, Omega 0.13, ISMCTS 0.64, neural 0.06. Pairwise best-card agreement was low (10–27%), showing that first-lead decisions are close and noisy at 32 samples.
 
-Confirmation (fresh seeds `146000001`, the R3 configuration fixed in advance): see the section below.
+Fresh-seed confirmation (seed base `146000001`, configuration fixed before running):
 
-CONFIRMATION_PLACEHOLDER
+| Protocol | Config | Match wins (cand / base) | Discordant (cand vs base) | McNemar p | Result |
+|---|---|---|---|---|---|
+| A, 32 seeds (64 primary matches) | R3 config | 36 / 28 (56.2%, CI 44.1–67.7%) | 10 vs 2 | 0.039 | CI lower bound < 50%: fails pre-registered rule |
+| B, 16 seeds (32 matches) | R3 config | 15 / 17 (46.9%, CI 30.9–63.6%) | 3 vs 5 | 0.73 | no edge |
+
+**Held-out final (reserved seeds `150000001+`, the only range valid for final claims; configuration unchanged):**
+
+| Protocol | Seeds | Primary matches | Match wins (cand / base) | Candidate rate, CI | Discordant | McNemar p | Result |
+|---|---|---|---|---|---|---|---|
+| A (2v2) | 64 | 128 | 61 / 67 | 47.7%, [39.2, 56.3] | 16 vs 22 | 0.42 | no edge (fresh-seed +56% did not replicate) |
+| B (1+fixed partner) | 32 | 64 | 31 / 29 | 48.4%, [36.6, 60.4] | 9 vs 7 | 0.80 | no edge |
+
+Cost (fixed 32 samples per expert, same screen): council decision median 22 ms, p95 ~70 ms; PIMC v1 median ~10 ms, p95 ~48 ms. The council is about 2.2× the cost of PIMC at equal samples per expert.
+
+**Verdict: the council does not beat frozen PIMC v1 on held-out seeds (protocol A or B). The apparent screen and confirmation gains were not reproduced. PIMC v1 remains the production default. The council stays an experimental library and harness option; it is not promoted.**
+
+Honest interpretation: the earlier 'significant' results came from variant selection on reused seeds plus a small confirmation. Under the pre-registered rule they fail. The fixed-temperature aggregation, the ISMCTS and neural experts (not equal in strength to PIMC), and the lack of shared-world adjudication are the likely reasons the council does not add strength. Improving it needs learned calibration and weights from much more data, not more seeds on the same protocol.
 
 ## Decision rule (pre-registered)
 - Promote a council only if: fresh-seed match win rate CI lower bound > 50% AND paired McNemar p < 0.05 on fresh seeds, with no illegal moves and no invalid matches.
@@ -80,7 +96,7 @@ CONFIRMATION_PLACEHOLDER
 - Latency: the council runs all experts in sequence, so one decision costs the sum of the expert costs. The 250 ms / 1 s targets are not met by the council.
 - Budget split: latency-mode budgets are divided among experts (not yet tuned).
 - No browser E2E or UI integration for the council. The product default is unchanged.
-- Confirmation is on a small sample (32 seeds protocol A, 16 seeds protocol B). That is far below the 5000-match target.
+- Evidence totals are far below the 5000-match target (the held-out final used 192 primary matches).
 
 ## Reproduce
 
