@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "createdAt": "2026-12-26T07:19:00Z",
+  "repository": "https://github.com/parham5/HokmYar",
+  "frozenRevision": "09ac17699290693d3966d0c53e8aee86ed82035d",
+  "frozenRevisionSubject": "Merge pull request #8 from parham5/arena/ec3957b9-hokmyar",
+  "developmentBranch": "arena/0667bf45-hokmyar",
+  "sourceSha256": {
+    "src/core/ai.ts": "cd2873f9d1be51a524d45fac251b742c878a457e307288e3935bd3d636435072",
+    "src/core/simulate.ts": "0003a609f0fdbf7c5a343bab934992297e27a7f0e60110d0d18aac5fc413182f",
+    "src/core/rules.ts": "d47183641b62e4fe9498002f47c4668bbc22c25114980099aec02b9d7f42191a",
+    "src/core/engine.ts": "ea109c02157881671dc83655a59e1ff0546692f5b70afd80669cff8cfe59acd8",
+    "src/core/cards.ts": "cf4d5cf0b02d38e03a93f5950446d743f0a66a1285685028fd3116a09baa0470",
+    "src/core/ai-helpers.ts": "c03559c5d65d529acb00cde0db26d239fd6327472283654dafd7529ecf5a88f0",
+    "src/core/neural.ts": "46e4bee4abe9f70591bb87558ab5c08de84e924ffcdb58cfa5fa4a4c214aa782",
+    "src/core/neural-weights.ts": "dc7f706b5f204f3bcb46c4aa2b17e00312665894dc9a8c51f5581bd1e42fe8b4"
+  },
+  "primaryBaseline": {
+    "name": "PIMC v1 / production default",
+    "entryPoint": "src/core/ai.ts:recommendMove",
+    "rolloutPolicy": "tacticalMove (v2)",
+    "useExactEndgame": true,
+    "exactEndgameThresholdRemainingCards": 14,
+    "candidatePolicy": "all distinct legal cards, with the existing phase-2 shortlist",
+    "matchValue": "matchValueDP over sampled round-outcome gains",
+    "uiBudgetsMs": {
+      "economy": 180,
+      "fast": 450,
+      "smart": 1200,
+      "max": 3000
+    },
+    "weights": null,
+    "note": "The frozen revision is the authoritative source. Later optimization must not silently change this policy or its evaluation behavior."
+  },
+  "secondaryBaselines": [
+    { "name": "Tactical v3", "entryPoint": "src/core/ai.ts:tacticalMoveV3", "parameters": "DEFAULT_V3_PARAMS" },
+    { "name": "PIMC2", "entryPoint": "src/core/ai.ts:recommendMoveV2", "status": "experimental; not the primary baseline" },
+    { "name": "ISMCTS", "entryPoint": "src/core/ai.ts:ismctsRecommend", "status": "experimental; not the primary baseline" },
+    { "name": "Neural Pro", "entryPoint": "src/core/neural.ts:neuralRecommend", "status": "bundled weights are absent in this checkout; do not claim an evaluation without them" }
+  ],
+  "rules": {
+    "config": "DEFAULT_RULES",
+    "targetScore": 3,
+    "normalPoints": 1,
+    "katPoints": 2,
+    "hakimKatPoints": 3,
+    "initialCount": 5,
+    "allowDehlokam": true,
+    "specialScoreSingleTrick": true,
+    "winTricksOverride": null
+  },
+  "evaluationContract": {
+    "protocolA": "two candidate teammates versus two frozen-baseline teammates",
+    "protocolB": "one candidate with a fixed partner versus a strong opposing team; compare with the frozen baseline under identical partner/opponent conditions",
+    "pairedMatches": true,
+    "seatAndTeamRotation": true,
+    "partnerDiversityRequired": true,
+    "heldOutFinalSeedBase": 150000001,
+    "heldOutConfirmationSeedBase": 260000001,
+    "trainingSeedRanges": {
+      "league": 11000001,
+      "trumpOracle": 12000001,
+      "teacherA": 20000001,
+      "teacherB": 21000001,
+      "selfPlay": 30000001
+    },
+    "minimumFinalIndependentMatchesIfResourcesPermit": 5000,
+    "successThreshold": "lower 95% confidence bound >= 0.80; otherwise target remains unverified",
+    "legacyMatchSeedFormula": "seedBase + seedIdx*1009 + cfgHash*7919 + swap*1013904223",
+    "harnessNote": "New harness must use one common deal seed for paired candidate/baseline matches and must not include swap in the deal seed; swap changes seats only."
+  },
+  "prohibitions": [
+    "never weaken or silently replace the frozen baseline",
+    "never use hidden hands, future distributions, or hidden RNG seeds in a policy",
+    "never integrate DeepHokm weights without established redistribution/ modification permission",
+    "never claim unexecuted training scale or browser testing"
+  ]
+}
