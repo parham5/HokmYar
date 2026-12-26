@@ -52,7 +52,7 @@ function decodeMatrix(packed: { shape: [number, number]; data: string; scales: n
   return { data: out, cols: rows };
 }
 
-function decodePolicy(p: NonNullable<PackedNet['policy']>): DecodedNet {
+export function decodePackedPolicy(p: NonNullable<PackedNet['policy']>): DecodedNet {
   const W1 = decodeMatrix(p.W1); const W2 = decodeMatrix(p.W2);
   const Wp = decodeMatrix(p.Wp); const Wv = decodeMatrix(p.Wv);
   return {
@@ -81,7 +81,7 @@ export function getNeuralWeights(): NeuralWeights | null {
   try {
     if (!NEURAL_PACKED || !NEURAL_PACKED.policy) { cachedWeights = null; return null; }
     cachedWeights = {
-      policy: decodePolicy(NEURAL_PACKED.policy!),
+      policy: decodePackedPolicy(NEURAL_PACKED.policy!),
       trump: NEURAL_PACKED.trump ? decodeTrump(NEURAL_PACKED.trump) : null,
     };
   } catch { cachedWeights = null; }
@@ -291,6 +291,8 @@ export function trumpMargins(net: DecodedTrumpNet, features: Float32Array): numb
 export type NeuralPowerMode = 'fast' | 'balanced' | 'pro' | 'ultimate';
 export interface NeuralRecommendOptions {
   budgetMs: number; seed: number; powerMode?: NeuralPowerMode; useExactEndgame?: boolean;
+  /** Evaluation-only world cap override; normal UI calls keep the power preset. */
+  maxWorlds?: number;
 }
 export const POWER_PRESETS: Record<NeuralPowerMode, { maxWorlds: number; topK: number; exactMaxCards: number; behaviorWeights: boolean; rolloutV3: boolean; searchPlies: number; searchMaxCards: number }> = {
   fast: { maxWorlds: 0, topK: 99, exactMaxCards: 0, behaviorWeights: false, rolloutV3: true, searchPlies: 0, searchMaxCards: 0 },
@@ -395,6 +397,8 @@ export function neuralRecommend(o: Observable, opts: NeuralRecommendOptions, wei
   if (!w) throw new Error('neural weights unavailable');
   const mode = opts.powerMode ?? 'balanced';
   const preset = POWER_PRESETS[mode];
+  const maxWorlds = opts.maxWorlds ?? preset.maxWorlds;
+  if (maxWorlds < 0 || Number.isNaN(maxWorlds)) throw new Error('maxWorlds must be non-negative');
   const net = w.policy;
   const legalTypes = distinctSorted(legalFromHand(o.userHand, o.leadSuit));
   if (legalTypes.length === 0) return emptyRec(o, t0, 'دست من خالی است.');
@@ -413,7 +417,7 @@ export function neuralRecommend(o: Observable, opts: NeuralRecommendOptions, wei
   }
   const byProb = [...legalTypes].sort((a, b) => out.probsLegal[b] - out.probsLegal[a]);
   const nnBest = byProb[0];
-  if (preset.maxWorlds === 0) {
+  if (maxWorlds === 0) {
     const optsSorted: MoveOption[] = [...legalTypes].sort((a, b) => out.probsLegal[b] - out.probsLegal[a])
       .map((c) => ({ cardId: c, matchValue: out.roundWinProb, roundWinProb: out.roundWinProb, expectedTeamTricks: out.trickDiff, samples: 0 }));
     return {
@@ -497,7 +501,7 @@ export function neuralRecommend(o: Observable, opts: NeuralRecommendOptions, wei
   };
 
   let nullStreak = 0;
-  while (worldsUsed < preset.maxWorlds) {
+  while (worldsUsed < maxWorlds) {
     if (performance.now() >= deadline && worldsUsed >= 8) break;
     if (useWeights) {
       const BATCH = 12;
@@ -519,7 +523,7 @@ export function neuralRecommend(o: Observable, opts: NeuralRecommendOptions, wei
         for (let i = 0; i < weights.length; i++) { r -= weights[i]; if (r <= 0) return batch[i]; }
         return batch[batch.length - 1];
       };
-      for (let k = 0; k < BATCH && worldsUsed < preset.maxWorlds; k++) evaluateWorld(pick());
+      for (let k = 0; k < BATCH && worldsUsed < maxWorlds; k++) evaluateWorld(pick());
     } else {
       const wld = sampleWorld(o, rng);
       if (!wld) { if (++nullStreak > 60) break; continue; }

@@ -12,6 +12,8 @@
 //   npx tsx scripts/evaluate-independent.ts --protocol=both --seeds=20 --candidate=pimc --fixed-samples=12
 // Equal-wall-clock screen:
 //   npx tsx scripts/evaluate-independent.ts --protocol=both --seeds=20 --candidate=pimc --mode=latency --budget=50
+// Neural + search against the same frozen referee/PIMC baseline:
+//   npx tsx scripts/evaluate-independent.ts --protocol=both --seeds=20 --candidate=neural --mode=latency --budget=250 --power-mode=pro
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -25,11 +27,13 @@ import type { RulesConfig } from '../src/core/rules';
 type SimModule = typeof import('../src/core/simulate');
 type RulesModule = typeof import('../src/core/rules');
 type AiModule = typeof import('../src/core/ai');
-interface EngineApi { simulate: SimModule; rules: RulesModule; ai: AiModule }
+type NeuralModule = typeof import('../src/core/neural');
+interface EngineApi { simulate: SimModule; rules: RulesModule; ai: AiModule; neural: NeuralModule }
 interface Args {
   protocol: 'A' | 'B' | 'both'; seeds: number; seedBase: number; config: string;
   mode: 'fixed' | 'latency'; budget: number; fixedSamples: number; frozenDir: string; out: string;
-  candidate: 'pimc' | 'pimc2' | 'tactical'; maxAttempts: number; stage: 'screen' | 'final' | 'confirmation';
+  candidate: 'pimc' | 'pimc2' | 'tactical' | 'neural'; maxAttempts: number; stage: 'screen' | 'final' | 'confirmation';
+  powerMode: 'fast' | 'balanced' | 'pro' | 'ultimate'; weights: string;
 }
 interface PlannedRound {
   attempt: number; hakimSeat: number; roundSeed: number; trump: Suit; hands: number[][];
@@ -54,7 +58,7 @@ function parseArgs(): Args {
   const a: Args = {
     protocol: 'both', seeds: 1, seedBase: 140000001, config: '4x1', mode: 'fixed',
     budget: 50, fixedSamples: 12, frozenDir: '/tmp/hokm-frozen',
-    out: 'docs/eval-independent-smoke.json', candidate: 'pimc', maxAttempts: 80, stage: 'screen',
+    out: 'docs/eval-independent-smoke.json', candidate: 'pimc', maxAttempts: 80, stage: 'screen', powerMode: 'pro', weights: '',
   };
   for (const raw of process.argv.slice(2)) {
     const m = raw.match(/^--([^=]+)=(.*)$/); if (!m) continue;
@@ -74,9 +78,13 @@ function parseArgs(): Args {
     else if (k === 'frozen-dir') a.frozenDir = v;
     else if (k === 'out') a.out = v;
     else if (k === 'candidate') {
-      if (!['pimc', 'pimc2', 'tactical'].includes(v)) throw new Error('candidate must be pimc, pimc2, or tactical');
+      if (!['pimc', 'pimc2', 'tactical', 'neural'].includes(v)) throw new Error('candidate must be pimc, pimc2, tactical, or neural');
       a.candidate = v as Args['candidate'];
-    } else if (k === 'max-attempts') a.maxAttempts = Math.max(1, Math.min(80, parseInt(v, 10) || 80));
+    } else if (k === 'power-mode') {
+      if (!['fast', 'balanced', 'pro', 'ultimate'].includes(v)) throw new Error('invalid neural power mode');
+      a.powerMode = v as Args['powerMode'];
+    } else if (k === 'weights') a.weights = v;
+    else if (k === 'max-attempts') a.maxAttempts = Math.max(1, Math.min(80, parseInt(v, 10) || 80));
     else if (k === 'stage') {
       if (!['screen', 'final', 'confirmation'].includes(v)) throw new Error('stage must be screen, final, or confirmation');
       a.stage = v as Args['stage'];
@@ -116,8 +124,25 @@ async function loadEngine(directory: string): Promise<EngineApi> {
   const simulate = await import(pathToFileURL(join(directory, 'src/core/simulate.ts')).href) as SimModule;
   const rules = await import(pathToFileURL(join(directory, 'src/core/rules.ts')).href) as RulesModule;
   const ai = await import(pathToFileURL(join(directory, 'src/core/ai.ts')).href) as AiModule;
-  return { simulate, rules, ai };
+  const neural = await import(pathToFileURL(join(directory, 'src/core/neural.ts')).href) as NeuralModule;
+  return { simulate, rules, ai, neural };
 }
+type PackedPolicy = Parameters<NeuralModule['decodePackedPolicy']>[0];
+
+function readPackedPolicy(path: string): PackedPolicy {
+  const text = readFileSync(path, 'utf8');
+  let document: { policy?: PackedPolicy };
+  try {
+    document = JSON.parse(text) as { policy?: PackedPolicy };
+  } catch {
+    const match = text.match(/export const NEURAL_PACKED:\s*PackedNet\s*=\s*(\{.*\});\s*;?\s*$/s);
+    if (!match) throw new Error(`no NEURAL_PACKED object in ${path}`);
+    document = JSON.parse(match[1]) as { policy?: PackedPolicy };
+  }
+  if (!document.policy) throw new Error(`no policy weights in ${path}`);
+  return document.policy;
+}
+
 function verifyFrozen(frozenDir: string, repoRoot: string): { revision: string; files: number } {
   const manifest = JSON.parse(readFileSync(join(repoRoot, 'docs/BASELINE-FREEZE.json'), 'utf8')) as {
     frozenRevision: string; sourceSha256: Record<string, string>;
@@ -233,6 +258,16 @@ function pimcPolicy(api: EngineApi, times: number[], errors: string[], variant: 
 }
 function candidatePolicy(api: EngineApi, times: number[], errors: string[], a: Args): SeatPolicy {
   if (a.candidate === 'tactical') return timedPolicy(api.simulate.tacticalV3Policy(), times, errors);
+  if (a.candidate === 'neural') {
+    if (!api.neural.neuralAvailable()) throw new Error('neural weights unavailable for independent evaluation');
+    const policy: SeatPolicy = (info) => api.neural.neuralPolicyCard(info.buildObservable(), {
+      budgetMs: a.budget, seed: Math.floor(info.rng() * 1e9) | 0, powerMode: a.powerMode,
+      // Let the wall-clock deadline, rather than the UI preset cap, bound this
+      // evaluation.  Ordinary application calls do not pass this override.
+      maxWorlds: a.powerMode === 'fast' ? 0 : Number.POSITIVE_INFINITY,
+    });
+    return timedPolicy(policy, times, errors);
+  }
   return pimcPolicy(api, times, errors, a.candidate === 'pimc2' ? 'v2' : 'v1', a);
 }
 function isValid(record: MatchRecord): boolean {
@@ -271,6 +306,9 @@ function apiWilson(wins: number, n: number): [number, number] {
 
 async function main(): Promise<void> {
   const a = parseArgs();
+  if (a.candidate === 'neural' && a.mode !== 'latency') {
+    throw new Error('neural evaluation uses power-preset search; use --mode=latency for an explicit wall-clock budget');
+  }
   if (a.stage === 'screen' && a.seedBase >= 150000000) {
     throw new Error('screening must use a seed base below 150000000; use --stage=final or confirmation for reserved ranges');
   }
@@ -284,6 +322,14 @@ async function main(): Promise<void> {
   const frozen = verifyFrozen(a.frozenDir, repoRoot);
   const frozenApi = await loadEngine(a.frozenDir);
   const currentApi = await loadEngine(repoRoot);
+  let weightsSha256: string | null = null;
+  if (a.weights && a.candidate !== 'neural') throw new Error('--weights is only valid with --candidate=neural');
+  if (a.candidate === 'neural' && a.weights) {
+    weightsSha256 = createHash('sha256').update(readFileSync(a.weights)).digest('hex');
+    currentApi.neural.setNeuralWeightsForTest({ policy: currentApi.neural.decodePackedPolicy(readPackedPolicy(a.weights)), trump: null });
+  } else if (a.candidate === 'neural') {
+    weightsSha256 = createHash('sha256').update(readFileSync(join(repoRoot, 'src/core/neural-weights.ts'))).digest('hex');
+  }
   const configMatch = a.config.match(/^(\d+)x(\d+)$/);
   if (!configMatch) throw new Error('config must look like 4x1');
   const nPlayers = parseInt(configMatch[1], 10); const nDecks = parseInt(configMatch[2], 10);
@@ -420,9 +466,14 @@ async function main(): Promise<void> {
   }
   const report = {
     generatedAt: new Date().toISOString(), args: a, stage: a.stage, frozen, currentRevision: currentHead(),
+    modelWeights: a.candidate === 'neural'
+      ? { source: a.weights || 'checked-in src/core/neural-weights.ts', sha256: weightsSha256 }
+      : null,
     modeNote: a.mode === 'fixed'
       ? 'Equal fixed sampled-world budget; recommendMove enforces a minimum of 12 worlds.'
-      : 'Equal wall-clock budget; the optimized engine may sample more worlds. This is not an equal-compute comparison.',
+      : a.candidate === 'neural'
+        ? `Equal wall-clock budget for neural (${a.powerMode}) and frozen PIMC; different search algorithms may sample different world counts. This is not an equal-compute comparison.`
+        : 'Equal wall-clock budget; the optimized engine may sample more worlds. This is not an equal-compute comparison.',
     refereeNote: 'Both X/Y runs use the frozen archive as referee and the same precomputed round plan (hands, trump, round seeds, and hakim seats). Hakim rotates by round index so later deals do not depend on divergent earlier winners.',
     pairingNote: 'Protocol A reverses candidate/baseline teams in Y. Protocol B replaces only the candidate policy at the same seat in Y, with the same fixed tactical-v3 partner and frozen PIMC opponents. Primary McNemar compares X candidate with Y baseline on the same physical team/seat.',
     protocols: summary, matches: records,

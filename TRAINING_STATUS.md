@@ -80,3 +80,25 @@ npm test
 ## محدودیت‌های صادقانه
 - ۲ هسته/۳٫۸GB RAM و بدون GPU: سقف عملی دادهٔ معلم در هر نشست محدود است؛ آموزش در چرخه‌های ادامه‌پذیر طراحی شده.
 - هدف ۸۰٪ فقط با ارزیابی TS مستقل بالا و حداقل ۵۰۰۰ مسابقه (در صورت کفایت منابع) ادعا می‌شود؛ در غیر این صورت بهترین مدل + شواهد + مسیر ادامه گزارش می‌شود. هیچ نتیجه‌ای جعل نمی‌شود و حریف ضعیف نمی‌شود.
+
+## ادامهٔ ۲۰۲۶-۱۲-۲۶ — بازیابی، دادهٔ واقعی و resume
+- وزن‌های تولیدی از `src/core/neural-weights.ts` بدون تغییر به `training/checkpoints/nn_production_recovered.npz` بازیابی شد (SHA-256 منبع `dc7f706b5f204f3bcb46c4aa2b17e00312665894dc9a8c51f5581bd1e42fe8b4`؛ ۳۲۴٬۵۳۴ پارامتر؛ `trump:null`). ابزار: `training/nn_ai/production.py`.
+- `training/nn_ai/checkpoint.py` و `train.py` حالا مدل، Adam، RNG NumPy، تقسیم داده، ترتیب epoch و موقعیت بچ را به‌صورت اتمیک ذخیره/ازسرگیری می‌کنند. `--max-steps` توقف کنترل‌شده و `--resume` ادامهٔ دقیق را می‌دهد؛ تست exact resume برای policy و trump در `training/tests/test_training_infrastructure.py` گذشت.
+- Self-Play دور جدید با وزن بازیابی‌شده، ۸ جهان و top-k=۳: **۶۴ مسابقه، ۵٬۱۵۰ تصمیم، ۲۳۸ دور** با بذرهای `30001001+i*1009`؛ تیم NN **۳۱/۶۴** برد و **صفر حرکت غیرقانونی**. داده و ژورنال per-match در `training/data/` (gitignored) و خلاصهٔ کامل در `docs/selfplay-prod-v2.json` است. آرایه‌های v1 و v2 یکسان‌اند؛ v2 لاگ `illegalMoves` را اضافه کرد. بازاجرای resume همهٔ ۶۴ ژورنال کامل را بدون تغییر داده (SHA-256 `3a9e214e1a88dda656369c4493e15dd82ece4309e036058230f881f9884e28bf`) skip کرد.
+- آزمون رفتاری `gen_match_manual` با یک سیاست عمداً غیرقانونی: ۴ دور و ۴۵ حرکت غیرقانونی، با برابری جمع کل و جمع هر دور؛ این آزمون دائمی در `training/tests/test_training_infrastructure.py` است.
+- fine-tune دو epoch روی آن داده با `--preserve-normalization` ساخته شد ولی صادر/جایگزین نشد: در هد‌به‌هد ۶۴ مسابقهٔ جفت‌شده، candidate **۳۳** برد و production **۳۱** برد (sign test `p=0.90065`، صفر illegal). بنابراین برتری معنادار سنجیده نشد و مدل تولیدی حفظ شد. گزارش: `docs/eval-neural-candidate-screen-32.json`. مقدار `lr:1e-05` در metadata مقدار نهایی برنامهٔ cosine است (کف ۵٪ نرخ پایهٔ `0.0002`)، نه نادیده‌گرفتن `--lr`.
+- ارزیابی مستقل TS عصبی با داور frozen و طرح پخش مشترک اضافه شد (`--candidate=neural --mode=latency --power-mode=balanced`). اسکرین اولیهٔ ۵ بذر/دو پروتکل تولیدی: A **۶/۱۰ در برابر ۴/۱۰ PIMC** (McNemar ۲ بر ۰، p=۰٫۵)، B **۴/۱۰ در برابر ۴/۱۰** (p=۱)، صفر illegal؛ نسخهٔ قدیمی بدون hash در `docs/eval-independent-neural-screen-5-initial.json` نگه داشته شده است.
+- بازاجرای همان اسکرین با کد فعلی و provenance کامل: SHA-256 وزن منبع `dc7f706b5f204f3bcb46c4aa2b17e00312665894dc9a8c51f5581bd1e42fe8b4`؛ A **۵/۱۰ در برابر ۴/۱۰ PIMC** (ناهمخوان ۱/۰، p=۱)، B **۵/۱۰ در برابر ۶/۱۰** (ناهمخوان ۱/۲، p=۱)، صفر illegal و failure. گزارش جاری: `docs/eval-independent-neural-screen-5.json`. هر دو نمونه بسیار کوچک‌اند و هدف ۸۰٪ همچنان اثبات نشده است. اسکرین candidate نیز در `docs/eval-independent-neural-candidate-screen-5.json` است.
+- verification روی tree فعلی: `npm test -- --run` **۱۴ فایل/۱۲۵ تست**، `npm run typecheck` و `npm run build`، audit وابستگی **۰ آسیب‌پذیری**، تست‌های infrastructure/equivalence و validation همهٔ گزارش‌های عصبی گذشتند. `git diff --check` نیز پاک است.
+- دستورهای ادامه:
+```bash
+.venv/bin/python -m training.nn_ai.production
+.venv/bin/python training/nn_ai/selfplay.py --start-seed 30001001 --matches 64 --out selfplay_prod_v2 --ckpt nn_production_recovered.npz --worlds 8 --topk 3 --record-seats nn
+.venv/bin/python training/nn_ai/train.py fit --teacher selfplay_prod_v2.npz --init nn_production_recovered.npz --preserve-normalization --epochs 2 --batch 256 --checkpoint-every 25 --lr 0.0002 --out nn_v5_candidate
+# ادامهٔ همان اجرا بدون از دست رفتن optimizer/RNG:
+.venv/bin/python training/nn_ai/train.py fit --teacher selfplay_prod_v2.npz --resume nn_v5_candidate.state.npz --epochs 2 --batch 256 --checkpoint-every 25 --out nn_v5_candidate
+npx tsx scripts/evaluate-independent.ts --protocol=both --seeds=5 --candidate=neural --mode=latency --budget=30 --power-mode=balanced --seed-base=140000001 --stage=screen --out=docs/eval-independent-neural-screen-5.json
+```
+- چک‌پوینت‌ها و داده‌های بزرگ همچنان gitignored هستند؛ گزارش‌های قابل بازتولید و لاگ‌های عمومی در `docs/` نگهداری می‌شوند. هیچ ادعای ۸۰٪ انجام نشده است؛ وضعیت Merge و Deploy در PR و workflow ثبت می‌شود.
+- انتخاب انتشار بر اساس شواهد موجود: **PIMC v1 پیش‌فرض و قوی‌ترین موتور معتبر** باقی می‌ماند (کمپین ۶۰۰ مسابقه/سیاست در برابر ISMCTS)؛ neural Ultimate و PIMC2 آزمایشی‌اند و برتری معنادار نسبت به PIMC نشان نداده‌اند. fine-tuneٔ کاندید ارتقا نیافت و وزن تولیدی تغییر نکرد.
+- ربات تمرین اکنون بودجهٔ انتخاب‌شده (از جمله `max`) را رعایت می‌کند و timeoutٔ neural متناسب با بودجهٔ مؤثر تنظیم شده است. E2E کامل محلی Chromium شامل بازی کامل، آفلاین و **۳ حرکت واقعی ربات PIMC + ۱ حرکت کاربر** گذشت؛ smokeٔ مرورگری neural Ultimate نیز بدون خطای کنسول و بدون جایگزینی وزن‌ها گذشت. سه‌مرورگر CI در این کامیت هنوز اجرا نشده است و نتیجه باید از workflow گرفته شود.

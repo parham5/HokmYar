@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
-// استقرار روی مسیر فرعی (مثل /hokmyar/) با base نسبی؛ همهٔ مسیرها Hash Routing هستند.
+// استقرار روی مسیر فرعی (مثل /HokmYar/) با base نسبی؛ همهٔ مسیرها Hash Routing هستند.
 export default defineConfig({
   base: './',
   worker: { format: 'es' },

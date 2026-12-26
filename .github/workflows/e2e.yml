@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   e2e:
@@ -31,23 +31,23 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npm run build
-      - name: سرو میزبانی روی مسیر فرعی /hokmyar/
+      - name: سرو میزبانی روی مسیر فرعی /HokmYar/
         run: |
-          mkdir -p /tmp/ghpages/hokmyar
-          cp -r dist/* /tmp/ghpages/hokmyar/
+          mkdir -p /tmp/ghpages/HokmYar
+          cp -r dist/* /tmp/ghpages/HokmYar/
           nohup python3 -m http.server 8899 --directory /tmp/ghpages --bind 127.0.0.1 > /tmp/http.log 2>&1 &
           sleep 2
-          curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8899/hokmyar/
+          curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8899/HokmYar/
       - name: اجرای تست مرورگری (${{ matrix.browser }}، موبایل ۴۱۲×۹۱۵)
         env:
-          E2E_BASE_URL: http://127.0.0.1:8899/hokmyar/
+          E2E_BASE_URL: http://127.0.0.1:8899/HokmYar/
           E2E_BROWSER: ${{ matrix.browser }}
           E2E_SKIP_OFFLINE: ${{ matrix.skipOffline }}
         run: node scripts/e2e.mjs
       - name: Lighthouse (گزارش کامل، غیرمسدودکننده)
         continue-on-error: true
         run: |
-          npx -y lighthouse http://127.0.0.1:8899/hokmyar/ --only-categories=performance,accessibility,best-practices --output=html --output-path=lighthouse-report.html --chrome-flags="--headless=new --no-sandbox" || true
+          npx -y lighthouse http://127.0.0.1:8899/HokmYar/ --only-categories=performance,accessibility,best-practices --output=html --output-path=lighthouse-report.html --chrome-flags="--headless=new --no-sandbox" || true
       - name: بارگذاری اسکرین‌شات‌ها و گزارش‌ها
         if: always()
         uses: actions/upload-artifact@v4
@@ -57,18 +57,3 @@ jobs:
             test-results/
             lighthouse-report.html
           if-no-files-found: warn
-      - name: انتشار آرتیفکت در شاخهٔ جداگانه (قابل دریافت با git)
-        if: always()
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          mkdir -p /tmp/artifacts-out
-          cp -r test-results/* /tmp/artifacts-out/ 2>/dev/null || true
-          cp lighthouse-report.html /tmp/artifacts-out/ 2>/dev/null || true
-          echo "run: $GITHUB_RUN_ID browser: ${{ matrix.browser }} branch: $GITHUB_REF_NAME sha: $GITHUB_SHA" > /tmp/artifacts-out/RUN.txt
-          git switch --orphan "e2e-run-$GITHUB_RUN_ID-${{ matrix.browser }}" || true
-          git rm -rf . >/dev/null 2>&1 || true
-          cp -r /tmp/artifacts-out/* . 2>/dev/null || true
-          git add -A
-          git commit -m "e2e artifacts run $GITHUB_RUN_ID" || true
-          git push origin "e2e-run-$GITHUB_RUN_ID-${{ matrix.browser }}" || true

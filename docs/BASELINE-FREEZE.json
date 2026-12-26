@@ -36,7 +36,7 @@
     { "name": "Tactical v3", "entryPoint": "src/core/ai.ts:tacticalMoveV3", "parameters": "DEFAULT_V3_PARAMS" },
     { "name": "PIMC2", "entryPoint": "src/core/ai.ts:recommendMoveV2", "status": "experimental; not the primary baseline" },
     { "name": "ISMCTS", "entryPoint": "src/core/ai.ts:ismctsRecommend", "status": "experimental; not the primary baseline" },
-    { "name": "Neural Pro", "entryPoint": "src/core/neural.ts:neuralRecommend", "status": "bundled weights are absent in this checkout; do not claim an evaluation without them" }
+    { "name": "Neural Pro/Ultimate", "entryPoint": "src/core/neural.ts:neuralRecommend", "status": "experimental; production packed weights are bundled and recoverable, but paired screens are parity/inconclusive and do not establish superiority over PIMC" }
   ],
   "rules": {
     "config": "DEFAULT_RULES",

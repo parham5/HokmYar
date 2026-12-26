@@ -256,7 +256,7 @@ export function renderSetup(el: HTMLElement): void {
       <h3>حالت تمرین</h3>
       <div class="switch-row"><div>تمرین با ربات‌ها<div class="desc">برنامه خودش کارت می‌دهد و به جای بقیه بازی می‌کند؛ هرگز وارد مسابقهٔ واقعی نمی‌شود.</div></div>
         <input type="checkbox" class="switch" data-draft-check="practice" ${dr.practice ? 'checked' : ''} aria-label="حالت تمرین" /></div>
-      <div class="switch-row"><div>ربات قوی (تحلیل مونت‌کارلو)<div class="desc">خاموش یعنی بازی تاکتیکی سریع‌تر.</div></div>
+      <div class="switch-row"><div>ربات قوی (PIMC پیش‌فرض)<div class="desc">برای بازی مستقیم با قوی‌ترین موتور سنجش‌شده؛ خاموش یعنی بازی تاکتیکی سریع‌تر.</div></div>
         <input type="checkbox" class="switch" data-draft-check="practiceSmart" ${dr.practiceSmart ? 'checked' : ''} aria-label="ربات قوی" /></div>
       <div class="switch-row"><div>نمایش آموزشی دست‌ها<div class="desc">در پایان دور دست کامل همه دیده می‌شود.</div></div>
         <input type="checkbox" class="switch" data-draft-check="educational" ${dr.educational ? 'checked' : ''} aria-label="نمایش آموزشی" /></div>
@@ -797,11 +797,11 @@ export function renderSettings(el: HTMLElement): void {
         <div class="muted" style="font-size:13px">این‌ها سقف‌اند، نه تأخیر اجباری. حرکت یکتا بی‌درنگ داده می‌شود.</div></div>
       <div class="field"><label for="algo-sel">موتور تحلیل (آزمایشی)</label>
         <select id="algo-sel" data-setting-select="algorithm">
-          <option value="pimc" ${!s.algorithm || s.algorithm === 'pimc' ? 'selected' : ''}>PIMC — پیش‌فرض اثبات‌شده</option>
+          <option value="pimc" ${!s.algorithm || s.algorithm === 'pimc' ? 'selected' : ''}>PIMC — قوی‌ترین موتور سنجش‌شده؛ پیش‌فرض</option>
           <option value="pimc2" ${s.algorithm === 'pimc2' ? 'selected' : ''}>PIMC2 — آزمایشی (بدون برتری معنادار در سنجش‌ها)</option>
-          <option value="neural" ${s.algorithm === 'neural' ? 'selected' : ''} ${neuralAvailable() ? '' : 'disabled'}>شبکهٔ عصبی آموزش‌دیده + جست‌وجو${neuralAvailable() ? '' : ' (وزن‌ها در این نسخه موجود نیست)'}</option>
+          <option value="neural" ${s.algorithm === 'neural' ? 'selected' : ''} ${neuralAvailable() ? '' : 'disabled'}>شبکهٔ عصبی آموزش‌دیده + جست‌وجو (آزمایشی)${neuralAvailable() ? '' : ' (وزن‌ها در این نسخه موجود نیست)'}</option>
         </select>
-        <div class="muted" style="font-size:13px">در سنجش‌های جفت‌شده PIMC2 روی PIMC برتری معنادار نداشت؛ پیش‌فرض PIMC می‌ماند و PIMC2 برای آزمون کاربر در دسترس است.</div></div>
+        <div class="muted" style="font-size:13px">PIMC بر اساس کمپین جفت‌شدهٔ ۶۰۰ مسابقه انتخاب شد؛ neural و PIMC2 آزمایشی‌اند و برتری معنادار نسبت به PIMC نشان نداده‌اند. برای تمرین مستقیم با ربات قوی، PIMC و «ربات قوی» را فعال کنید.</div></div>
       <div class="field"><label for="power-sel">حالت قدرت شبکهٔ عصبی</label>
         <select id="power-sel" data-setting-select="powerMode">
           <option value="fast" ${s.powerMode === 'fast' ? 'selected' : ''}>سریع — فقط شبکه، پاسخ آنی (مناسب گوشی ضعیف)</option>

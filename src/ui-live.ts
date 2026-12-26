@@ -126,10 +126,22 @@ async function computeBotMove(s: MatchState, seat: number): Promise<number> {
     fake.userHand = [...hand];
     const obs = buildObservable(fake);
     if (!obs) return tacticalMoveV3(hand, ctx);
+    const algorithm = App.settings.algorithm ?? 'pimc';
+    const powerMode = App.settings.powerMode ?? 'balanced';
+    // Practice bots must honor the same selected difficulty as the live
+    // advisor; a fixed 350 ms budget silently made “max” no different.
+    const baseBudgetMs = BUDGET_MS[App.settings.budget] ?? 350;
+    // The worker applies the same neural budget adjustment.  Give deep search
+    // enough time to finish instead of silently falling back to tactical play.
+    const effectiveNeuralBudget = powerMode === 'pro' ? Math.max(baseBudgetMs, 1500)
+      : powerMode === 'ultimate' ? Math.max(baseBudgetMs * 2, 3000)
+      : powerMode === 'fast' ? Math.min(baseBudgetMs, 120) : baseBudgetMs;
+    const timeoutMs = algorithm === 'neural' ? Math.max(3000, effectiveNeuralBudget + 5000)
+      : Math.max(8000, baseBudgetMs + 5000);
     const rec = await runAnalysis<Recommendation>('recommend', {
-      observable: obs, budgetMs: 350, seed: hashNum(JSON.stringify(hand) + s.events.length), useExactEndgame: false,
-      algorithm: App.settings.algorithm ?? 'pimc', powerMode: App.settings.powerMode ?? 'balanced',
-    }, 3000);
+      observable: obs, budgetMs: baseBudgetMs, seed: hashNum(JSON.stringify(hand) + s.events.length), useExactEndgame: false,
+      algorithm, powerMode,
+    }, timeoutMs);
     if (rec.best !== null && hand.includes(rec.best)) return rec.best;
   } catch { /* سقوط به تاکتیکی */ }
   return tacticalMoveV3(hand, ctx);

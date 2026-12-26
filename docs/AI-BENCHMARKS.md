@@ -174,3 +174,14 @@ playing strength and is not a browser-latency measurement. Its raw report is
 
 Browser latency was not measured, and no final 5,000-match confirmation has been
 run. The 80% target remains unverified.
+
+## Release engine selection
+
+PIMC v1 remains the default and the strongest **validated** existing engine for
+highest difficulty. The preserved paired campaign reports PIMC 399/600 versus
+ISMCTS 239/600 at 50 ms in 4x1 (Wilson 95% intervals in
+`docs/bench-campaign-summary.json`). Neural production and candidate screens are
+small, parity/inconclusive results; they do not justify replacing PIMC. Neural
+Ultimate remains available as an experimental user-selectable mode, and the
+practice-bot path honors the selected engine and budget. The unproven candidate
+fine-tune is not promoted and production weights are unchanged.
