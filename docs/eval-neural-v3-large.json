@@ -1,0 +1,749 @@
+{
+  "generatedAt": "2026-12-25T22:55:03.253Z",
+  "args": {
+    "seeds": 22,
+    "seedBase": 180000001,
+    "budget": 250,
+    "mode": "pro",
+    "out": "docs/eval-neural-v3-large.json",
+    "config": "4x1",
+    "protocol": "2v2"
+  },
+  "elapsedMs": 2451500,
+  "noteFa": "مسابقات جفت‌شده با بذر یکسان و جابه‌جایی تیم؛ بذرها مستقل از آموزش. PIMC حریف با همان بودجهٔ زمانی کاندید است.",
+  "summary": {
+    "neural": {
+      "wins": 19,
+      "played": 44,
+      "winRate": 0.4318181818181818,
+      "ci95": [
+        0.297,
+        0.578
+      ],
+      "illegalMoves": 0
+    },
+    "pimc": {
+      "wins": 19,
+      "played": 44,
+      "winRate": 0.4318181818181818,
+      "ci95": [
+        0.297,
+        0.578
+      ],
+      "illegalMoves": 0
+    }
+  },
+  "paired": {
+    "neural vs pimc": {
+      "candWinsDiscordant": 5,
+      "baseWinsDiscordant": 5,
+      "mcnemarP": 1
+    }
+  },
+  "matches": [
+    {
+      "key": "0|0",
+      "candidate": "neural",
+      "win": false,
+      "rounds": 4,
+      "illegal": 0,
+      "pairedKey": "0|0"
+    },
+    {
+      "key": "0|0",
+      "candidate": "pimc",
+      "win": true,
+      "rounds": 4,
+      "illegal": 0,
+      "pairedKey": "0|0"
+    },
+    {
+      "key": "0|1",
+      "candidate": "neural",
+      "win": false,
+      "rounds": 5,
+      "illegal": 0,
+      "pairedKey": "0|1"
+    },
+    {
+      "key": "0|1",
+      "candidate": "pimc",
+      "win": true,
+      "rounds": 3,
+      "illegal": 0,
+      "pairedKey": "0|1"
+    },
+    {
+      "key": "1|0",
+      "candidate": "neural",
+      "win": true,
+      "rounds": 5,
+      "illegal": 0,
+      "pairedKey": "1|0"
+    },
+    {
+      "key": "1|0",
+      "candidate": "pimc",
+      "win": false,
+      "rounds": 3,
+      "illegal": 0,
+      "pairedKey": "1|0"
+    },
+    {
+      "key": "1|1",
+      "candidate": "neural",
+      "win": true,
+      "rounds": 3,
+      "illegal": 0,
+      "pairedKey": "1|1"
+    },
+    {
+      "key": "1|1",
+      "candidate": "pimc",
+      "win": true,
+      "rounds": 3,
+      "illegal": 0,
+      "pairedKey": "1|1"
+    },
+    {
+      "key": "2|0",
+      "candidate": "neural",
+      "win": false,
+      "rounds": 4,
+      "illegal": 0,
+      "pairedKey": "2|0"
+    },
+    {
+      "key": "2|0",
+      "candidate": "pimc",
+      "win": false,
+      "rounds": 4,
+      "illegal": 0,
+      "pairedKey": "2|0"
+    },
+    {
+      "key": "2|1",
+      "candidate": "neural",
+      "win": false,
+      "rounds": 4,
+      "illegal": 0,
+      "pairedKey": "2|1"
+    },
+    {
+      "key": "2|1",
+      "candidate": "pimc",
+      "win": false,
+      "rounds": 4,
+      "illegal": 0,
+      "pairedKey": "2|1"
+    },
+    {
+      "key": "3|0",
+      "candidate": "neural",
+      "win": true,
+      "rounds": 3,
+      "illegal": 0,
+      "pairedKey": "3|0"
+    },
+    {
+      "key": "3|0",
+      "candidate": "pimc",
+      "win": false,
+      "rounds": 5,
+      "illegal": 0,
+      "pairedKey": "3|0"
+    },
+    {
+      "key": "3|1",
+      "candidate": "neural",
+      "win": true,
+      "rounds": 3,
+      "illegal": 0,
+      "pairedKey": "3|1"
+    },
+    {
+      "key": "3|1",
+      "candidate": "pimc",
+      "win": true,
+      "rounds": 3,
+      "illegal": 0,
+      "pairedKey": "3|1"
+    },
+    {
+      "key": "4|0",
+      "candidate": "neural",
+      "win": false,
+      "rounds": 3,
+      "illegal": 0,
+      "pairedKey": "4|0"
+    },
+    {
+      "key": "4|0",
+      "candidate": "pimc",
+      "win": false,
+      "rounds": 3,
+      "illegal": 0,
+      "pairedKey": "4|0"
+    },
+    {
+      "key": "4|1",
+      "candidate": "neural",
+      "win": false,
+      "rounds": 5,
+      "illegal": 0,
+      "pairedKey": "4|1"
+    },
+    {
+      "key": "4|1",
+      "candidate": "pimc",
+      "win": false,
+      "rounds": 5,
+      "illegal": 0,
+      "pairedKey": "4|1"
+    },
+    {
+      "key": "5|0",
+      "candidate": "neural",
+      "win": false,
+      "rounds": 5,
+      "illegal": 0,
+      "pairedKey": "5|0"
+    },
+    {
+      "key": "5|0",
+      "candidate": "pimc",
+      "win": false,
+      "rounds": 5,
+      "illegal": 0,
+      "pairedKey": "5|0"
+    },
+    {
+      "key": "5|1",
+      "candidate": "neural",
+      "win": true,
+      "rounds": 4,
+      "illegal": 0,
+      "pairedKey": "5|1"
+    },
+    {
+      "key": "5|1",
+      "candidate": "pimc",
+      "win": true,
+      "rounds": 4,
+      "illegal": 0,
+      "pairedKey": "5|1"
+    },
+    {
+      "key": "6|0",
+      "candidate": "neural",
+      "win": true,
+      "rounds": 5,
+      "illegal": 0,
+      "pairedKey": "6|0"
+    },
+    {
+      "key": "6|0",
+      "candidate": "pimc",
+      "win": true,
+      "rounds": 5,
+      "illegal": 0,
+      "pairedKey": "6|0"
+    },
+    {
+      "key": "6|1",
+      "candidate": "neural",
+      "win": true,
+      "rounds": 3,
+      "illegal": 0,
+      "pairedKey": "6|1"
+    },
+    {
+      "key": "6|1",
+      "candidate": "pimc",
+      "win": true,
+      "rounds": 3,
+      "illegal": 0,
+      "pairedKey": "6|1"
+    },
+    {
+      "key": "7|0",
+      "candidate": "neural",
+      "win": true,
+      "rounds": 4,
+      "illegal": 0,
+      "pairedKey": "7|0"
+    },
+    {
+      "key": "7|0",
+      "candidate": "pimc",
+      "win": true,
+      "rounds": 4,
+      "illegal": 0,
+      "pairedKey": "7|0"
+    },
+    {
+      "key": "7|1",
+      "candidate": "neural",
+      "win": false,
+      "rounds": 5,
+      "illegal": 0,
+      "pairedKey": "7|1"
+    },
+    {
+      "key": "7|1",
+      "candidate": "pimc",
+      "win": false,
+      "rounds": 5,
+      "illegal": 0,
+      "pairedKey": "7|1"
+    },
+    {
+      "key": "8|0",
+      "candidate": "neural",
+      "win": false,
+      "rounds": 3,
+      "illegal": 0,
+      "pairedKey": "8|0"
+    },
+    {
+      "key": "8|0",
+      "candidate": "pimc",
+      "win": false,
+      "rounds": 3,
+      "illegal": 0,
+      "pairedKey": "8|0"
+    },
+    {
+      "key": "8|1",
+      "candidate": "neural",
+      "win": false,
+      "rounds": 3,
+      "illegal": 0,
+      "pairedKey": "8|1"
+    },
+    {
+      "key": "8|1",
+      "candidate": "pimc",
+      "win": false,
+      "rounds": 3,
+      "illegal": 0,
+      "pairedKey": "8|1"
+    },
+    {
+      "key": "9|0",
+      "candidate": "neural",
+      "win": false,
+      "rounds": 4,
+      "illegal": 0,
+      "pairedKey": "9|0"
+    },
+    {
+      "key": "9|0",
+      "candidate": "pimc",
+      "win": false,
+      "rounds": 4,
+      "illegal": 0,
+      "pairedKey": "9|0"
+    },
+    {
+      "key": "9|1",
+      "candidate": "neural",
+      "win": true,
+      "rounds": 4,
+      "illegal": 0,
+      "pairedKey": "9|1"
+    },
+    {
+      "key": "9|1",
+      "candidate": "pimc",
+      "win": false,
+      "rounds": 5,
+      "illegal": 0,
+      "pairedKey": "9|1"
+    },
+    {
+      "key": "10|0",
+      "candidate": "neural",
+      "win": true,
+      "rounds": 3,
+      "illegal": 0,
+      "pairedKey": "10|0"
+    },
+    {
+      "key": "10|0",
+      "candidate": "pimc",
+      "win": true,
+      "rounds": 3,
+      "illegal": 0,
+      "pairedKey": "10|0"
+    },
+    {
+      "key": "10|1",
+      "candidate": "neural",
+      "win": false,
+      "rounds": 3,
+      "illegal": 0,
+      "pairedKey": "10|1"
+    },
+    {
+      "key": "10|1",
+      "candidate": "pimc",
+      "win": false,
+      "rounds": 3,
+      "illegal": 0,
+      "pairedKey": "10|1"
+    },
+    {
+      "key": "11|0",
+      "candidate": "neural",
+      "win": false,
+      "rounds": 2,
+      "illegal": 0,
+      "pairedKey": "11|0"
+    },
+    {
+      "key": "11|0",
+      "candidate": "pimc",
+      "win": false,
+      "rounds": 2,
+      "illegal": 0,
+      "pairedKey": "11|0"
+    },
+    {
+      "key": "11|1",
+      "candidate": "neural",
+      "win": false,
+      "rounds": 4,
+      "illegal": 0,
+      "pairedKey": "11|1"
+    },
+    {
+      "key": "11|1",
+      "candidate": "pimc",
+      "win": false,
+      "rounds": 3,
+      "illegal": 0,
+      "pairedKey": "11|1"
+    },
+    {
+      "key": "12|0",
+      "candidate": "neural",
+      "win": false,
+      "rounds": 4,
+      "illegal": 0,
+      "pairedKey": "12|0"
+    },
+    {
+      "key": "12|0",
+      "candidate": "pimc",
+      "win": false,
+      "rounds": 4,
+      "illegal": 0,
+      "pairedKey": "12|0"
+    },
+    {
+      "key": "12|1",
+      "candidate": "neural",
+      "win": true,
+      "rounds": 2,
+      "illegal": 0,
+      "pairedKey": "12|1"
+    },
+    {
+      "key": "12|1",
+      "candidate": "pimc",
+      "win": true,
+      "rounds": 4,
+      "illegal": 0,
+      "pairedKey": "12|1"
+    },
+    {
+      "key": "13|0",
+      "candidate": "neural",
+      "win": false,
+      "rounds": 3,
+      "illegal": 0,
+      "pairedKey": "13|0"
+    },
+    {
+      "key": "13|0",
+      "candidate": "pimc",
+      "win": false,
+      "rounds": 3,
+      "illegal": 0,
+      "pairedKey": "13|0"
+    },
+    {
+      "key": "13|1",
+      "candidate": "neural",
+      "win": true,
+      "rounds": 2,
+      "illegal": 0,
+      "pairedKey": "13|1"
+    },
+    {
+      "key": "13|1",
+      "candidate": "pimc",
+      "win": true,
+      "rounds": 2,
+      "illegal": 0,
+      "pairedKey": "13|1"
+    },
+    {
+      "key": "14|0",
+      "candidate": "neural",
+      "win": false,
+      "rounds": 4,
+      "illegal": 0,
+      "pairedKey": "14|0"
+    },
+    {
+      "key": "14|0",
+      "candidate": "pimc",
+      "win": false,
+      "rounds": 4,
+      "illegal": 0,
+      "pairedKey": "14|0"
+    },
+    {
+      "key": "14|1",
+      "candidate": "neural",
+      "win": false,
+      "rounds": 5,
+      "illegal": 0,
+      "pairedKey": "14|1"
+    },
+    {
+      "key": "14|1",
+      "candidate": "pimc",
+      "win": false,
+      "rounds": 5,
+      "illegal": 0,
+      "pairedKey": "14|1"
+    },
+    {
+      "key": "15|0",
+      "candidate": "neural",
+      "win": false,
+      "rounds": 3,
+      "illegal": 0,
+      "pairedKey": "15|0"
+    },
+    {
+      "key": "15|0",
+      "candidate": "pimc",
+      "win": false,
+      "rounds": 5,
+      "illegal": 0,
+      "pairedKey": "15|0"
+    },
+    {
+      "key": "15|1",
+      "candidate": "neural",
+      "win": false,
+      "rounds": 4,
+      "illegal": 0,
+      "pairedKey": "15|1"
+    },
+    {
+      "key": "15|1",
+      "candidate": "pimc",
+      "win": false,
+      "rounds": 3,
+      "illegal": 0,
+      "pairedKey": "15|1"
+    },
+    {
+      "key": "16|0",
+      "candidate": "neural",
+      "win": false,
+      "rounds": 4,
+      "illegal": 0,
+      "pairedKey": "16|0"
+    },
+    {
+      "key": "16|0",
+      "candidate": "pimc",
+      "win": false,
+      "rounds": 4,
+      "illegal": 0,
+      "pairedKey": "16|0"
+    },
+    {
+      "key": "16|1",
+      "candidate": "neural",
+      "win": false,
+      "rounds": 3,
+      "illegal": 0,
+      "pairedKey": "16|1"
+    },
+    {
+      "key": "16|1",
+      "candidate": "pimc",
+      "win": true,
+      "rounds": 3,
+      "illegal": 0,
+      "pairedKey": "16|1"
+    },
+    {
+      "key": "17|0",
+      "candidate": "neural",
+      "win": false,
+      "rounds": 3,
+      "illegal": 0,
+      "pairedKey": "17|0"
+    },
+    {
+      "key": "17|0",
+      "candidate": "pimc",
+      "win": true,
+      "rounds": 4,
+      "illegal": 0,
+      "pairedKey": "17|0"
+    },
+    {
+      "key": "17|1",
+      "candidate": "neural",
+      "win": true,
+      "rounds": 3,
+      "illegal": 0,
+      "pairedKey": "17|1"
+    },
+    {
+      "key": "17|1",
+      "candidate": "pimc",
+      "win": true,
+      "rounds": 3,
+      "illegal": 0,
+      "pairedKey": "17|1"
+    },
+    {
+      "key": "18|0",
+      "candidate": "neural",
+      "win": true,
+      "rounds": 3,
+      "illegal": 0,
+      "pairedKey": "18|0"
+    },
+    {
+      "key": "18|0",
+      "candidate": "pimc",
+      "win": false,
+      "rounds": 5,
+      "illegal": 0,
+      "pairedKey": "18|0"
+    },
+    {
+      "key": "18|1",
+      "candidate": "neural",
+      "win": false,
+      "rounds": 4,
+      "illegal": 0,
+      "pairedKey": "18|1"
+    },
+    {
+      "key": "18|1",
+      "candidate": "pimc",
+      "win": false,
+      "rounds": 4,
+      "illegal": 0,
+      "pairedKey": "18|1"
+    },
+    {
+      "key": "19|0",
+      "candidate": "neural",
+      "win": true,
+      "rounds": 3,
+      "illegal": 0,
+      "pairedKey": "19|0"
+    },
+    {
+      "key": "19|0",
+      "candidate": "pimc",
+      "win": true,
+      "rounds": 3,
+      "illegal": 0,
+      "pairedKey": "19|0"
+    },
+    {
+      "key": "19|1",
+      "candidate": "neural",
+      "win": true,
+      "rounds": 3,
+      "illegal": 0,
+      "pairedKey": "19|1"
+    },
+    {
+      "key": "19|1",
+      "candidate": "pimc",
+      "win": true,
+      "rounds": 3,
+      "illegal": 0,
+      "pairedKey": "19|1"
+    },
+    {
+      "key": "20|0",
+      "candidate": "neural",
+      "win": false,
+      "rounds": 5,
+      "illegal": 0,
+      "pairedKey": "20|0"
+    },
+    {
+      "key": "20|0",
+      "candidate": "pimc",
+      "win": true,
+      "rounds": 4,
+      "illegal": 0,
+      "pairedKey": "20|0"
+    },
+    {
+      "key": "20|1",
+      "candidate": "neural",
+      "win": true,
+      "rounds": 3,
+      "illegal": 0,
+      "pairedKey": "20|1"
+    },
+    {
+      "key": "20|1",
+      "candidate": "pimc",
+      "win": true,
+      "rounds": 3,
+      "illegal": 0,
+      "pairedKey": "20|1"
+    },
+    {
+      "key": "21|0",
+      "candidate": "neural",
+      "win": true,
+      "rounds": 5,
+      "illegal": 0,
+      "pairedKey": "21|0"
+    },
+    {
+      "key": "21|0",
+      "candidate": "pimc",
+      "win": false,
+      "rounds": 3,
+      "illegal": 0,
+      "pairedKey": "21|0"
+    },
+    {
+      "key": "21|1",
+      "candidate": "neural",
+      "win": true,
+      "rounds": 4,
+      "illegal": 0,
+      "pairedKey": "21|1"
+    },
+    {
+      "key": "21|1",
+      "candidate": "pimc",
+      "win": true,
+      "rounds": 3,
+      "illegal": 0,
+      "pairedKey": "21|1"
+    }
+  ]
+}

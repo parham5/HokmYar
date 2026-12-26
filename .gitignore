@@ -9,3 +9,10 @@ test-results/
 lighthouse-report.html
 ci-shots/
 logs/
+
+# آموزش عصبی: داده‌ها و چک‌پوینت‌های حجیم (وزن نهایی به‌صورت کد TS صادر می‌شود)
+training/data/
+training/checkpoints/
+*.npz
+__pycache__/
+*.pyc

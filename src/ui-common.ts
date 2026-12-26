@@ -2,7 +2,8 @@
 import { SUIT_NAMES_FA, SUIT_SYMBOLS, RANKS, toFaDigits, type Suit } from './core/cards';
 import { DEFAULT_RULES, deriveTable, type RulesConfig, type TableConfig } from './core/rules';
 import { RuleError, type MatchState } from './core/engine';
-import { adviseTrump, adviseTrumpV2, ismctsRecommend, recommendMove, recommendMoveV2, type Recommendation, type TrumpAdvice } from './core/ai';
+import { adviseTrump, adviseTrumpV2, ismctsRecommend, recommendMove, recommendMoveV2, suitStrengthScore, type Recommendation, type TrumpAdvice } from './core/ai';
+import { neuralAvailable, neuralRecommend, neuralTrumpAdvice, type NeuralPowerMode } from './core/neural';
 import {
   clearActiveMatch, listTables, loadActiveMatch, saveActiveMatch, saveTableTemplate,
   type SavedTable,
@@ -18,8 +19,10 @@ export interface Settings {
   leftHanded: boolean;
   keyboardMode: 'quick' | 'grid';
   budget: 'economy' | 'fast' | 'smart' | 'max';
-  /** موتور تحلیل: pimc پیش‌فرض اثبات‌شده؛ pimc2 آزمایشی (بدون برتری معنادار در سنجش) */
-  algorithm?: 'pimc' | 'pimc2';
+  /** موتور تحلیل: pimc پیش‌فرض اثبات‌شده؛ pimc2 آزمایشی؛ neural شبکهٔ عصبی آموزش‌دیده */
+  algorithm?: 'pimc' | 'pimc2' | 'neural';
+  /** حالت قدرت شبکهٔ عصبی: سریع/متعادل/حرفه‌ای/نهایی */
+  powerMode?: NeuralPowerMode;
 }
 
 export const BUDGET_MS: Record<Settings['budget'], number> = {
@@ -410,7 +413,11 @@ export async function runAnalysis<T>(kind: 'recommend' | 'trump-advice', payload
     }
   }
   if (kind === 'recommend') {
-    const p = payload as { observable: never; budgetMs: number; seed: number; useExactEndgame?: boolean; algorithm?: 'pimc' | 'pimc2' | 'ismcts'; useBehaviorWeights?: boolean };
+    const p = payload as { observable: never; budgetMs: number; seed: number; useExactEndgame?: boolean; algorithm?: 'pimc' | 'pimc2' | 'ismcts' | 'neural'; powerMode?: NeuralPowerMode; useBehaviorWeights?: boolean };
+    if (p.algorithm === 'neural' && neuralAvailable()) {
+      const effBudget = p.powerMode === 'pro' ? Math.max(p.budgetMs, 1500) : p.powerMode === 'ultimate' ? Math.max(p.budgetMs * 2, 3000) : p.powerMode === 'fast' ? Math.min(p.budgetMs, 120) : p.budgetMs;
+      return neuralRecommend(p.observable, { budgetMs: effBudget, seed: p.seed, powerMode: p.powerMode ?? 'balanced', useExactEndgame: p.useExactEndgame }) as unknown as T;
+    }
     if (p.algorithm === 'ismcts') {
       return ismctsRecommend(p.observable, { budgetMs: p.budgetMs, seed: p.seed, useBehaviorWeights: p.useBehaviorWeights }) as unknown as T;
     }
@@ -420,7 +427,21 @@ export async function runAnalysis<T>(kind: 'recommend' | 'trump-advice', payload
     return recommendMove(p.observable, { budgetMs: p.budgetMs, seed: p.seed, useExactEndgame: p.useExactEndgame }) as unknown as T;
   }
   const p = payload as Parameters<typeof adviseTrump>[0];
-  const tv = (payload as { trumpVersion?: 'v1' | 'v2' }).trumpVersion;
+  const tv = (payload as { trumpVersion?: 'v1' | 'v2' | 'neural' }).trumpVersion;
+  if (tv === 'neural' && neuralAvailable()) {
+    const t0 = performance.now();
+    const na = neuralTrumpAdvice({
+      fCards: p.fCards, nPlayers: p.nPlayers, nDecks: p.nDecks, handSize: p.handSize,
+      winTricks: p.winTricks, hakimSeat: p.hakimSeat, userSeat: p.userSeat, scores: p.scores, rules: p.rules,
+    });
+    return {
+      options: ([0, 1, 2, 3] as const).map((su) => ({
+        suit: su, expectedTricks: na.expectedTricksBySuit[su], strengthScore: suitStrengthScore(p.fCards, su),
+      })).sort((x, y) => y.expectedTricks - x.expectedTricks),
+      best: na.best, samples: 0, elapsedMs: performance.now() - t0, redealExpectedTricks: null,
+      explanationFa: 'شبکهٔ عصبی از روی پنج کارت اول، ارزش موردانتظار هر حکم را پیش‌بینی کرد.',
+    } as unknown as T;
+  }
   return (tv === 'v2' ? adviseTrumpV2(p) : adviseTrump(p)) as unknown as T;
 }
 

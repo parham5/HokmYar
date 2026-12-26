@@ -20,6 +20,7 @@ import {
   playerName, runAnalysis, suitName, suitSymbol, toast,
 } from './ui-common';
 import { classifyMistake } from './core/coach';
+import { neuralAvailable } from './core/neural';
 import { analyzeDecisions } from './core/inference';
 import { deleteTableTemplate, downloadJson, saveTableTemplate, listTables, validateImport, type ExportFile, type SavedTable } from './core/storage';
 
@@ -796,10 +797,19 @@ export function renderSettings(el: HTMLElement): void {
         <div class="muted" style="font-size:13px">این‌ها سقف‌اند، نه تأخیر اجباری. حرکت یکتا بی‌درنگ داده می‌شود.</div></div>
       <div class="field"><label for="algo-sel">موتور تحلیل (آزمایشی)</label>
         <select id="algo-sel" data-setting-select="algorithm">
-          <option value="pimc" ${s.algorithm !== 'pimc2' ? 'selected' : ''}>PIMC — پیش‌فرض اثبات‌شده</option>
+          <option value="pimc" ${!s.algorithm || s.algorithm === 'pimc' ? 'selected' : ''}>PIMC — پیش‌فرض اثبات‌شده</option>
           <option value="pimc2" ${s.algorithm === 'pimc2' ? 'selected' : ''}>PIMC2 — آزمایشی (بدون برتری معنادار در سنجش‌ها)</option>
+          <option value="neural" ${s.algorithm === 'neural' ? 'selected' : ''} ${neuralAvailable() ? '' : 'disabled'}>شبکهٔ عصبی آموزش‌دیده + جست‌وجو${neuralAvailable() ? '' : ' (وزن‌ها در این نسخه موجود نیست)'}</option>
         </select>
         <div class="muted" style="font-size:13px">در سنجش‌های جفت‌شده PIMC2 روی PIMC برتری معنادار نداشت؛ پیش‌فرض PIMC می‌ماند و PIMC2 برای آزمون کاربر در دسترس است.</div></div>
+      <div class="field"><label for="power-sel">حالت قدرت شبکهٔ عصبی</label>
+        <select id="power-sel" data-setting-select="powerMode">
+          <option value="fast" ${s.powerMode === 'fast' ? 'selected' : ''}>سریع — فقط شبکه، پاسخ آنی (مناسب گوشی ضعیف)</option>
+          <option value="balanced" ${!s.powerMode || s.powerMode === 'balanced' ? 'selected' : ''}>متعادل — شبکه + جست‌وجوی محدود</option>
+          <option value="pro" ${s.powerMode === 'pro' ? 'selected' : ''}>حرفه‌ای — جست‌وجوی عمیق‌تر</option>
+          <option value="ultimate" ${s.powerMode === 'ultimate' ? 'selected' : ''}>نهایی — بیشترین نمونه و وزن‌دهی رفتاری</option>
+        </select>
+        <div class="muted" style="font-size:13px">فقط وقتی موتور «شبکهٔ عصبی» انتخاب شده باشد اثر دارد. بودجه‌های زمانی بالا روی گوشی ضعیف نتیجه را دیرتر نشان می‌دهند؛ ثبت کارت هرگز منتظر تحلیل نمی‌ماند.</div></div>
     </div>
     <div class="card-panel">
       <h3>داده‌ها</h3>
