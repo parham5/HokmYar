@@ -23,17 +23,24 @@ import { pathToFileURL } from 'node:url';
 import type { Suit } from '../src/core/cards';
 import type { MatchOutcome, SeatPolicy, TrumpChoice } from '../src/core/simulate';
 import type { RulesConfig } from '../src/core/rules';
+import type { DHWeights } from '../src/core/deephokm';
 
 type SimModule = typeof import('../src/core/simulate');
 type RulesModule = typeof import('../src/core/rules');
 type AiModule = typeof import('../src/core/ai');
 type NeuralModule = typeof import('../src/core/neural');
-interface EngineApi { simulate: SimModule; rules: RulesModule; ai: AiModule; neural: NeuralModule }
+type OmegaModule = typeof import('../src/core/omega');
+type DhModule = typeof import('../src/core/deephokm');
+interface EngineApi { simulate: SimModule; rules: RulesModule; ai: AiModule; neural: NeuralModule; omega?: OmegaModule; deephokm?: DhModule }
 interface Args {
   protocol: 'A' | 'B' | 'both'; seeds: number; seedBase: number; config: string;
   mode: 'fixed' | 'latency'; budget: number; fixedSamples: number; frozenDir: string; out: string;
-  candidate: 'pimc' | 'pimc2' | 'tactical' | 'neural'; maxAttempts: number; stage: 'screen' | 'final' | 'confirmation';
+  candidate: 'pimc' | 'pimc2' | 'tactical' | 'neural' | 'omega'; maxAttempts: number; stage: 'screen' | 'final' | 'confirmation';
   powerMode: 'fast' | 'balanced' | 'pro' | 'ultimate'; weights: string;
+  /** Omega variant spec, e.g. rollout=ab8,alloc=seq,behavior=off,blend=0.03,exact=14,nodes=2500 */
+  omega: string;
+  /** External DeepHokm Q weights (JSON converted from .npz) for omega prior; never committed to git */
+  dhWeights: string;
 }
 interface PlannedRound {
   attempt: number; hakimSeat: number; roundSeed: number; trump: Suit; hands: number[][];
@@ -58,7 +65,7 @@ function parseArgs(): Args {
   const a: Args = {
     protocol: 'both', seeds: 1, seedBase: 140000001, config: '4x1', mode: 'fixed',
     budget: 50, fixedSamples: 12, frozenDir: '/tmp/hokm-frozen',
-    out: 'docs/eval-independent-smoke.json', candidate: 'pimc', maxAttempts: 80, stage: 'screen', powerMode: 'pro', weights: '',
+    out: 'docs/eval-independent-smoke.json', candidate: 'pimc', maxAttempts: 80, stage: 'screen', powerMode: 'pro', weights: '', omega: '', dhWeights: '',
   };
   for (const raw of process.argv.slice(2)) {
     const m = raw.match(/^--([^=]+)=(.*)$/); if (!m) continue;
@@ -78,9 +85,11 @@ function parseArgs(): Args {
     else if (k === 'frozen-dir') a.frozenDir = v;
     else if (k === 'out') a.out = v;
     else if (k === 'candidate') {
-      if (!['pimc', 'pimc2', 'tactical', 'neural'].includes(v)) throw new Error('candidate must be pimc, pimc2, tactical, or neural');
+      if (!['pimc', 'pimc2', 'tactical', 'neural', 'omega'].includes(v)) throw new Error('candidate must be pimc, pimc2, tactical, neural, or omega');
       a.candidate = v as Args['candidate'];
-    } else if (k === 'power-mode') {
+    } else if (k === 'omega') a.omega = v;
+    else if (k === 'dh-weights') a.dhWeights = v;
+    else if (k === 'power-mode') {
       if (!['fast', 'balanced', 'pro', 'ultimate'].includes(v)) throw new Error('invalid neural power mode');
       a.powerMode = v as Args['powerMode'];
     } else if (k === 'weights') a.weights = v;
@@ -125,7 +134,42 @@ async function loadEngine(directory: string): Promise<EngineApi> {
   const rules = await import(pathToFileURL(join(directory, 'src/core/rules.ts')).href) as RulesModule;
   const ai = await import(pathToFileURL(join(directory, 'src/core/ai.ts')).href) as AiModule;
   const neural = await import(pathToFileURL(join(directory, 'src/core/neural.ts')).href) as NeuralModule;
-  return { simulate, rules, ai, neural };
+  let omega: OmegaModule | undefined;
+  if (existsSync(join(directory, 'src/core/omega.ts'))) {
+    omega = await import(pathToFileURL(join(directory, 'src/core/omega.ts')).href) as OmegaModule;
+  }
+  let deephokm: DhModule | undefined;
+  if (existsSync(join(directory, 'src/core/deephokm.ts'))) {
+    deephokm = await import(pathToFileURL(join(directory, 'src/core/deephokm.ts')).href) as DhModule;
+  }
+  return { simulate, rules, ai, neural, omega, deephokm };
+}
+
+/** Parse --omega=rollout=ab8,alloc=seq,behavior=zoo,blend=0.03,exact=16,nodes=2500,tiebreak=cheap,seqz=2,eps=0.3 */
+let dhModeGlobal: 'pure' | 'prior' | null = null;
+function parseOmegaVariant(spec: string): Partial<Parameters<OmegaModule['recommendOmega']>[1]> {
+  dhModeGlobal = null;
+  const out: Partial<Parameters<OmegaModule['recommendOmega']>[1]> = {};
+  if (!spec) return out;
+  for (const pair of spec.split(',')) {
+    const [k, v] = pair.split('=');
+    if (!k || v === undefined) throw new Error(`invalid omega option: ${pair}`);
+    else if (k === 'rollout') out.rollout = v as NonNullable<typeof out.rollout>;
+    else if (k === 'alloc') out.allocation = v as NonNullable<typeof out.allocation>;
+    else if (k === 'behavior') out.behavior = v as NonNullable<typeof out.behavior>;
+    else if (k === 'blend') out.trickBlend = Number(v);
+    else if (k === 'exact') out.exactThreshold = Number(v);
+    else if (k === 'nodes') out.abNodeLimit = Number(v);
+    else if (k === 'seqz') out.seqZ = Number(v);
+    else if (k === 'tiebreak') out.tiebreak = v as NonNullable<typeof out.tiebreak>;
+    else if (k === 'eps') out.behaviorEps = Number(v);
+    else if (k === 'dh') {
+      if (v !== 'pure' && v !== 'prior') throw new Error('dh must be pure or prior');
+      dhModeGlobal = v;
+    }
+    else throw new Error(`unknown omega option: ${k}`);
+  }
+  return out;
 }
 type PackedPolicy = Parameters<NeuralModule['decodePackedPolicy']>[0];
 
@@ -268,6 +312,34 @@ function candidatePolicy(api: EngineApi, times: number[], errors: string[], a: A
     });
     return timedPolicy(policy, times, errors);
   }
+  if (a.candidate === 'omega') {
+    if (!api.omega) throw new Error('omega module unavailable in candidate engine');
+    const ov = parseOmegaVariant(a.omega);
+    const dhMode = dhModeGlobal;
+    const policy: SeatPolicy = (info) => {
+      const obs = info.buildObservable();
+      if (dhMode === 'pure') {
+        if (!api.deephokm || !dhWeightsGlobal) throw new Error('DeepHokm weights unavailable for dh=pure');
+        const rec = api.deephokm.dhRecommend(obs, dhWeightsGlobal);
+        if (rec.best !== null && info.hand.includes(rec.best)) return rec.best;
+        return api.simulate.tacticalV3Policy()(info);
+      }
+      const priorScores = (dhMode === 'prior' && api.deephokm && dhWeightsGlobal && api.deephokm.dhSupported(obs))
+        ? api.deephokm.dhLegalQValues(obs, dhWeightsGlobal)
+        : undefined;
+      const rec = api.omega!.recommendOmega(obs, {
+        budgetMs: a.budget, seed: Math.floor(info.rng() * 1e9) | 0,
+        ...(a.mode === 'fixed' ? { fixedSamples: a.fixedSamples } : {}),
+        ...ov,
+        ...(priorScores ? { priorScores } : {}),
+      });
+      (info as unknown as { _predicted?: number | null })._predicted = rec.options.find((o) => o.cardId === rec.best)?.roundWinProb ?? null;
+      (info as unknown as { _samples?: number })._samples = rec.samples;
+      if (rec.best !== null && info.hand.includes(rec.best)) return rec.best;
+      return api.simulate.tacticalV3Policy()(info);
+    };
+    return timedPolicy(policy, times, errors);
+  }
   return pimcPolicy(api, times, errors, a.candidate === 'pimc2' ? 'v2' : 'v1', a);
 }
 function isValid(record: MatchRecord): boolean {
@@ -304,6 +376,8 @@ function apiWilson(wins: number, n: number): [number, number] {
   return [Math.max(0, center - half), Math.min(1, center + half)];
 }
 
+let dhWeightsGlobal: DHWeights | null = null;
+let dhWeightsSha256: string | null = null;
 async function main(): Promise<void> {
   const a = parseArgs();
   if (a.candidate === 'neural' && a.mode !== 'latency') {
@@ -320,10 +394,22 @@ async function main(): Promise<void> {
   }
   const repoRoot = process.cwd();
   const frozen = verifyFrozen(a.frozenDir, repoRoot);
+  if (a.dhWeights) {
+    // بارگذاری وزن‌های خارجی DeepHokm (هرگز داخل گیت نیستند) + ثبت هش در گزارش
+    const text = readFileSync(a.dhWeights, 'utf8');
+    dhWeightsSha256 = createHash('sha256').update(text).digest('hex');
+  }
   const frozenApi = await loadEngine(a.frozenDir);
   const currentApi = await loadEngine(repoRoot);
+  if (a.dhWeights) {
+    if (!currentApi.deephokm) throw new Error('deephokm module unavailable in candidate engine');
+    dhWeightsGlobal = currentApi.deephokm.decodeDHWeights(JSON.parse(readFileSync(a.dhWeights, 'utf8')));
+  }
   let weightsSha256: string | null = null;
   if (a.weights && a.candidate !== 'neural') throw new Error('--weights is only valid with --candidate=neural');
+  if (a.omega && a.candidate !== 'omega') throw new Error('--omega is only valid with --candidate=omega');
+  if (a.dhWeights && a.candidate !== 'omega') throw new Error('--dh-weights requires --candidate=omega');
+  if (a.dhWeights && a.mode !== 'latency') throw new Error('DeepHokm prior evaluation uses latency mode (forward-pass cost counts)');
   if (a.candidate === 'neural' && a.weights) {
     weightsSha256 = createHash('sha256').update(readFileSync(a.weights)).digest('hex');
     currentApi.neural.setNeuralWeightsForTest({ policy: currentApi.neural.decodePackedPolicy(readPackedPolicy(a.weights)), trump: null });
@@ -468,7 +554,9 @@ async function main(): Promise<void> {
     generatedAt: new Date().toISOString(), args: a, stage: a.stage, frozen, currentRevision: currentHead(),
     modelWeights: a.candidate === 'neural'
       ? { source: a.weights || 'checked-in src/core/neural-weights.ts', sha256: weightsSha256 }
-      : null,
+      : a.dhWeights
+        ? { source: 'external DeepHokm qhybrid_k6144 (converted JSON, not committed)', sha256: dhWeightsSha256, npzSha256: '6dbc75e4bc98752a46b8549ba2b604f8e5c10893fe2a85aaefddb4c0c4170986', revision: '029facfea6f1779d572a4f93d38f1e0d1504dfac' }
+        : null,
     modeNote: a.mode === 'fixed'
       ? 'Equal fixed sampled-world budget; recommendMove enforces a minimum of 12 worlds.'
       : a.candidate === 'neural'

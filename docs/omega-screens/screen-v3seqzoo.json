@@ -1,0 +1,3651 @@
+{
+  "generatedAt": "2026-12-26T14:36:48.675Z",
+  "args": {
+    "protocol": "A",
+    "seeds": 16,
+    "seedBase": 140000001,
+    "config": "4x1",
+    "mode": "fixed",
+    "budget": 50,
+    "fixedSamples": 32,
+    "frozenDir": "/tmp/hokm-frozen",
+    "out": "docs/omega-screens/screen-v3seqzoo.json",
+    "candidate": "omega",
+    "maxAttempts": 80,
+    "stage": "screen",
+    "powerMode": "pro",
+    "weights": "",
+    "omega": "rollout=v3,alloc=seq,behavior=zoo",
+    "dhWeights": ""
+  },
+  "stage": "screen",
+  "frozen": {
+    "revision": "09ac17699290693d3966d0c53e8aee86ed82035d",
+    "files": 8
+  },
+  "currentRevision": "ff0738e81e9284decce192db2556d554a2192e1e",
+  "modelWeights": null,
+  "modeNote": "Equal fixed sampled-world budget; recommendMove enforces a minimum of 12 worlds.",
+  "refereeNote": "Both X/Y runs use the frozen archive as referee and the same precomputed round plan (hands, trump, round seeds, and hakim seats). Hakim rotates by round index so later deals do not depend on divergent earlier winners.",
+  "pairingNote": "Protocol A reverses candidate/baseline teams in Y. Protocol B replaces only the candidate policy at the same seat in Y, with the same fixed tactical-v3 partner and frozen PIMC opponents. Primary McNemar compares X candidate with Y baseline on the same physical team/seat.",
+  "protocols": {
+    "A": {
+      "matches": 64,
+      "validMatches": 64,
+      "pairedObservations": 32,
+      "candidate": {
+        "primary": {
+          "wins": 19,
+          "losses": 13,
+          "played": 32,
+          "winRate": 0.59375,
+          "ci95": [
+            0.4225972657298823,
+            0.744805975196862
+          ]
+        },
+        "allRuns": {
+          "wins": 38,
+          "losses": 26,
+          "played": 64,
+          "winRate": 0.59375,
+          "ci95": [
+            0.471449865045497,
+            0.7054327556474111
+          ]
+        },
+        "decisionMedianMs": 10.993790000000445,
+        "decisionP95Ms": 33.36500600000727,
+        "decisionsTimed": 5960
+      },
+      "baseline": {
+        "primary": {
+          "wins": 13,
+          "losses": 19,
+          "played": 32,
+          "winRate": 0.40625,
+          "ci95": [
+            0.255194024803138,
+            0.5774027342701177
+          ]
+        },
+        "allRuns": {
+          "wins": 26,
+          "losses": 38,
+          "played": 64,
+          "winRate": 0.40625,
+          "ci95": [
+            0.29456724435258885,
+            0.528550134954503
+          ]
+        },
+        "decisionMedianMs": 9.898140000004787,
+        "decisionP95Ms": 50.98626899998635,
+        "decisionsTimed": 5960
+      },
+      "paired": {
+        "candidateWinsDiscordant": 8,
+        "baselineWinsDiscordant": 2,
+        "mcnemarP": 0.109375,
+        "method": "exact"
+      },
+      "illegalMoves": 0,
+      "failures": 0,
+      "invalidMatches": 0,
+      "candidateSeats": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "partnerSeats": [],
+      "opponentDecisionMedianMs": 0,
+      "opponentDecisionP95Ms": 0,
+      "screeningTarget80LowerBoundMet": false
+    }
+  },
+  "matches": [
+    {
+      "protocol": "A",
+      "seedIdx": 0,
+      "swap": 0,
+      "run": "X",
+      "matchSeed": 144284180,
+      "planHash": "0df954b0aae2526c6d03a825b92844a70a036fbd9f670eab223f407bfe13c573",
+      "plannedRounds": 80,
+      "initialHakimSeat": 0,
+      "candidateTeam": 0,
+      "baselineTeam": 1,
+      "candidateSeats": [
+        0,
+        2
+      ],
+      "baselineSeats": [
+        1,
+        3
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": true,
+      "baselineWin": false,
+      "winnerTeam": 0,
+      "roundsPlayed": 5,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        2
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 4,
+          "winningTeam": 0,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 0,
+      "swap": 0,
+      "run": "Y",
+      "matchSeed": 144284180,
+      "planHash": "0df954b0aae2526c6d03a825b92844a70a036fbd9f670eab223f407bfe13c573",
+      "plannedRounds": 80,
+      "initialHakimSeat": 0,
+      "candidateTeam": 1,
+      "baselineTeam": 0,
+      "candidateSeats": [
+        1,
+        3
+      ],
+      "baselineSeats": [
+        0,
+        2
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": false,
+      "baselineWin": true,
+      "winnerTeam": 0,
+      "roundsPlayed": 5,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        2
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 4,
+          "winningTeam": 0,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 0,
+      "swap": 1,
+      "run": "X",
+      "matchSeed": 144284180,
+      "planHash": "0df954b0aae2526c6d03a825b92844a70a036fbd9f670eab223f407bfe13c573",
+      "plannedRounds": 80,
+      "initialHakimSeat": 0,
+      "candidateTeam": 1,
+      "baselineTeam": 0,
+      "candidateSeats": [
+        1,
+        3
+      ],
+      "baselineSeats": [
+        0,
+        2
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": false,
+      "baselineWin": true,
+      "winnerTeam": 0,
+      "roundsPlayed": 5,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        2
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 4,
+          "winningTeam": 0,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 0,
+      "swap": 1,
+      "run": "Y",
+      "matchSeed": 144284180,
+      "planHash": "0df954b0aae2526c6d03a825b92844a70a036fbd9f670eab223f407bfe13c573",
+      "plannedRounds": 80,
+      "initialHakimSeat": 0,
+      "candidateTeam": 0,
+      "baselineTeam": 1,
+      "candidateSeats": [
+        0,
+        2
+      ],
+      "baselineSeats": [
+        1,
+        3
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": true,
+      "baselineWin": false,
+      "winnerTeam": 0,
+      "roundsPlayed": 5,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        2
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 4,
+          "winningTeam": 0,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 1,
+      "swap": 0,
+      "run": "X",
+      "matchSeed": 144285189,
+      "planHash": "445c5da76b2953766bf85ceed03c05c3f12464ca15e5d68a6a4abfeebb245422",
+      "plannedRounds": 80,
+      "initialHakimSeat": 1,
+      "candidateTeam": 0,
+      "baselineTeam": 1,
+      "candidateSeats": [
+        0,
+        2
+      ],
+      "baselineSeats": [
+        1,
+        3
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": false,
+      "baselineWin": true,
+      "winnerTeam": 1,
+      "roundsPlayed": 5,
+      "illegalMoves": 0,
+      "scores": [
+        2,
+        3
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 4,
+          "winningTeam": 1,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 1,
+      "swap": 0,
+      "run": "Y",
+      "matchSeed": 144285189,
+      "planHash": "445c5da76b2953766bf85ceed03c05c3f12464ca15e5d68a6a4abfeebb245422",
+      "plannedRounds": 80,
+      "initialHakimSeat": 1,
+      "candidateTeam": 1,
+      "baselineTeam": 0,
+      "candidateSeats": [
+        1,
+        3
+      ],
+      "baselineSeats": [
+        0,
+        2
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": false,
+      "baselineWin": true,
+      "winnerTeam": 0,
+      "roundsPlayed": 5,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        2
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 4,
+          "winningTeam": 0,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 1,
+      "swap": 1,
+      "run": "X",
+      "matchSeed": 144285189,
+      "planHash": "445c5da76b2953766bf85ceed03c05c3f12464ca15e5d68a6a4abfeebb245422",
+      "plannedRounds": 80,
+      "initialHakimSeat": 1,
+      "candidateTeam": 1,
+      "baselineTeam": 0,
+      "candidateSeats": [
+        1,
+        3
+      ],
+      "baselineSeats": [
+        0,
+        2
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": false,
+      "baselineWin": true,
+      "winnerTeam": 0,
+      "roundsPlayed": 5,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        2
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 4,
+          "winningTeam": 0,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 1,
+      "swap": 1,
+      "run": "Y",
+      "matchSeed": 144285189,
+      "planHash": "445c5da76b2953766bf85ceed03c05c3f12464ca15e5d68a6a4abfeebb245422",
+      "plannedRounds": 80,
+      "initialHakimSeat": 1,
+      "candidateTeam": 0,
+      "baselineTeam": 1,
+      "candidateSeats": [
+        0,
+        2
+      ],
+      "baselineSeats": [
+        1,
+        3
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": false,
+      "baselineWin": true,
+      "winnerTeam": 1,
+      "roundsPlayed": 5,
+      "illegalMoves": 0,
+      "scores": [
+        2,
+        3
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 4,
+          "winningTeam": 1,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 2,
+      "swap": 0,
+      "run": "X",
+      "matchSeed": 144286198,
+      "planHash": "b52ef6b6a50b83342c464eeb2647e8f1684acbcac448504c10a6d0fefc3200fb",
+      "plannedRounds": 80,
+      "initialHakimSeat": 2,
+      "candidateTeam": 0,
+      "baselineTeam": 1,
+      "candidateSeats": [
+        0,
+        2
+      ],
+      "baselineSeats": [
+        1,
+        3
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": true,
+      "baselineWin": false,
+      "winnerTeam": 0,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        0
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 2,
+      "swap": 0,
+      "run": "Y",
+      "matchSeed": 144286198,
+      "planHash": "b52ef6b6a50b83342c464eeb2647e8f1684acbcac448504c10a6d0fefc3200fb",
+      "plannedRounds": 80,
+      "initialHakimSeat": 2,
+      "candidateTeam": 1,
+      "baselineTeam": 0,
+      "candidateSeats": [
+        1,
+        3
+      ],
+      "baselineSeats": [
+        0,
+        2
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": false,
+      "baselineWin": true,
+      "winnerTeam": 0,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        0
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 2,
+      "swap": 1,
+      "run": "X",
+      "matchSeed": 144286198,
+      "planHash": "b52ef6b6a50b83342c464eeb2647e8f1684acbcac448504c10a6d0fefc3200fb",
+      "plannedRounds": 80,
+      "initialHakimSeat": 2,
+      "candidateTeam": 1,
+      "baselineTeam": 0,
+      "candidateSeats": [
+        1,
+        3
+      ],
+      "baselineSeats": [
+        0,
+        2
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": false,
+      "baselineWin": true,
+      "winnerTeam": 0,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        0
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 2,
+      "swap": 1,
+      "run": "Y",
+      "matchSeed": 144286198,
+      "planHash": "b52ef6b6a50b83342c464eeb2647e8f1684acbcac448504c10a6d0fefc3200fb",
+      "plannedRounds": 80,
+      "initialHakimSeat": 2,
+      "candidateTeam": 0,
+      "baselineTeam": 1,
+      "candidateSeats": [
+        0,
+        2
+      ],
+      "baselineSeats": [
+        1,
+        3
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": true,
+      "baselineWin": false,
+      "winnerTeam": 0,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        0
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 3,
+      "swap": 0,
+      "run": "X",
+      "matchSeed": 144287207,
+      "planHash": "e2d021c93dbc9cb22737ed95229a2f68462eebfdbf042a408a00fbf754b24a53",
+      "plannedRounds": 80,
+      "initialHakimSeat": 3,
+      "candidateTeam": 0,
+      "baselineTeam": 1,
+      "candidateSeats": [
+        0,
+        2
+      ],
+      "baselineSeats": [
+        1,
+        3
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": false,
+      "baselineWin": true,
+      "winnerTeam": 1,
+      "roundsPlayed": 4,
+      "illegalMoves": 0,
+      "scores": [
+        1,
+        3
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 1,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 3,
+      "swap": 0,
+      "run": "Y",
+      "matchSeed": 144287207,
+      "planHash": "e2d021c93dbc9cb22737ed95229a2f68462eebfdbf042a408a00fbf754b24a53",
+      "plannedRounds": 80,
+      "initialHakimSeat": 3,
+      "candidateTeam": 1,
+      "baselineTeam": 0,
+      "candidateSeats": [
+        1,
+        3
+      ],
+      "baselineSeats": [
+        0,
+        2
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": true,
+      "baselineWin": false,
+      "winnerTeam": 1,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        0,
+        3
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 3,
+      "swap": 1,
+      "run": "X",
+      "matchSeed": 144287207,
+      "planHash": "e2d021c93dbc9cb22737ed95229a2f68462eebfdbf042a408a00fbf754b24a53",
+      "plannedRounds": 80,
+      "initialHakimSeat": 3,
+      "candidateTeam": 1,
+      "baselineTeam": 0,
+      "candidateSeats": [
+        1,
+        3
+      ],
+      "baselineSeats": [
+        0,
+        2
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": true,
+      "baselineWin": false,
+      "winnerTeam": 1,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        0,
+        3
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 3,
+      "swap": 1,
+      "run": "Y",
+      "matchSeed": 144287207,
+      "planHash": "e2d021c93dbc9cb22737ed95229a2f68462eebfdbf042a408a00fbf754b24a53",
+      "plannedRounds": 80,
+      "initialHakimSeat": 3,
+      "candidateTeam": 0,
+      "baselineTeam": 1,
+      "candidateSeats": [
+        0,
+        2
+      ],
+      "baselineSeats": [
+        1,
+        3
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": false,
+      "baselineWin": true,
+      "winnerTeam": 1,
+      "roundsPlayed": 4,
+      "illegalMoves": 0,
+      "scores": [
+        1,
+        3
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 1,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 4,
+      "swap": 0,
+      "run": "X",
+      "matchSeed": 144288216,
+      "planHash": "952928c8684f905c947a8704dc3812ab14a71706a9d71e5a386ef899c6fc6b15",
+      "plannedRounds": 80,
+      "initialHakimSeat": 0,
+      "candidateTeam": 0,
+      "baselineTeam": 1,
+      "candidateSeats": [
+        0,
+        2
+      ],
+      "baselineSeats": [
+        1,
+        3
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": true,
+      "baselineWin": false,
+      "winnerTeam": 0,
+      "roundsPlayed": 4,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        1
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 4,
+      "swap": 0,
+      "run": "Y",
+      "matchSeed": 144288216,
+      "planHash": "952928c8684f905c947a8704dc3812ab14a71706a9d71e5a386ef899c6fc6b15",
+      "plannedRounds": 80,
+      "initialHakimSeat": 0,
+      "candidateTeam": 1,
+      "baselineTeam": 0,
+      "candidateSeats": [
+        1,
+        3
+      ],
+      "baselineSeats": [
+        0,
+        2
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": false,
+      "baselineWin": true,
+      "winnerTeam": 0,
+      "roundsPlayed": 4,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        1
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 4,
+      "swap": 1,
+      "run": "X",
+      "matchSeed": 144288216,
+      "planHash": "952928c8684f905c947a8704dc3812ab14a71706a9d71e5a386ef899c6fc6b15",
+      "plannedRounds": 80,
+      "initialHakimSeat": 0,
+      "candidateTeam": 1,
+      "baselineTeam": 0,
+      "candidateSeats": [
+        1,
+        3
+      ],
+      "baselineSeats": [
+        0,
+        2
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": false,
+      "baselineWin": true,
+      "winnerTeam": 0,
+      "roundsPlayed": 4,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        1
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 4,
+      "swap": 1,
+      "run": "Y",
+      "matchSeed": 144288216,
+      "planHash": "952928c8684f905c947a8704dc3812ab14a71706a9d71e5a386ef899c6fc6b15",
+      "plannedRounds": 80,
+      "initialHakimSeat": 0,
+      "candidateTeam": 0,
+      "baselineTeam": 1,
+      "candidateSeats": [
+        0,
+        2
+      ],
+      "baselineSeats": [
+        1,
+        3
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": true,
+      "baselineWin": false,
+      "winnerTeam": 0,
+      "roundsPlayed": 4,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        1
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 5,
+      "swap": 0,
+      "run": "X",
+      "matchSeed": 144289225,
+      "planHash": "b676310fdddd8c559e6305123679d3ee94d2ae996f8af743450a12c743bb49fe",
+      "plannedRounds": 80,
+      "initialHakimSeat": 1,
+      "candidateTeam": 0,
+      "baselineTeam": 1,
+      "candidateSeats": [
+        0,
+        2
+      ],
+      "baselineSeats": [
+        1,
+        3
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": false,
+      "baselineWin": true,
+      "winnerTeam": 1,
+      "roundsPlayed": 4,
+      "illegalMoves": 0,
+      "scores": [
+        1,
+        3
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 1,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 5,
+      "swap": 0,
+      "run": "Y",
+      "matchSeed": 144289225,
+      "planHash": "b676310fdddd8c559e6305123679d3ee94d2ae996f8af743450a12c743bb49fe",
+      "plannedRounds": 80,
+      "initialHakimSeat": 1,
+      "candidateTeam": 1,
+      "baselineTeam": 0,
+      "candidateSeats": [
+        1,
+        3
+      ],
+      "baselineSeats": [
+        0,
+        2
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": true,
+      "baselineWin": false,
+      "winnerTeam": 1,
+      "roundsPlayed": 5,
+      "illegalMoves": 0,
+      "scores": [
+        2,
+        3
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 4,
+          "winningTeam": 1,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 5,
+      "swap": 1,
+      "run": "X",
+      "matchSeed": 144289225,
+      "planHash": "b676310fdddd8c559e6305123679d3ee94d2ae996f8af743450a12c743bb49fe",
+      "plannedRounds": 80,
+      "initialHakimSeat": 1,
+      "candidateTeam": 1,
+      "baselineTeam": 0,
+      "candidateSeats": [
+        1,
+        3
+      ],
+      "baselineSeats": [
+        0,
+        2
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": true,
+      "baselineWin": false,
+      "winnerTeam": 1,
+      "roundsPlayed": 5,
+      "illegalMoves": 0,
+      "scores": [
+        2,
+        3
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 4,
+          "winningTeam": 1,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 5,
+      "swap": 1,
+      "run": "Y",
+      "matchSeed": 144289225,
+      "planHash": "b676310fdddd8c559e6305123679d3ee94d2ae996f8af743450a12c743bb49fe",
+      "plannedRounds": 80,
+      "initialHakimSeat": 1,
+      "candidateTeam": 0,
+      "baselineTeam": 1,
+      "candidateSeats": [
+        0,
+        2
+      ],
+      "baselineSeats": [
+        1,
+        3
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": false,
+      "baselineWin": true,
+      "winnerTeam": 1,
+      "roundsPlayed": 4,
+      "illegalMoves": 0,
+      "scores": [
+        1,
+        3
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 1,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 6,
+      "swap": 0,
+      "run": "X",
+      "matchSeed": 144290234,
+      "planHash": "8c765ebcd753c5d75a23ab907972a95193c23f22b7a59dbc374f05c583dbde86",
+      "plannedRounds": 80,
+      "initialHakimSeat": 2,
+      "candidateTeam": 0,
+      "baselineTeam": 1,
+      "candidateSeats": [
+        0,
+        2
+      ],
+      "baselineSeats": [
+        1,
+        3
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": false,
+      "baselineWin": true,
+      "winnerTeam": 1,
+      "roundsPlayed": 4,
+      "illegalMoves": 0,
+      "scores": [
+        1,
+        3
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 1,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 6,
+      "swap": 0,
+      "run": "Y",
+      "matchSeed": 144290234,
+      "planHash": "8c765ebcd753c5d75a23ab907972a95193c23f22b7a59dbc374f05c583dbde86",
+      "plannedRounds": 80,
+      "initialHakimSeat": 2,
+      "candidateTeam": 1,
+      "baselineTeam": 0,
+      "candidateSeats": [
+        1,
+        3
+      ],
+      "baselineSeats": [
+        0,
+        2
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": true,
+      "baselineWin": false,
+      "winnerTeam": 1,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        0,
+        3
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 6,
+      "swap": 1,
+      "run": "X",
+      "matchSeed": 144290234,
+      "planHash": "8c765ebcd753c5d75a23ab907972a95193c23f22b7a59dbc374f05c583dbde86",
+      "plannedRounds": 80,
+      "initialHakimSeat": 2,
+      "candidateTeam": 1,
+      "baselineTeam": 0,
+      "candidateSeats": [
+        1,
+        3
+      ],
+      "baselineSeats": [
+        0,
+        2
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": true,
+      "baselineWin": false,
+      "winnerTeam": 1,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        0,
+        3
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 6,
+      "swap": 1,
+      "run": "Y",
+      "matchSeed": 144290234,
+      "planHash": "8c765ebcd753c5d75a23ab907972a95193c23f22b7a59dbc374f05c583dbde86",
+      "plannedRounds": 80,
+      "initialHakimSeat": 2,
+      "candidateTeam": 0,
+      "baselineTeam": 1,
+      "candidateSeats": [
+        0,
+        2
+      ],
+      "baselineSeats": [
+        1,
+        3
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": false,
+      "baselineWin": true,
+      "winnerTeam": 1,
+      "roundsPlayed": 4,
+      "illegalMoves": 0,
+      "scores": [
+        1,
+        3
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 1,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 7,
+      "swap": 0,
+      "run": "X",
+      "matchSeed": 144291243,
+      "planHash": "553063d543b7895de137e0190a89605623994c0b2d8123f9ee8ea671311fad3d",
+      "plannedRounds": 80,
+      "initialHakimSeat": 3,
+      "candidateTeam": 0,
+      "baselineTeam": 1,
+      "candidateSeats": [
+        0,
+        2
+      ],
+      "baselineSeats": [
+        1,
+        3
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": true,
+      "baselineWin": false,
+      "winnerTeam": 0,
+      "roundsPlayed": 5,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        2
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 4,
+          "winningTeam": 0,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 7,
+      "swap": 0,
+      "run": "Y",
+      "matchSeed": 144291243,
+      "planHash": "553063d543b7895de137e0190a89605623994c0b2d8123f9ee8ea671311fad3d",
+      "plannedRounds": 80,
+      "initialHakimSeat": 3,
+      "candidateTeam": 1,
+      "baselineTeam": 0,
+      "candidateSeats": [
+        1,
+        3
+      ],
+      "baselineSeats": [
+        0,
+        2
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": true,
+      "baselineWin": false,
+      "winnerTeam": 1,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        0,
+        3
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 7,
+      "swap": 1,
+      "run": "X",
+      "matchSeed": 144291243,
+      "planHash": "553063d543b7895de137e0190a89605623994c0b2d8123f9ee8ea671311fad3d",
+      "plannedRounds": 80,
+      "initialHakimSeat": 3,
+      "candidateTeam": 1,
+      "baselineTeam": 0,
+      "candidateSeats": [
+        1,
+        3
+      ],
+      "baselineSeats": [
+        0,
+        2
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": true,
+      "baselineWin": false,
+      "winnerTeam": 1,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        0,
+        3
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 7,
+      "swap": 1,
+      "run": "Y",
+      "matchSeed": 144291243,
+      "planHash": "553063d543b7895de137e0190a89605623994c0b2d8123f9ee8ea671311fad3d",
+      "plannedRounds": 80,
+      "initialHakimSeat": 3,
+      "candidateTeam": 0,
+      "baselineTeam": 1,
+      "candidateSeats": [
+        0,
+        2
+      ],
+      "baselineSeats": [
+        1,
+        3
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": true,
+      "baselineWin": false,
+      "winnerTeam": 0,
+      "roundsPlayed": 5,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        2
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 4,
+          "winningTeam": 0,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 8,
+      "swap": 0,
+      "run": "X",
+      "matchSeed": 144292252,
+      "planHash": "ed33b8ba4bc54bd91f3f6fb1cec7db4e0f8b0c42dd402a0b8bc468d1860d2cbf",
+      "plannedRounds": 80,
+      "initialHakimSeat": 0,
+      "candidateTeam": 0,
+      "baselineTeam": 1,
+      "candidateSeats": [
+        0,
+        2
+      ],
+      "baselineSeats": [
+        1,
+        3
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": true,
+      "baselineWin": false,
+      "winnerTeam": 0,
+      "roundsPlayed": 5,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        2
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 4,
+          "winningTeam": 0,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 8,
+      "swap": 0,
+      "run": "Y",
+      "matchSeed": 144292252,
+      "planHash": "ed33b8ba4bc54bd91f3f6fb1cec7db4e0f8b0c42dd402a0b8bc468d1860d2cbf",
+      "plannedRounds": 80,
+      "initialHakimSeat": 0,
+      "candidateTeam": 1,
+      "baselineTeam": 0,
+      "candidateSeats": [
+        1,
+        3
+      ],
+      "baselineSeats": [
+        0,
+        2
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": true,
+      "baselineWin": false,
+      "winnerTeam": 1,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        0,
+        3
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 8,
+      "swap": 1,
+      "run": "X",
+      "matchSeed": 144292252,
+      "planHash": "ed33b8ba4bc54bd91f3f6fb1cec7db4e0f8b0c42dd402a0b8bc468d1860d2cbf",
+      "plannedRounds": 80,
+      "initialHakimSeat": 0,
+      "candidateTeam": 1,
+      "baselineTeam": 0,
+      "candidateSeats": [
+        1,
+        3
+      ],
+      "baselineSeats": [
+        0,
+        2
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": true,
+      "baselineWin": false,
+      "winnerTeam": 1,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        0,
+        3
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 8,
+      "swap": 1,
+      "run": "Y",
+      "matchSeed": 144292252,
+      "planHash": "ed33b8ba4bc54bd91f3f6fb1cec7db4e0f8b0c42dd402a0b8bc468d1860d2cbf",
+      "plannedRounds": 80,
+      "initialHakimSeat": 0,
+      "candidateTeam": 0,
+      "baselineTeam": 1,
+      "candidateSeats": [
+        0,
+        2
+      ],
+      "baselineSeats": [
+        1,
+        3
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": true,
+      "baselineWin": false,
+      "winnerTeam": 0,
+      "roundsPlayed": 5,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        2
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 4,
+          "winningTeam": 0,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 9,
+      "swap": 0,
+      "run": "X",
+      "matchSeed": 144293261,
+      "planHash": "6046296126abb4341aa8d7e87e70f82ca3e0ab3da12439e160b6598d86d6b668",
+      "plannedRounds": 80,
+      "initialHakimSeat": 1,
+      "candidateTeam": 0,
+      "baselineTeam": 1,
+      "candidateSeats": [
+        0,
+        2
+      ],
+      "baselineSeats": [
+        1,
+        3
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": true,
+      "baselineWin": false,
+      "winnerTeam": 0,
+      "roundsPlayed": 5,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        2
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 4,
+          "winningTeam": 0,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 9,
+      "swap": 0,
+      "run": "Y",
+      "matchSeed": 144293261,
+      "planHash": "6046296126abb4341aa8d7e87e70f82ca3e0ab3da12439e160b6598d86d6b668",
+      "plannedRounds": 80,
+      "initialHakimSeat": 1,
+      "candidateTeam": 1,
+      "baselineTeam": 0,
+      "candidateSeats": [
+        1,
+        3
+      ],
+      "baselineSeats": [
+        0,
+        2
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": false,
+      "baselineWin": true,
+      "winnerTeam": 0,
+      "roundsPlayed": 5,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        2
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 4,
+          "winningTeam": 0,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 9,
+      "swap": 1,
+      "run": "X",
+      "matchSeed": 144293261,
+      "planHash": "6046296126abb4341aa8d7e87e70f82ca3e0ab3da12439e160b6598d86d6b668",
+      "plannedRounds": 80,
+      "initialHakimSeat": 1,
+      "candidateTeam": 1,
+      "baselineTeam": 0,
+      "candidateSeats": [
+        1,
+        3
+      ],
+      "baselineSeats": [
+        0,
+        2
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": false,
+      "baselineWin": true,
+      "winnerTeam": 0,
+      "roundsPlayed": 5,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        2
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 4,
+          "winningTeam": 0,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 9,
+      "swap": 1,
+      "run": "Y",
+      "matchSeed": 144293261,
+      "planHash": "6046296126abb4341aa8d7e87e70f82ca3e0ab3da12439e160b6598d86d6b668",
+      "plannedRounds": 80,
+      "initialHakimSeat": 1,
+      "candidateTeam": 0,
+      "baselineTeam": 1,
+      "candidateSeats": [
+        0,
+        2
+      ],
+      "baselineSeats": [
+        1,
+        3
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": true,
+      "baselineWin": false,
+      "winnerTeam": 0,
+      "roundsPlayed": 5,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        2
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 4,
+          "winningTeam": 0,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 10,
+      "swap": 0,
+      "run": "X",
+      "matchSeed": 144294270,
+      "planHash": "5db9396da9a67d5c80485094524b4f7fb7f2d6c68d764c701ac94ba53f3b4cb9",
+      "plannedRounds": 80,
+      "initialHakimSeat": 2,
+      "candidateTeam": 0,
+      "baselineTeam": 1,
+      "candidateSeats": [
+        0,
+        2
+      ],
+      "baselineSeats": [
+        1,
+        3
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": true,
+      "baselineWin": false,
+      "winnerTeam": 0,
+      "roundsPlayed": 5,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        2
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 4,
+          "winningTeam": 0,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 10,
+      "swap": 0,
+      "run": "Y",
+      "matchSeed": 144294270,
+      "planHash": "5db9396da9a67d5c80485094524b4f7fb7f2d6c68d764c701ac94ba53f3b4cb9",
+      "plannedRounds": 80,
+      "initialHakimSeat": 2,
+      "candidateTeam": 1,
+      "baselineTeam": 0,
+      "candidateSeats": [
+        1,
+        3
+      ],
+      "baselineSeats": [
+        0,
+        2
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": false,
+      "baselineWin": true,
+      "winnerTeam": 0,
+      "roundsPlayed": 5,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        2
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 4,
+          "winningTeam": 0,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 10,
+      "swap": 1,
+      "run": "X",
+      "matchSeed": 144294270,
+      "planHash": "5db9396da9a67d5c80485094524b4f7fb7f2d6c68d764c701ac94ba53f3b4cb9",
+      "plannedRounds": 80,
+      "initialHakimSeat": 2,
+      "candidateTeam": 1,
+      "baselineTeam": 0,
+      "candidateSeats": [
+        1,
+        3
+      ],
+      "baselineSeats": [
+        0,
+        2
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": false,
+      "baselineWin": true,
+      "winnerTeam": 0,
+      "roundsPlayed": 5,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        2
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 4,
+          "winningTeam": 0,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 10,
+      "swap": 1,
+      "run": "Y",
+      "matchSeed": 144294270,
+      "planHash": "5db9396da9a67d5c80485094524b4f7fb7f2d6c68d764c701ac94ba53f3b4cb9",
+      "plannedRounds": 80,
+      "initialHakimSeat": 2,
+      "candidateTeam": 0,
+      "baselineTeam": 1,
+      "candidateSeats": [
+        0,
+        2
+      ],
+      "baselineSeats": [
+        1,
+        3
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": true,
+      "baselineWin": false,
+      "winnerTeam": 0,
+      "roundsPlayed": 5,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        2
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 4,
+          "winningTeam": 0,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 11,
+      "swap": 0,
+      "run": "X",
+      "matchSeed": 144295279,
+      "planHash": "8ff9fbd6358b44c4ee31416cea66c19ce72cf1f71086737600004e9c338f87fc",
+      "plannedRounds": 80,
+      "initialHakimSeat": 3,
+      "candidateTeam": 0,
+      "baselineTeam": 1,
+      "candidateSeats": [
+        0,
+        2
+      ],
+      "baselineSeats": [
+        1,
+        3
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": false,
+      "baselineWin": true,
+      "winnerTeam": 1,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        0,
+        3
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 11,
+      "swap": 0,
+      "run": "Y",
+      "matchSeed": 144295279,
+      "planHash": "8ff9fbd6358b44c4ee31416cea66c19ce72cf1f71086737600004e9c338f87fc",
+      "plannedRounds": 80,
+      "initialHakimSeat": 3,
+      "candidateTeam": 1,
+      "baselineTeam": 0,
+      "candidateSeats": [
+        1,
+        3
+      ],
+      "baselineSeats": [
+        0,
+        2
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": true,
+      "baselineWin": false,
+      "winnerTeam": 1,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        0,
+        3
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 11,
+      "swap": 1,
+      "run": "X",
+      "matchSeed": 144295279,
+      "planHash": "8ff9fbd6358b44c4ee31416cea66c19ce72cf1f71086737600004e9c338f87fc",
+      "plannedRounds": 80,
+      "initialHakimSeat": 3,
+      "candidateTeam": 1,
+      "baselineTeam": 0,
+      "candidateSeats": [
+        1,
+        3
+      ],
+      "baselineSeats": [
+        0,
+        2
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": true,
+      "baselineWin": false,
+      "winnerTeam": 1,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        0,
+        3
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 11,
+      "swap": 1,
+      "run": "Y",
+      "matchSeed": 144295279,
+      "planHash": "8ff9fbd6358b44c4ee31416cea66c19ce72cf1f71086737600004e9c338f87fc",
+      "plannedRounds": 80,
+      "initialHakimSeat": 3,
+      "candidateTeam": 0,
+      "baselineTeam": 1,
+      "candidateSeats": [
+        0,
+        2
+      ],
+      "baselineSeats": [
+        1,
+        3
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": false,
+      "baselineWin": true,
+      "winnerTeam": 1,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        0,
+        3
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 12,
+      "swap": 0,
+      "run": "X",
+      "matchSeed": 144296288,
+      "planHash": "4ba005e4fca1cb65fbecb7b8f195c6070c75e5b18a5e445ff93a3f350cd2f2aa",
+      "plannedRounds": 80,
+      "initialHakimSeat": 0,
+      "candidateTeam": 0,
+      "baselineTeam": 1,
+      "candidateSeats": [
+        0,
+        2
+      ],
+      "baselineSeats": [
+        1,
+        3
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": true,
+      "baselineWin": false,
+      "winnerTeam": 0,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        0
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 12,
+      "swap": 0,
+      "run": "Y",
+      "matchSeed": 144296288,
+      "planHash": "4ba005e4fca1cb65fbecb7b8f195c6070c75e5b18a5e445ff93a3f350cd2f2aa",
+      "plannedRounds": 80,
+      "initialHakimSeat": 0,
+      "candidateTeam": 1,
+      "baselineTeam": 0,
+      "candidateSeats": [
+        1,
+        3
+      ],
+      "baselineSeats": [
+        0,
+        2
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": false,
+      "baselineWin": true,
+      "winnerTeam": 0,
+      "roundsPlayed": 5,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        2
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 4,
+          "winningTeam": 0,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 12,
+      "swap": 1,
+      "run": "X",
+      "matchSeed": 144296288,
+      "planHash": "4ba005e4fca1cb65fbecb7b8f195c6070c75e5b18a5e445ff93a3f350cd2f2aa",
+      "plannedRounds": 80,
+      "initialHakimSeat": 0,
+      "candidateTeam": 1,
+      "baselineTeam": 0,
+      "candidateSeats": [
+        1,
+        3
+      ],
+      "baselineSeats": [
+        0,
+        2
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": false,
+      "baselineWin": true,
+      "winnerTeam": 0,
+      "roundsPlayed": 5,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        2
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 4,
+          "winningTeam": 0,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 12,
+      "swap": 1,
+      "run": "Y",
+      "matchSeed": 144296288,
+      "planHash": "4ba005e4fca1cb65fbecb7b8f195c6070c75e5b18a5e445ff93a3f350cd2f2aa",
+      "plannedRounds": 80,
+      "initialHakimSeat": 0,
+      "candidateTeam": 0,
+      "baselineTeam": 1,
+      "candidateSeats": [
+        0,
+        2
+      ],
+      "baselineSeats": [
+        1,
+        3
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": true,
+      "baselineWin": false,
+      "winnerTeam": 0,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        0
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 13,
+      "swap": 0,
+      "run": "X",
+      "matchSeed": 144297297,
+      "planHash": "1d96c8183a513018f716accbf02eca8d31775df15f6a20818806f4aad20881bc",
+      "plannedRounds": 80,
+      "initialHakimSeat": 1,
+      "candidateTeam": 0,
+      "baselineTeam": 1,
+      "candidateSeats": [
+        0,
+        2
+      ],
+      "baselineSeats": [
+        1,
+        3
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": true,
+      "baselineWin": false,
+      "winnerTeam": 0,
+      "roundsPlayed": 4,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        1
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 13,
+      "swap": 0,
+      "run": "Y",
+      "matchSeed": 144297297,
+      "planHash": "1d96c8183a513018f716accbf02eca8d31775df15f6a20818806f4aad20881bc",
+      "plannedRounds": 80,
+      "initialHakimSeat": 1,
+      "candidateTeam": 1,
+      "baselineTeam": 0,
+      "candidateSeats": [
+        1,
+        3
+      ],
+      "baselineSeats": [
+        0,
+        2
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": true,
+      "baselineWin": false,
+      "winnerTeam": 1,
+      "roundsPlayed": 5,
+      "illegalMoves": 0,
+      "scores": [
+        2,
+        3
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 4,
+          "winningTeam": 1,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 13,
+      "swap": 1,
+      "run": "X",
+      "matchSeed": 144297297,
+      "planHash": "1d96c8183a513018f716accbf02eca8d31775df15f6a20818806f4aad20881bc",
+      "plannedRounds": 80,
+      "initialHakimSeat": 1,
+      "candidateTeam": 1,
+      "baselineTeam": 0,
+      "candidateSeats": [
+        1,
+        3
+      ],
+      "baselineSeats": [
+        0,
+        2
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": true,
+      "baselineWin": false,
+      "winnerTeam": 1,
+      "roundsPlayed": 5,
+      "illegalMoves": 0,
+      "scores": [
+        2,
+        3
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 4,
+          "winningTeam": 1,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 13,
+      "swap": 1,
+      "run": "Y",
+      "matchSeed": 144297297,
+      "planHash": "1d96c8183a513018f716accbf02eca8d31775df15f6a20818806f4aad20881bc",
+      "plannedRounds": 80,
+      "initialHakimSeat": 1,
+      "candidateTeam": 0,
+      "baselineTeam": 1,
+      "candidateSeats": [
+        0,
+        2
+      ],
+      "baselineSeats": [
+        1,
+        3
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": true,
+      "baselineWin": false,
+      "winnerTeam": 0,
+      "roundsPlayed": 4,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        1
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 14,
+      "swap": 0,
+      "run": "X",
+      "matchSeed": 144298306,
+      "planHash": "1bd544d4a45b08295d756bbb6bfd957eb020ec83742ab4d0a6b865f486826199",
+      "plannedRounds": 80,
+      "initialHakimSeat": 2,
+      "candidateTeam": 0,
+      "baselineTeam": 1,
+      "candidateSeats": [
+        0,
+        2
+      ],
+      "baselineSeats": [
+        1,
+        3
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": true,
+      "baselineWin": false,
+      "winnerTeam": 0,
+      "roundsPlayed": 4,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        1
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 14,
+      "swap": 0,
+      "run": "Y",
+      "matchSeed": 144298306,
+      "planHash": "1bd544d4a45b08295d756bbb6bfd957eb020ec83742ab4d0a6b865f486826199",
+      "plannedRounds": 80,
+      "initialHakimSeat": 2,
+      "candidateTeam": 1,
+      "baselineTeam": 0,
+      "candidateSeats": [
+        1,
+        3
+      ],
+      "baselineSeats": [
+        0,
+        2
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": false,
+      "baselineWin": true,
+      "winnerTeam": 0,
+      "roundsPlayed": 5,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        2
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 4,
+          "winningTeam": 0,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 14,
+      "swap": 1,
+      "run": "X",
+      "matchSeed": 144298306,
+      "planHash": "1bd544d4a45b08295d756bbb6bfd957eb020ec83742ab4d0a6b865f486826199",
+      "plannedRounds": 80,
+      "initialHakimSeat": 2,
+      "candidateTeam": 1,
+      "baselineTeam": 0,
+      "candidateSeats": [
+        1,
+        3
+      ],
+      "baselineSeats": [
+        0,
+        2
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": false,
+      "baselineWin": true,
+      "winnerTeam": 0,
+      "roundsPlayed": 5,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        2
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 4,
+          "winningTeam": 0,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 14,
+      "swap": 1,
+      "run": "Y",
+      "matchSeed": 144298306,
+      "planHash": "1bd544d4a45b08295d756bbb6bfd957eb020ec83742ab4d0a6b865f486826199",
+      "plannedRounds": 80,
+      "initialHakimSeat": 2,
+      "candidateTeam": 0,
+      "baselineTeam": 1,
+      "candidateSeats": [
+        0,
+        2
+      ],
+      "baselineSeats": [
+        1,
+        3
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": true,
+      "baselineWin": false,
+      "winnerTeam": 0,
+      "roundsPlayed": 4,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        1
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 15,
+      "swap": 0,
+      "run": "X",
+      "matchSeed": 144299315,
+      "planHash": "10d77f8f6851eb8f5afcb655a073d85869ff5fa5ac9f6d4ccbcc4fa4c3e0727e",
+      "plannedRounds": 80,
+      "initialHakimSeat": 3,
+      "candidateTeam": 0,
+      "baselineTeam": 1,
+      "candidateSeats": [
+        0,
+        2
+      ],
+      "baselineSeats": [
+        1,
+        3
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": true,
+      "baselineWin": false,
+      "winnerTeam": 0,
+      "roundsPlayed": 5,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        2
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 4,
+          "winningTeam": 0,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 15,
+      "swap": 0,
+      "run": "Y",
+      "matchSeed": 144299315,
+      "planHash": "10d77f8f6851eb8f5afcb655a073d85869ff5fa5ac9f6d4ccbcc4fa4c3e0727e",
+      "plannedRounds": 80,
+      "initialHakimSeat": 3,
+      "candidateTeam": 1,
+      "baselineTeam": 0,
+      "candidateSeats": [
+        1,
+        3
+      ],
+      "baselineSeats": [
+        0,
+        2
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": true,
+      "baselineWin": false,
+      "winnerTeam": 1,
+      "roundsPlayed": 4,
+      "illegalMoves": 0,
+      "scores": [
+        1,
+        3
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 1,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 15,
+      "swap": 1,
+      "run": "X",
+      "matchSeed": 144299315,
+      "planHash": "10d77f8f6851eb8f5afcb655a073d85869ff5fa5ac9f6d4ccbcc4fa4c3e0727e",
+      "plannedRounds": 80,
+      "initialHakimSeat": 3,
+      "candidateTeam": 1,
+      "baselineTeam": 0,
+      "candidateSeats": [
+        1,
+        3
+      ],
+      "baselineSeats": [
+        0,
+        2
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": true,
+      "baselineWin": false,
+      "winnerTeam": 1,
+      "roundsPlayed": 4,
+      "illegalMoves": 0,
+      "scores": [
+        1,
+        3
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 1,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    },
+    {
+      "protocol": "A",
+      "seedIdx": 15,
+      "swap": 1,
+      "run": "Y",
+      "matchSeed": 144299315,
+      "planHash": "10d77f8f6851eb8f5afcb655a073d85869ff5fa5ac9f6d4ccbcc4fa4c3e0727e",
+      "plannedRounds": 80,
+      "initialHakimSeat": 3,
+      "candidateTeam": 0,
+      "baselineTeam": 1,
+      "candidateSeats": [
+        0,
+        2
+      ],
+      "baselineSeats": [
+        1,
+        3
+      ],
+      "partnerSeat": null,
+      "opponentSeats": [],
+      "candidateWin": true,
+      "baselineWin": false,
+      "winnerTeam": 0,
+      "roundsPlayed": 5,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        2
+      ],
+      "roundResults": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1
+        },
+        {
+          "attempt": 4,
+          "winningTeam": 0,
+          "points": 1
+        }
+      ],
+      "policyErrors": []
+    }
+  ],
+  "resources": {
+    "elapsedMs": 208590,
+    "cpuUsage": {
+      "user": 202129804,
+      "system": 962370
+    },
+    "memoryStart": {
+      "rss": 95268864,
+      "heapTotal": 26128384,
+      "heapUsed": 20968024,
+      "external": 4798161,
+      "arrayBuffers": 2515394
+    },
+    "memoryEnd": {
+      "rss": 159051776,
+      "heapTotal": 76890112,
+      "heapUsed": 55143376,
+      "external": 4405487,
+      "arrayBuffers": 2122680
+    },
+    "logicalCpus": 2,
+    "totalMemoryBytes": 4131278848,
+    "node": "v22.22.3",
+    "browserLatencyMeasured": false
+  },
+  "note": "Raw outcomes are retained for independent aggregation. Stage: screen. Simulation results only; browser latency was not measured. Final and confirmation seed ranges are reserved separately from screening."
+}

@@ -3,6 +3,7 @@ import { SUIT_NAMES_FA, SUIT_SYMBOLS, RANKS, toFaDigits, type Suit } from './cor
 import { DEFAULT_RULES, deriveTable, validateTableConfig, type RulesConfig, type TableConfig } from './core/rules';
 import { RuleError, type MatchState } from './core/engine';
 import { adviseTrump, adviseTrumpV2, ismctsRecommend, recommendMove, recommendMoveV2, suitStrengthScore, type Recommendation, type TrumpAdvice } from './core/ai';
+import { recommendOmega } from './core/omega';
 import { neuralAvailable, neuralRecommend, neuralTrumpAdvice, type NeuralPowerMode } from './core/neural';
 import {
   clearActiveMatch, listTables, loadActiveMatch, sanitizeMatchState, saveActiveMatch, saveTableTemplate,
@@ -20,7 +21,7 @@ export interface Settings {
   keyboardMode: 'quick' | 'grid';
   budget: 'economy' | 'fast' | 'smart' | 'max';
   /** موتور تحلیل: pimc پیش‌فرض اثبات‌شده؛ pimc2 آزمایشی؛ neural شبکهٔ عصبی آموزش‌دیده */
-  algorithm?: 'pimc' | 'pimc2' | 'neural';
+  algorithm?: 'pimc' | 'pimc2' | 'neural' | 'omega';
   /** حالت قدرت شبکهٔ عصبی: سریع/متعادل/حرفه‌ای/نهایی */
   powerMode?: NeuralPowerMode;
 }
@@ -101,7 +102,7 @@ function loadSettings(): Settings {
     if (d.theme === 'dark' || d.theme === 'light') out.theme = d.theme;
     if (d.keyboardMode === 'quick' || d.keyboardMode === 'grid') out.keyboardMode = d.keyboardMode;
     if (d.budget === 'economy' || d.budget === 'fast' || d.budget === 'smart' || d.budget === 'max') out.budget = d.budget;
-    if (d.algorithm === 'pimc' || d.algorithm === 'pimc2' || d.algorithm === 'neural') out.algorithm = d.algorithm;
+    if (d.algorithm === 'pimc' || d.algorithm === 'pimc2' || d.algorithm === 'neural' || d.algorithm === 'omega') out.algorithm = d.algorithm;
     if (d.powerMode === 'fast' || d.powerMode === 'balanced' || d.powerMode === 'pro' || d.powerMode === 'ultimate') out.powerMode = d.powerMode;
     for (const key of ['fourColor', 'bigText', 'vibration', 'wakeLock', 'leftHanded'] as const) {
       if (typeof d[key] === 'boolean') out[key] = d[key];
@@ -465,7 +466,7 @@ export async function runAnalysis<T>(kind: 'recommend' | 'trump-advice', payload
     }
   }
   if (kind === 'recommend') {
-    const p = payload as { observable: never; budgetMs: number; seed: number; useExactEndgame?: boolean; algorithm?: 'pimc' | 'pimc2' | 'ismcts' | 'neural'; powerMode?: NeuralPowerMode; useBehaviorWeights?: boolean };
+    const p = payload as { observable: never; budgetMs: number; seed: number; useExactEndgame?: boolean; algorithm?: 'pimc' | 'pimc2' | 'ismcts' | 'neural' | 'omega'; powerMode?: NeuralPowerMode; useBehaviorWeights?: boolean };
     if (p.algorithm === 'neural' && neuralAvailable()) {
       const effBudget = p.powerMode === 'pro' ? Math.max(p.budgetMs, 1500) : p.powerMode === 'ultimate' ? Math.max(p.budgetMs * 2, 3000) : p.powerMode === 'fast' ? Math.min(p.budgetMs, 120) : p.budgetMs;
       return neuralRecommend(p.observable, { budgetMs: effBudget, seed: p.seed, powerMode: p.powerMode ?? 'balanced', useExactEndgame: p.useExactEndgame }) as unknown as T;
@@ -475,6 +476,9 @@ export async function runAnalysis<T>(kind: 'recommend' | 'trump-advice', payload
     }
     if (p.algorithm === 'pimc2') {
       return recommendMoveV2(p.observable, { budgetMs: p.budgetMs, seed: p.seed, useExactEndgame: p.useExactEndgame }) as unknown as T;
+    }
+    if (p.algorithm === 'omega') {
+      return recommendOmega(p.observable, { budgetMs: p.budgetMs, seed: p.seed, useExactEndgame: p.useExactEndgame, rollout: 'v3', allocation: 'seq', behavior: 'zoo' }) as unknown as T;
     }
     return recommendMove(p.observable, { budgetMs: p.budgetMs, seed: p.seed, useExactEndgame: p.useExactEndgame }) as unknown as T;
   }

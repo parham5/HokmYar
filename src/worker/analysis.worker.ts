@@ -2,6 +2,7 @@
 // رابط (نمایش) از این Worker جدا است؛ اگر Worker در دسترس نبود،
 // رابط همان توابع را روی نخ اصلی اجرا می‌کند.
 import { adviseTrump, adviseTrumpV2, ismctsRecommend, recommendMove, recommendMoveV2, suitStrengthScore, type IsmctsOptions, type Observable } from '../core/ai';
+import { recommendOmega } from '../core/omega';
 import { neuralAvailable, neuralRecommend, neuralTrumpAdvice, type NeuralPowerMode } from '../core/neural';
 
 interface WorkerRequest {
@@ -16,13 +17,15 @@ ctx.onmessage = (e: MessageEvent<WorkerRequest>) => {
   const { id, kind, payload } = e.data;
   try {
     if (kind === 'recommend') {
-      const p = payload as { observable: Observable; budgetMs: number; seed: number; useExactEndgame?: boolean; useBehaviorWeights?: boolean; algorithm?: 'pimc' | 'pimc2' | 'ismcts' | 'neural'; powerMode?: NeuralPowerMode; trumpVersion?: 'v1' | 'v2' | 'neural' };
+      const p = payload as { observable: Observable; budgetMs: number; seed: number; useExactEndgame?: boolean; useBehaviorWeights?: boolean; algorithm?: 'pimc' | 'pimc2' | 'ismcts' | 'neural' | 'omega'; powerMode?: NeuralPowerMode; trumpVersion?: 'v1' | 'v2' | 'neural' };
       const effBudget = p.powerMode === 'pro' ? Math.max(p.budgetMs, 1500) : p.powerMode === 'ultimate' ? Math.max(p.budgetMs * 2, 3000) : p.powerMode === 'fast' ? Math.min(p.budgetMs, 120) : p.budgetMs;
       const result = p.algorithm === 'neural' && neuralAvailable()
         ? neuralRecommend(p.observable, { budgetMs: effBudget, seed: p.seed, powerMode: p.powerMode ?? 'balanced', useExactEndgame: p.useExactEndgame })
         : p.algorithm === 'ismcts'
         ? ismctsRecommend(p.observable, { budgetMs: p.budgetMs, seed: p.seed, useBehaviorWeights: p.useBehaviorWeights })
-        : p.algorithm === 'pimc2'
+        : p.algorithm === 'omega'
+          ? recommendOmega(p.observable, { budgetMs: p.budgetMs, seed: p.seed, useExactEndgame: p.useExactEndgame, rollout: 'v3', allocation: 'seq', behavior: 'zoo' })
+          : p.algorithm === 'pimc2'
           ? recommendMoveV2(p.observable, { budgetMs: p.budgetMs, seed: p.seed, useExactEndgame: p.useExactEndgame })
           : recommendMove(p.observable, {
               budgetMs: p.budgetMs, seed: p.seed, useExactEndgame: p.useExactEndgame, useBehaviorWeights: p.useBehaviorWeights,
