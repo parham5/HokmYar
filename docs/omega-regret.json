@@ -1,0 +1,70 @@
+{
+  "generatedAt": "2026-12-26T15:12:44.569Z",
+  "states": 240,
+  "oracle": "PIMC v1 fixedSamples=192 (current code path)",
+  "summary": [
+    {
+      "variant": "pimc32",
+      "n": 240,
+      "illegal": 0,
+      "meanOracleValue": 0.5122359193774295,
+      "meanRegret": 0.011125374879829826,
+      "oracleBestRate": 0.7708333333333334,
+      "medianMsApprox": 13.393258299999667
+    },
+    {
+      "variant": "omega-v3all32",
+      "n": 240,
+      "illegal": 0,
+      "meanOracleValue": 0.5119093362438407,
+      "meanRegret": 0.01145195801341868,
+      "oracleBestRate": 0.7916666666666666,
+      "medianMsApprox": 16.808272116666608
+    },
+    {
+      "variant": "omega-v3seq32",
+      "n": 240,
+      "illegal": 0,
+      "meanOracleValue": 0.5119093362438407,
+      "meanRegret": 0.01145195801341868,
+      "oracleBestRate": 0.7916666666666666,
+      "medianMsApprox": 16.711685595833906
+    },
+    {
+      "variant": "omega-ab4seq32",
+      "n": 240,
+      "illegal": 0,
+      "meanOracleValue": 0.5106754187392955,
+      "meanRegret": 0.012685875517963876,
+      "oracleBestRate": 0.775,
+      "medianMsApprox": 56.20227337916679
+    },
+    {
+      "variant": "omega-v3seqzoo32",
+      "n": 240,
+      "illegal": 0,
+      "meanOracleValue": 0.5062673017106678,
+      "meanRegret": 0.017093992546591677,
+      "oracleBestRate": 0.7666666666666667,
+      "medianMsApprox": 21.640587954166275
+    },
+    {
+      "variant": "dh-pure",
+      "n": 240,
+      "illegal": 0,
+      "meanOracleValue": 0.5090776518356142,
+      "meanRegret": 0.01428364242164518,
+      "oracleBestRate": 0.7791666666666667,
+      "medianMsApprox": 120.93737097499994
+    },
+    {
+      "variant": "omega-v3seq-dhprior32",
+      "n": 240,
+      "illegal": 0,
+      "meanOracleValue": 0.5119093362438407,
+      "meanRegret": 0.01145195801341868,
+      "oracleBestRate": 0.7916666666666666,
+      "medianMsApprox": 135.37753862916685
+    }
+  ]
+}
