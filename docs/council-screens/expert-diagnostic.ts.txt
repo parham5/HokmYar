@@ -1,0 +1,38 @@
+import { DEFAULT_RULES, deriveTable, type TableConfig } from '/home/user/HokmYar/src/core/rules';
+import { beginDeal, createMatch, type MatchState } from '/home/user/HokmYar/src/core/engine';
+import { buildObservable, legalFromHand, mulberry32, recommendMove, ismctsRecommend } from '/home/user/HokmYar/src/core/ai';
+import { recommendOmega } from '/home/user/HokmYar/src/core/omega';
+import { neuralRecommend } from '/home/user/HokmYar/src/core/neural';
+import { shuffleInPlace } from '/home/user/HokmYar/src/core/ai-helpers';
+
+function state(seed: number): MatchState {
+  const cfg: TableConfig = { nPlayers: 4, nDecks: 1, rules: { ...DEFAULT_RULES } };
+  const d = deriveTable(cfg);
+  const pool = Array.from({ length: 52 }, (_, i) => i);
+  shuffleInPlace(pool, mulberry32(seed));
+  const s = createMatch({ config: cfg, players: [0,1,2,3].map((i) => ({ name: `p${i}` })), userSeat: 0, hakimSeat: 0 });
+  beginDeal(s); s.trump = 0; s.userHand = pool.slice(0, d.handSize); s.phase = 'playing';
+  return s;
+}
+const N = Number(process.argv[2] ?? 30);
+const stats: Record<string, { spread: number[]; cost: number[] }> = { pimc: {spread:[],cost:[]}, omega: {spread:[],cost:[]}, ismcts: {spread:[],cost:[]}, neural: {spread:[],cost:[]} };
+let agreePN = 0, agreePI = 0, agreeNI = 0, agreeOP = 0, n = 0;
+for (let i = 0; i < N; i++) {
+  const obs = buildObservable(state(1000 + i))!;
+  const legal = legalFromHand(obs.userHand, obs.leadSuit);
+  if (legal.length < 2) continue;
+  n++;
+  const t = (k: string, rec: any) => {
+    const ps = rec.options.map((o: any) => o.roundWinProb);
+    stats[k].spread.push(Math.max(...ps) - Math.min(...ps)); stats[k].cost.push(rec.elapsedMs);
+    return rec.best as number | null;
+  };
+  const p = t('pimc', recommendMove(obs, { budgetMs: 100, seed: i, useExactEndgame: true, fixedSamples: 32 }));
+  const o = t('omega', recommendOmega(obs, { budgetMs: 100, seed: i, rollout: 'v3', allocation: 'seq', behavior: 'zoo', fixedSamples: 32 }));
+  const m = t('ismcts', ismctsRecommend(obs, { budgetMs: 100, seed: i, fixedIterations: 32 }));
+  const ne = t('neural', neuralRecommend(obs, { budgetMs: 100, seed: i, powerMode: 'balanced' }));
+  if (p === ne) agreePN++; if (p === m) agreePI++; if (ne === m) agreeNI++; if (p === o) agreeOP++;
+}
+const med = (a: number[]) => { const s = [...a].sort((x,y)=>x-y); return s[Math.floor(s.length/2)]; };
+for (const k of Object.keys(stats)) console.log(k, 'median spread', med(stats[k].spread).toFixed(4), 'median ms', med(stats[k].cost).toFixed(1));
+console.log({ n, pimc_eq_neural: agreePN/n, pimc_eq_ismcts: agreePI/n, neural_eq_ismcts: agreeNI/n, pimc_eq_omega: agreeOP/n });
