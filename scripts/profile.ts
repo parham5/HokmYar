@@ -2,10 +2,12 @@
 // Run: npx tsx scripts/profile.ts --matches=4 --samples=16 --out=docs/profile-before.json
 import { mkdirSync, writeFileSync } from 'node:fs';
 import {
-  buildObservable, metaFromObservable, recommendMove, sampleWorld, simulateToEnd,
-  tacticalMoveV3, type Observable, type SimState,
+  DEFAULT_V3_PARAMS, buildObservable, metaFromObservable, recommendMove, sampleWorld, simulateToEnd,
+  tacticalMoveV3, tacticalMoveV3Reference, type Observable, type SimState,
 } from '../src/core/ai';
+import { tacticalMoveV3Fast } from '../src/core/tactical-fast';
 import { mulberry32 } from '../src/core/ai-helpers';
+import { simulateToEndFast } from '../src/core/sim-fast';
 import { DEFAULT_RULES, deriveTable } from '../src/core/rules';
 import { dealRound, playMatch, pimcPolicy, tacticalV3Policy, type SeatPolicy } from '../src/core/simulate';
 
@@ -56,7 +58,7 @@ function main(): void {
   const o = makeObservable();
   const rows: unknown[] = [];
   rows.push(time('sampleWorld', 500, () => { sampleWorld(o, mulberry32(1)); }));
-  rows.push(time('tactical-v3 rollout', 100, () => {
+  const rollout = (fast: boolean, fastTactical: boolean) => {
     const world = sampleWorld(o, mulberry32(2))!;
     const d = deriveTable({ nPlayers: o.nPlayers, nDecks: o.nDecks, rules: o.rules });
     const sim: SimState = {
@@ -64,8 +66,14 @@ function main(): void {
       tricksByTeam: [0, 0], tricksPlayed: 0, voids: Array.from({ length: o.nPlayers }, () => []), trumpPlayed: 0,
     };
     const meta = metaFromObservable({ ...o, handSize: d.handSize, winTricks: d.winTricks });
-    simulateToEnd(sim, meta, (_seat, hand, ctx) => tacticalMoveV3(hand, ctx));
-  }));
+    const choose = (_seat: number, hand: number[], ctx: Parameters<typeof tacticalMoveV3>[1]) => fastTactical
+      ? tacticalMoveV3Fast(hand, ctx, DEFAULT_V3_PARAMS) : tacticalMoveV3Reference(hand, ctx);
+    if (fast) simulateToEndFast(sim, meta, choose); else simulateToEnd(sim, meta, choose);
+  };
+  rows.push(time('rollout reference + tactical reference', 100, () => rollout(false, false)));
+  rows.push(time('rollout reference + tactical fast', 100, () => rollout(false, true)));
+  rows.push(time('rollout fast + tactical reference', 100, () => rollout(true, false)));
+  rows.push(time('rollout fast + tactical fast', 100, () => rollout(true, true)));
   const recommendations: number[] = [];
   for (let i = 0; i < 3; i++) {
     const t0 = performance.now();

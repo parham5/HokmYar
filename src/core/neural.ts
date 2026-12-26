@@ -12,6 +12,7 @@ import { mulberry32, distinctSorted } from './ai-helpers';
 import { cardSuit, rankStrength, type Suit } from './cards';
 import { partnerSeat, teamOfSeat, trickWinner } from './rules';
 import { NEURAL_PACKED, type PackedNet } from './neural-weights';
+import { simulateToEndFast } from './sim-fast';
 
 export const NEURAL_DIM = 405;
 export const TRUMP_DIM = 90;
@@ -329,7 +330,7 @@ function determinizedSearch(
       tricksByTeam: [...st.tricksByTeam], tricksPlayed: st.tricksPlayed,
       voids: Array.from({ length: n }, () => []), trumpPlayed: 0,
     };
-    return simulateToEnd(sim, meta, rollout);
+    return simulateToEndFast(sim, meta, rollout);
   };
   let nodes = 0;
   const search = (st: DSearchState, plies: number, alpha: number, beta: number): { u: number; final: number[] } => {
@@ -484,7 +485,7 @@ export function neuralRecommend(o: Observable, opts: NeuralRecommendOptions, wei
           meta, o.userSeat, preset.searchPlies, 700, rollout,
         );
       }
-      if (!finalTricks) finalTricks = simulateToEnd(sim, meta, rollout);
+      if (!finalTricks) finalTricks = simulateToEndFast(sim, meta, rollout);
       const { gains, winningTeam } = finalRoundGains(finalTricks, meta);
       const rec = acc.get(cand)!;
       rec.n++;

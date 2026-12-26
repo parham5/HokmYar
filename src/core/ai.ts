@@ -7,6 +7,8 @@ import { cardRankIdxSafe, distinctSorted } from './ai-helpers';
 import { deriveTable, evaluateRound, partnerSeat, teamOfSeat, trickWinner, type TableConfig } from './rules';
 import type { MatchState } from './engine';
 import { capacities, inferredDiscardCounts, leaderSeat, leadSuit, playedCounts, voidSuits } from './engine';
+import { simulateToEndFast } from './sim-fast';
+import { tacticalMoveFast, tacticalMoveV3Fast } from './tactical-fast';
 
 export { mulberry32 } from './ai-helpers';
 import { mulberry32, shuffleInPlace } from './ai-helpers';
@@ -134,7 +136,7 @@ function currentWinningPlay(plays: { seat: number; cardId: number }[], trump: Su
  * سیاست تاکتیکی صندلی: دست خودش + اطلاعات عمومی (زمین، خالی‌های قطعی،
  * حکم‌های بازی‌شده، امتیازها). از هیچ کارتِ نادیده‌ای استفاده نمی‌کند.
  */
-export function tacticalMove(hand: number[], ctx: PolicyCtx): number {
+export function tacticalMoveReference(hand: number[], ctx: PolicyCtx): number {
   const n = ctx.nPlayers;
   const lead: Suit | null = ctx.plays.length ? cardSuit(ctx.plays[0].cardId) : null;
   const legal = legalFromHand(hand, lead);
@@ -282,7 +284,7 @@ export const DEFAULT_V3_PARAMS: TacticalParams = {
   leadTrumpHigh: 1,
 };
 
-export function tacticalMoveV3(hand: number[], ctx: PolicyCtx, P: TacticalParams = DEFAULT_V3_PARAMS): number {
+export function tacticalMoveV3Reference(hand: number[], ctx: PolicyCtx, P: TacticalParams = DEFAULT_V3_PARAMS): number {
   const n = ctx.nPlayers;
   const lead: Suit | null = ctx.plays.length ? cardSuit(ctx.plays[0].cardId) : null;
   const legal = legalFromHand(hand, lead);
@@ -402,6 +404,16 @@ export function tacticalMoveV3(hand: number[], ctx: PolicyCtx, P: TacticalParams
     return discard ?? trumps[0];
   }
   return discard ?? asc[0];
+}
+
+// Public policy names now use the validated hot-path implementation.  The
+// reference exports above remain available for parity tests and rollback.
+export function tacticalMove(hand: number[], ctx: PolicyCtx): number {
+  return tacticalMoveFast(hand, ctx);
+}
+
+export function tacticalMoveV3(hand: number[], ctx: PolicyCtx, P: TacticalParams = DEFAULT_V3_PARAMS): number {
+  return tacticalMoveV3Fast(hand, ctx, P);
 }
 
 export function randomLegalMove(hand: number[], lead: Suit | null, rng: () => number): number {
@@ -974,8 +986,8 @@ export function recommendMove(o: Observable, opts: RecommendOptions): Recommenda
         sim.leader = winner;
       }
       const finalTricks = useExact
-        ? (exactSolve({ hands: sim.hands, plays: sim.plays, leader: sim.leader, tricksByTeam: sim.tricksByTeam, tricksPlayed: sim.tricksPlayed }, meta, o.userSeat) ?? simulateToEnd(cloneSim(sim), meta, (seat, hand, ctx) => tacticalMove(hand, ctx)))
-        : simulateToEnd(sim, meta, (seat, hand, ctx) => tacticalMove(hand, ctx));
+        ? (exactSolve({ hands: sim.hands, plays: sim.plays, leader: sim.leader, tricksByTeam: sim.tricksByTeam, tricksPlayed: sim.tricksPlayed }, meta, o.userSeat) ?? simulateToEndFast(cloneSim(sim), meta, (seat, hand, ctx) => tacticalMove(hand, ctx)))
+        : simulateToEndFast(sim, meta, (seat, hand, ctx) => tacticalMove(hand, ctx));
 
       const { gains, winningTeam } = finalRoundGains(finalTricks, meta);
       const rec = acc.get(cand)!;
@@ -1217,7 +1229,7 @@ export function adviseTrump(input: {
       tricksByTeam: new Array(d.teamCount).fill(0), tricksPlayed: 0,
       voids: emptyVoids(input.nPlayers), trumpPlayed: 0,
     };
-    simulateToEnd(sim, meta, (seat, hand, ctx) => tacticalMove(hand, ctx));
+    simulateToEndFast(sim, meta, (seat, hand, ctx) => tacticalMove(hand, ctx));
     return sim.tricksByTeam[hakimTeam];
   };
 
@@ -1497,7 +1509,7 @@ function ismctsCore(o: Observable, opts: IsmctsOptions, fastKey: boolean): Recom
     void expanded;
 
     // ادامهٔ تاکتیکی در جهان نمونه‌شده (سیاست هر صندلی فقط دست خودش را می‌بیند)
-    const finalTricks = simulateToEnd(cloneSim(sim), meta, (seat, hand, ctx) => tacticalMove(hand, ctx));
+    const finalTricks = simulateToEndFast(cloneSim(sim), meta, (seat, hand, ctx) => tacticalMove(hand, ctx));
     const { gains, winningTeam } = finalRoundGains(finalTricks, meta);
 
     // پس‌انتشار
@@ -1698,8 +1710,8 @@ export function recommendMoveV2(o: Observable, opts: RecommendV2Options): Recomm
         sim.leader = winner;
       }
       const finalTricks = useExact
-        ? (exactSolve({ hands: sim.hands, plays: sim.plays, leader: sim.leader, tricksByTeam: sim.tricksByTeam, tricksPlayed: sim.tricksPlayed }, meta, o.userSeat) ?? simulateToEnd(cloneSim(sim), meta, (seat, hand, ctx) => rolloutMove(hand, ctx)))
-        : simulateToEnd(sim, meta, (seat, hand, ctx) => rolloutMove(hand, ctx));
+        ? (exactSolve({ hands: sim.hands, plays: sim.plays, leader: sim.leader, tricksByTeam: sim.tricksByTeam, tricksPlayed: sim.tricksPlayed }, meta, o.userSeat) ?? simulateToEndFast(cloneSim(sim), meta, (seat, hand, ctx) => rolloutMove(hand, ctx)))
+        : simulateToEndFast(sim, meta, (seat, hand, ctx) => rolloutMove(hand, ctx));
       const { gains, winningTeam } = finalRoundGains(finalTricks, meta);
       const rec = acc.get(cand)!;
       rec.n++;
@@ -1802,7 +1814,7 @@ export function adviseTrumpV2(input: Parameters<typeof adviseTrump>[0]): TrumpAd
       tricksByTeam: new Array(d.teamCount).fill(0), tricksPlayed: 0,
       voids: emptyVoids(input.nPlayers), trumpPlayed: 0,
     };
-    simulateToEnd(sim, meta, (seat, hand, ctx) => tacticalMoveV3(hand, ctx));
+    simulateToEndFast(sim, meta, (seat, hand, ctx) => tacticalMoveV3(hand, ctx));
     const { gains } = finalRoundGains(sim.tricksByTeam, meta);
     const gUs = gains[hakimTeam] ?? 0;
     const gOpp = oppTeam >= 0 ? (gains[oppTeam] ?? 0) : 0;

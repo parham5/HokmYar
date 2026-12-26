@@ -1,0 +1,93 @@
+{
+  "generatedAt": "2026-12-26T07:24:39.814Z",
+  "args": {
+    "matches": 4,
+    "samples": 48,
+    "out": "docs/profile-after.json"
+  },
+  "hardware": {
+    "platform": "linux",
+    "arch": "x64",
+    "cpus": 2,
+    "memoryUsage": {
+      "rss": 116015104,
+      "heapTotal": 50618368,
+      "heapUsed": 19880560,
+      "external": 4407711,
+      "arrayBuffers": 2122623
+    }
+  },
+  "note": "Local CPU measurements only; not browser or physical-device results. Fixed-sample PIMC avoids wall-clock budget noise.",
+  "micro": [
+    {
+      "label": "sampleWorld",
+      "iterations": 500,
+      "totalMs": 4.826188999999999,
+      "perIterationMs": 0.009652378
+    },
+    {
+      "label": "rollout reference + tactical reference",
+      "iterations": 100,
+      "totalMs": 47.22112099999998,
+      "perIterationMs": 0.4722112099999998
+    },
+    {
+      "label": "rollout reference + tactical fast",
+      "iterations": 100,
+      "totalMs": 30.089069999999992,
+      "perIterationMs": 0.3008906999999999
+    },
+    {
+      "label": "rollout fast + tactical reference",
+      "iterations": 100,
+      "totalMs": 43.63365400000001,
+      "perIterationMs": 0.43633654000000005
+    },
+    {
+      "label": "rollout fast + tactical fast",
+      "iterations": 100,
+      "totalMs": 18.726994999999988,
+      "perIterationMs": 0.18726994999999988
+    },
+    {
+      "label": "recommendMove fixed worlds",
+      "iterations": 3,
+      "medianMs": 24.581876000000022,
+      "valuesMs": [
+        43.725503,
+        24.581876000000022,
+        18.518618000000004
+      ]
+    }
+  ],
+  "matches": [
+    {
+      "label": "tactical-v3 all seats",
+      "matches": 4,
+      "rounds": 17,
+      "illegalMoves": 0,
+      "medianMatchMs": 2.3099540000000047,
+      "p95MatchMs": 2.472278000000017,
+      "valuesMs": [
+        2.472278000000017,
+        2.3099540000000047,
+        1.3922639999999546,
+        1.7358389999999986
+      ]
+    },
+    {
+      "label": "PIMC v1 fixed worlds + tactical opponents",
+      "matches": 4,
+      "rounds": 17,
+      "illegalMoves": 0,
+      "medianMatchMs": 1244.092044,
+      "p95MatchMs": 1982.253401,
+      "valuesMs": [
+        1244.092044,
+        1135.716062,
+        747.2789010000001,
+        1982.253401
+      ]
+    }
+  ]
+}
