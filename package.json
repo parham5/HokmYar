@@ -16,7 +16,8 @@
     "analyze-errors": "tsx scripts/analyze-errors.ts",
     "trump-bench": "tsx scripts/trump-benchmark.ts",
     "component-eval": "tsx scripts/component-eval.ts",
-    "evaluate-neural": "tsx scripts/evaluate-neural.ts"
+    "evaluate-neural": "tsx scripts/evaluate-neural.ts",
+    "evaluate:independent": "tsx scripts/evaluate-independent.ts"
   },
   "repository": {
     "type": "git",
@@ -39,5 +40,11 @@
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2"
   },
-  "private": true
+  "private": true,
+  "overrides": {
+    "workbox-build": {
+      "glob": "15.0.15",
+      "minimatch": "11.0.27"
+    }
+  }
 }

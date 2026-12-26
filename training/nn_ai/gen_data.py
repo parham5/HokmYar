@@ -117,7 +117,8 @@ def gen_match_manual(seed, hakimSeat0, nPlayers, nDecks, policies, records, teac
         out = play_round(nPlayers, nDecks, rules, trump, hakimSeat, list(scores), hands, policies,
                          matchSeed=seed, roundAttempt=attempt)
         round_results.append({'attempt': attempt, 'winningTeam': out['winningTeam'], 'points': out['points'],
-                              'tricksByTeam': out['tricksByTeam'], 'hakimSeat': hakimSeat})
+                              'tricksByTeam': out['tricksByTeam'], 'hakimSeat': hakimSeat,
+                              'illegalMoves': out.get('illegalMoves', 0)})
         if out['draw'] or out['winningTeam'] is None:
             continue
         scores[out['winningTeam']] += out['points']
@@ -133,7 +134,8 @@ def gen_match_manual(seed, hakimSeat0, nPlayers, nDecks, policies, records, teac
             rec['roundWin'] = 1.0 if rr['winningTeam'] == team else 0.0
             rec['trickDiff'] = float(rr['tricksByTeam'][team] - max((t for ti, t in enumerate(rr['tricksByTeam']) if ti != team), default=0))
             rec['draw'] = rr['winningTeam'] is None
-    return {'scores': scores, 'rounds': round_results}
+    return {'scores': scores, 'rounds': round_results,
+            'illegalMoves': sum(r.get('illegalMoves', 0) for r in round_results)}
 
 def teacher_policy(agent, records, temp=0.06):
     cur = {'attempt': 0}
@@ -178,8 +180,21 @@ def save_records(path, records):
     round_win = np.array([r['roundWin'] for r in keep], dtype=np.float32)
     trick_diff = np.array([r['trickDiff'] for r in keep], dtype=np.float32)
     weights = np.array([r.get('weight', 1.0) for r in keep], dtype=np.float32)
-    np.savez_compressed(path, X=X, legal=legal, target=target, chosen=chosen,
-                        roundWin=round_win, trickDiff=trick_diff, weight=weights)
+    arrays = dict(X=X, legal=legal, target=target, chosen=chosen,
+                  roundWin=round_win, trickDiff=trick_diff, weight=weights)
+    # New self-play shards carry match/seat provenance.  Older shards remain
+    # readable because these optional arrays are only added when present.
+    if any('matchIndex' in r for r in keep):
+        arrays.update(
+            matchIndex=np.array([r.get('matchIndex', -1) for r in keep], dtype=np.int32),
+            matchSeed=np.array([r.get('matchSeed', 0) for r in keep], dtype=np.int64),
+            attempt=np.array([r.get('attempt', -1) for r in keep], dtype=np.int32),
+            seat=np.array([r.get('seat', -1) for r in keep], dtype=np.int16),
+            team=np.array([r.get('team', -1) for r in keep], dtype=np.int16),
+            nnTeam=np.array([r.get('nnTeam', -1) for r in keep], dtype=np.int16),
+            isNnSeat=np.array([bool(r.get('isNnSeat', False)) for r in keep], dtype=np.float32),
+        )
+    np.savez_compressed(path, **arrays)
     return len(keep)
 
 def run_teacher_range(start_seed, n_matches, out_prefix, worlds=24, rollout='v3', behavior=False, config='4x1'):

@@ -47,9 +47,14 @@ export interface DerivedTable {
 }
 
 export function validateTableConfig(cfg: TableConfig): string | null {
+  if (!cfg || typeof cfg !== 'object') return 'تنظیمات میز نامعتبر است.';
   const { nPlayers, nDecks, rules } = cfg;
+  if (!rules || typeof rules !== 'object' || Array.isArray(rules)) return 'قواعد میز نامعتبر است.';
   if (!Number.isInteger(nPlayers) || nPlayers < 3) return 'تعداد نفرات باید حداقل ۳ نفر باشد.';
   if (!Number.isInteger(nDecks) || nDecks < 1) return 'تعداد دسته باید حداقل ۱ دسته باشد.';
+  // Keep the public engine boundary consistent with the UI and import bounds;
+  // otherwise a huge deck count can overflow derived sizes before allocation.
+  if (nPlayers > 500 || nDecks > 50) return 'ابعاد میز از حد مجاز ذخیره و اجرا بزرگ‌تر است.';
   if (nPlayers > 52 * nDecks)
     return `با ${nDecks} دسته نمی‌توان ${nPlayers} نفر را کارت داد؛ برای هر نفر دست‌کم یک کارت لازم است (حداکثر ${52 * nDecks} نفر).`;
   const d = deriveTable(cfg);
@@ -64,6 +69,8 @@ export function validateTableConfig(cfg: TableConfig): string | null {
   ] as const) {
     if (!Number.isInteger(v) || v < 0 || v > 10) return `${k} باید عددی صحیح بین ۰ تا ۱۰ باشد.`;
   }
+  if (typeof r.allowDehlokam !== 'boolean' || typeof r.specialScoreSingleTrick !== 'boolean')
+    return 'گزینه‌های ده‌لو کم و امتیاز تک‌دست باید بولین باشند.';
   if (!Number.isInteger(r.initialCount) || r.initialCount < 1 || r.initialCount > d.handSize)
     return `تعداد کارت اولیه باید بین ۱ تا ${d.handSize} (سهم هر نفر) باشد.`;
   if (r.winTricksOverride !== null) {

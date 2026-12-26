@@ -1,0 +1,1522 @@
+{
+  "protocol": "paired-head-to-head",
+  "config": "4x1",
+  "seedBase": 90000001,
+  "seeds": 32,
+  "swaps": 2,
+  "worldsPerDecision": 8,
+  "topK": 3,
+  "a": {
+    "kind": "nn-search",
+    "wins": 31,
+    "played": 64,
+    "winRate": 0.484375,
+    "ci95": [
+      0.36633348565783896,
+      0.6041860775600096
+    ]
+  },
+  "b": {
+    "kind": "nn-search",
+    "wins": 33,
+    "played": 64,
+    "winRate": 0.515625,
+    "ci95": [
+      0.3958139224399903,
+      0.6336665143421609
+    ]
+  },
+  "draws": 0,
+  "illegalMoves": 0,
+  "pairedSignTest": {
+    "aWins": 31,
+    "bWins": 33,
+    "p": 0.9006532462520331
+  },
+  "note": "Fixed-world Python screening only; not an equal-wall-clock TS final evaluation and not evidence for the 80% target.",
+  "elapsedS": 96.18,
+  "matches": [
+    {
+      "key": "0|0",
+      "seedIdx": 0,
+      "swap": 0,
+      "matchSeed": 94284180,
+      "hakimSeat": 0,
+      "aTeam": 0,
+      "bTeam": 1,
+      "winnerTeam": 1,
+      "aWin": false,
+      "bWin": true,
+      "draw": false,
+      "roundsPlayed": 4,
+      "illegalMoves": 0,
+      "scores": [
+        1,
+        3
+      ],
+      "roundsWonByTeam": [
+        1,
+        3
+      ]
+    },
+    {
+      "key": "0|1",
+      "seedIdx": 0,
+      "swap": 1,
+      "matchSeed": 94284180,
+      "hakimSeat": 0,
+      "aTeam": 1,
+      "bTeam": 0,
+      "winnerTeam": 1,
+      "aWin": true,
+      "bWin": false,
+      "draw": false,
+      "roundsPlayed": 4,
+      "illegalMoves": 0,
+      "scores": [
+        1,
+        3
+      ],
+      "roundsWonByTeam": [
+        1,
+        3
+      ]
+    },
+    {
+      "key": "1|0",
+      "seedIdx": 1,
+      "swap": 0,
+      "matchSeed": 94285189,
+      "hakimSeat": 1,
+      "aTeam": 0,
+      "bTeam": 1,
+      "winnerTeam": 0,
+      "aWin": true,
+      "bWin": false,
+      "draw": false,
+      "roundsPlayed": 4,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        1
+      ],
+      "roundsWonByTeam": [
+        3,
+        1
+      ]
+    },
+    {
+      "key": "1|1",
+      "seedIdx": 1,
+      "swap": 1,
+      "matchSeed": 94285189,
+      "hakimSeat": 1,
+      "aTeam": 1,
+      "bTeam": 0,
+      "winnerTeam": 0,
+      "aWin": false,
+      "bWin": true,
+      "draw": false,
+      "roundsPlayed": 4,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        1
+      ],
+      "roundsWonByTeam": [
+        3,
+        1
+      ]
+    },
+    {
+      "key": "2|0",
+      "seedIdx": 2,
+      "swap": 0,
+      "matchSeed": 94286198,
+      "hakimSeat": 2,
+      "aTeam": 0,
+      "bTeam": 1,
+      "winnerTeam": 0,
+      "aWin": true,
+      "bWin": false,
+      "draw": false,
+      "roundsPlayed": 4,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        1
+      ],
+      "roundsWonByTeam": [
+        3,
+        1
+      ]
+    },
+    {
+      "key": "2|1",
+      "seedIdx": 2,
+      "swap": 1,
+      "matchSeed": 94286198,
+      "hakimSeat": 2,
+      "aTeam": 1,
+      "bTeam": 0,
+      "winnerTeam": 0,
+      "aWin": false,
+      "bWin": true,
+      "draw": false,
+      "roundsPlayed": 4,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        1
+      ],
+      "roundsWonByTeam": [
+        3,
+        1
+      ]
+    },
+    {
+      "key": "3|0",
+      "seedIdx": 3,
+      "swap": 0,
+      "matchSeed": 94287207,
+      "hakimSeat": 3,
+      "aTeam": 0,
+      "bTeam": 1,
+      "winnerTeam": 1,
+      "aWin": false,
+      "bWin": true,
+      "draw": false,
+      "roundsPlayed": 5,
+      "illegalMoves": 0,
+      "scores": [
+        2,
+        3
+      ],
+      "roundsWonByTeam": [
+        2,
+        3
+      ]
+    },
+    {
+      "key": "3|1",
+      "seedIdx": 3,
+      "swap": 1,
+      "matchSeed": 94287207,
+      "hakimSeat": 3,
+      "aTeam": 1,
+      "bTeam": 0,
+      "winnerTeam": 0,
+      "aWin": false,
+      "bWin": true,
+      "draw": false,
+      "roundsPlayed": 2,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        0
+      ],
+      "roundsWonByTeam": [
+        2,
+        0
+      ]
+    },
+    {
+      "key": "4|0",
+      "seedIdx": 4,
+      "swap": 0,
+      "matchSeed": 94288216,
+      "hakimSeat": 0,
+      "aTeam": 0,
+      "bTeam": 1,
+      "winnerTeam": 0,
+      "aWin": true,
+      "bWin": false,
+      "draw": false,
+      "roundsPlayed": 4,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        1
+      ],
+      "roundsWonByTeam": [
+        3,
+        1
+      ]
+    },
+    {
+      "key": "4|1",
+      "seedIdx": 4,
+      "swap": 1,
+      "matchSeed": 94288216,
+      "hakimSeat": 0,
+      "aTeam": 1,
+      "bTeam": 0,
+      "winnerTeam": 1,
+      "aWin": true,
+      "bWin": false,
+      "draw": false,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        1,
+        4
+      ],
+      "roundsWonByTeam": [
+        1,
+        2
+      ]
+    },
+    {
+      "key": "5|0",
+      "seedIdx": 5,
+      "swap": 0,
+      "matchSeed": 94289225,
+      "hakimSeat": 1,
+      "aTeam": 0,
+      "bTeam": 1,
+      "winnerTeam": 1,
+      "aWin": false,
+      "bWin": true,
+      "draw": false,
+      "roundsPlayed": 2,
+      "illegalMoves": 0,
+      "scores": [
+        0,
+        3
+      ],
+      "roundsWonByTeam": [
+        0,
+        2
+      ]
+    },
+    {
+      "key": "5|1",
+      "seedIdx": 5,
+      "swap": 1,
+      "matchSeed": 94289225,
+      "hakimSeat": 1,
+      "aTeam": 1,
+      "bTeam": 0,
+      "winnerTeam": 1,
+      "aWin": true,
+      "bWin": false,
+      "draw": false,
+      "roundsPlayed": 2,
+      "illegalMoves": 0,
+      "scores": [
+        0,
+        3
+      ],
+      "roundsWonByTeam": [
+        0,
+        2
+      ]
+    },
+    {
+      "key": "6|0",
+      "seedIdx": 6,
+      "swap": 0,
+      "matchSeed": 94290234,
+      "hakimSeat": 2,
+      "aTeam": 0,
+      "bTeam": 1,
+      "winnerTeam": 1,
+      "aWin": false,
+      "bWin": true,
+      "draw": false,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        0,
+        3
+      ],
+      "roundsWonByTeam": [
+        0,
+        3
+      ]
+    },
+    {
+      "key": "6|1",
+      "seedIdx": 6,
+      "swap": 1,
+      "matchSeed": 94290234,
+      "hakimSeat": 2,
+      "aTeam": 1,
+      "bTeam": 0,
+      "winnerTeam": 1,
+      "aWin": true,
+      "bWin": false,
+      "draw": false,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        0,
+        3
+      ],
+      "roundsWonByTeam": [
+        0,
+        3
+      ]
+    },
+    {
+      "key": "7|0",
+      "seedIdx": 7,
+      "swap": 0,
+      "matchSeed": 94291243,
+      "hakimSeat": 3,
+      "aTeam": 0,
+      "bTeam": 1,
+      "winnerTeam": 1,
+      "aWin": false,
+      "bWin": true,
+      "draw": false,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        0,
+        3
+      ],
+      "roundsWonByTeam": [
+        0,
+        3
+      ]
+    },
+    {
+      "key": "7|1",
+      "seedIdx": 7,
+      "swap": 1,
+      "matchSeed": 94291243,
+      "hakimSeat": 3,
+      "aTeam": 1,
+      "bTeam": 0,
+      "winnerTeam": 1,
+      "aWin": true,
+      "bWin": false,
+      "draw": false,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        0,
+        3
+      ],
+      "roundsWonByTeam": [
+        0,
+        3
+      ]
+    },
+    {
+      "key": "8|0",
+      "seedIdx": 8,
+      "swap": 0,
+      "matchSeed": 94292252,
+      "hakimSeat": 0,
+      "aTeam": 0,
+      "bTeam": 1,
+      "winnerTeam": 1,
+      "aWin": false,
+      "bWin": true,
+      "draw": false,
+      "roundsPlayed": 4,
+      "illegalMoves": 0,
+      "scores": [
+        1,
+        3
+      ],
+      "roundsWonByTeam": [
+        1,
+        3
+      ]
+    },
+    {
+      "key": "8|1",
+      "seedIdx": 8,
+      "swap": 1,
+      "matchSeed": 94292252,
+      "hakimSeat": 0,
+      "aTeam": 1,
+      "bTeam": 0,
+      "winnerTeam": 0,
+      "aWin": false,
+      "bWin": true,
+      "draw": false,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        0
+      ],
+      "roundsWonByTeam": [
+        3,
+        0
+      ]
+    },
+    {
+      "key": "9|0",
+      "seedIdx": 9,
+      "swap": 0,
+      "matchSeed": 94293261,
+      "hakimSeat": 1,
+      "aTeam": 0,
+      "bTeam": 1,
+      "winnerTeam": 1,
+      "aWin": false,
+      "bWin": true,
+      "draw": false,
+      "roundsPlayed": 5,
+      "illegalMoves": 0,
+      "scores": [
+        2,
+        3
+      ],
+      "roundsWonByTeam": [
+        2,
+        3
+      ]
+    },
+    {
+      "key": "9|1",
+      "seedIdx": 9,
+      "swap": 1,
+      "matchSeed": 94293261,
+      "hakimSeat": 1,
+      "aTeam": 1,
+      "bTeam": 0,
+      "winnerTeam": 0,
+      "aWin": false,
+      "bWin": true,
+      "draw": false,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        0
+      ],
+      "roundsWonByTeam": [
+        3,
+        0
+      ]
+    },
+    {
+      "key": "10|0",
+      "seedIdx": 10,
+      "swap": 0,
+      "matchSeed": 94294270,
+      "hakimSeat": 2,
+      "aTeam": 0,
+      "bTeam": 1,
+      "winnerTeam": 0,
+      "aWin": true,
+      "bWin": false,
+      "draw": false,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        4,
+        0
+      ],
+      "roundsWonByTeam": [
+        3,
+        0
+      ]
+    },
+    {
+      "key": "10|1",
+      "seedIdx": 10,
+      "swap": 1,
+      "matchSeed": 94294270,
+      "hakimSeat": 2,
+      "aTeam": 1,
+      "bTeam": 0,
+      "winnerTeam": 0,
+      "aWin": false,
+      "bWin": true,
+      "draw": false,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        4,
+        0
+      ],
+      "roundsWonByTeam": [
+        3,
+        0
+      ]
+    },
+    {
+      "key": "11|0",
+      "seedIdx": 11,
+      "swap": 0,
+      "matchSeed": 94295279,
+      "hakimSeat": 3,
+      "aTeam": 0,
+      "bTeam": 1,
+      "winnerTeam": 0,
+      "aWin": true,
+      "bWin": false,
+      "draw": false,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        0
+      ],
+      "roundsWonByTeam": [
+        3,
+        0
+      ]
+    },
+    {
+      "key": "11|1",
+      "seedIdx": 11,
+      "swap": 1,
+      "matchSeed": 94295279,
+      "hakimSeat": 3,
+      "aTeam": 1,
+      "bTeam": 0,
+      "winnerTeam": 0,
+      "aWin": false,
+      "bWin": true,
+      "draw": false,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        0
+      ],
+      "roundsWonByTeam": [
+        3,
+        0
+      ]
+    },
+    {
+      "key": "12|0",
+      "seedIdx": 12,
+      "swap": 0,
+      "matchSeed": 94296288,
+      "hakimSeat": 0,
+      "aTeam": 0,
+      "bTeam": 1,
+      "winnerTeam": 0,
+      "aWin": true,
+      "bWin": false,
+      "draw": false,
+      "roundsPlayed": 5,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        2
+      ],
+      "roundsWonByTeam": [
+        3,
+        2
+      ]
+    },
+    {
+      "key": "12|1",
+      "seedIdx": 12,
+      "swap": 1,
+      "matchSeed": 94296288,
+      "hakimSeat": 0,
+      "aTeam": 1,
+      "bTeam": 0,
+      "winnerTeam": 1,
+      "aWin": true,
+      "bWin": false,
+      "draw": false,
+      "roundsPlayed": 4,
+      "illegalMoves": 0,
+      "scores": [
+        1,
+        3
+      ],
+      "roundsWonByTeam": [
+        1,
+        3
+      ]
+    },
+    {
+      "key": "13|0",
+      "seedIdx": 13,
+      "swap": 0,
+      "matchSeed": 94297297,
+      "hakimSeat": 1,
+      "aTeam": 0,
+      "bTeam": 1,
+      "winnerTeam": 1,
+      "aWin": false,
+      "bWin": true,
+      "draw": false,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        0,
+        3
+      ],
+      "roundsWonByTeam": [
+        0,
+        3
+      ]
+    },
+    {
+      "key": "13|1",
+      "seedIdx": 13,
+      "swap": 1,
+      "matchSeed": 94297297,
+      "hakimSeat": 1,
+      "aTeam": 1,
+      "bTeam": 0,
+      "winnerTeam": 1,
+      "aWin": true,
+      "bWin": false,
+      "draw": false,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        1,
+        3
+      ],
+      "roundsWonByTeam": [
+        1,
+        2
+      ]
+    },
+    {
+      "key": "14|0",
+      "seedIdx": 14,
+      "swap": 0,
+      "matchSeed": 94298306,
+      "hakimSeat": 2,
+      "aTeam": 0,
+      "bTeam": 1,
+      "winnerTeam": 0,
+      "aWin": true,
+      "bWin": false,
+      "draw": false,
+      "roundsPlayed": 4,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        1
+      ],
+      "roundsWonByTeam": [
+        3,
+        1
+      ]
+    },
+    {
+      "key": "14|1",
+      "seedIdx": 14,
+      "swap": 1,
+      "matchSeed": 94298306,
+      "hakimSeat": 2,
+      "aTeam": 1,
+      "bTeam": 0,
+      "winnerTeam": 0,
+      "aWin": false,
+      "bWin": true,
+      "draw": false,
+      "roundsPlayed": 4,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        1
+      ],
+      "roundsWonByTeam": [
+        3,
+        1
+      ]
+    },
+    {
+      "key": "15|0",
+      "seedIdx": 15,
+      "swap": 0,
+      "matchSeed": 94299315,
+      "hakimSeat": 3,
+      "aTeam": 0,
+      "bTeam": 1,
+      "winnerTeam": 1,
+      "aWin": false,
+      "bWin": true,
+      "draw": false,
+      "roundsPlayed": 5,
+      "illegalMoves": 0,
+      "scores": [
+        2,
+        3
+      ],
+      "roundsWonByTeam": [
+        2,
+        3
+      ]
+    },
+    {
+      "key": "15|1",
+      "seedIdx": 15,
+      "swap": 1,
+      "matchSeed": 94299315,
+      "hakimSeat": 3,
+      "aTeam": 1,
+      "bTeam": 0,
+      "winnerTeam": 1,
+      "aWin": true,
+      "bWin": false,
+      "draw": false,
+      "roundsPlayed": 5,
+      "illegalMoves": 0,
+      "scores": [
+        2,
+        3
+      ],
+      "roundsWonByTeam": [
+        2,
+        3
+      ]
+    },
+    {
+      "key": "16|0",
+      "seedIdx": 16,
+      "swap": 0,
+      "matchSeed": 94300324,
+      "hakimSeat": 0,
+      "aTeam": 0,
+      "bTeam": 1,
+      "winnerTeam": 1,
+      "aWin": false,
+      "bWin": true,
+      "draw": false,
+      "roundsPlayed": 4,
+      "illegalMoves": 0,
+      "scores": [
+        1,
+        3
+      ],
+      "roundsWonByTeam": [
+        1,
+        3
+      ]
+    },
+    {
+      "key": "16|1",
+      "seedIdx": 16,
+      "swap": 1,
+      "matchSeed": 94300324,
+      "hakimSeat": 0,
+      "aTeam": 1,
+      "bTeam": 0,
+      "winnerTeam": 1,
+      "aWin": true,
+      "bWin": false,
+      "draw": false,
+      "roundsPlayed": 4,
+      "illegalMoves": 0,
+      "scores": [
+        1,
+        3
+      ],
+      "roundsWonByTeam": [
+        1,
+        3
+      ]
+    },
+    {
+      "key": "17|0",
+      "seedIdx": 17,
+      "swap": 0,
+      "matchSeed": 94301333,
+      "hakimSeat": 1,
+      "aTeam": 0,
+      "bTeam": 1,
+      "winnerTeam": 0,
+      "aWin": true,
+      "bWin": false,
+      "draw": false,
+      "roundsPlayed": 5,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        2
+      ],
+      "roundsWonByTeam": [
+        3,
+        2
+      ]
+    },
+    {
+      "key": "17|1",
+      "seedIdx": 17,
+      "swap": 1,
+      "matchSeed": 94301333,
+      "hakimSeat": 1,
+      "aTeam": 1,
+      "bTeam": 0,
+      "winnerTeam": 0,
+      "aWin": false,
+      "bWin": true,
+      "draw": false,
+      "roundsPlayed": 5,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        2
+      ],
+      "roundsWonByTeam": [
+        3,
+        2
+      ]
+    },
+    {
+      "key": "18|0",
+      "seedIdx": 18,
+      "swap": 0,
+      "matchSeed": 94302342,
+      "hakimSeat": 2,
+      "aTeam": 0,
+      "bTeam": 1,
+      "winnerTeam": 1,
+      "aWin": false,
+      "bWin": true,
+      "draw": false,
+      "roundsPlayed": 5,
+      "illegalMoves": 0,
+      "scores": [
+        2,
+        3
+      ],
+      "roundsWonByTeam": [
+        2,
+        3
+      ]
+    },
+    {
+      "key": "18|1",
+      "seedIdx": 18,
+      "swap": 1,
+      "matchSeed": 94302342,
+      "hakimSeat": 2,
+      "aTeam": 1,
+      "bTeam": 0,
+      "winnerTeam": 1,
+      "aWin": true,
+      "bWin": false,
+      "draw": false,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        1,
+        3
+      ],
+      "roundsWonByTeam": [
+        1,
+        2
+      ]
+    },
+    {
+      "key": "19|0",
+      "seedIdx": 19,
+      "swap": 0,
+      "matchSeed": 94303351,
+      "hakimSeat": 3,
+      "aTeam": 0,
+      "bTeam": 1,
+      "winnerTeam": 1,
+      "aWin": false,
+      "bWin": true,
+      "draw": false,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        0,
+        3
+      ],
+      "roundsWonByTeam": [
+        0,
+        3
+      ]
+    },
+    {
+      "key": "19|1",
+      "seedIdx": 19,
+      "swap": 1,
+      "matchSeed": 94303351,
+      "hakimSeat": 3,
+      "aTeam": 1,
+      "bTeam": 0,
+      "winnerTeam": 1,
+      "aWin": true,
+      "bWin": false,
+      "draw": false,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        0,
+        3
+      ],
+      "roundsWonByTeam": [
+        0,
+        3
+      ]
+    },
+    {
+      "key": "20|0",
+      "seedIdx": 20,
+      "swap": 0,
+      "matchSeed": 94304360,
+      "hakimSeat": 0,
+      "aTeam": 0,
+      "bTeam": 1,
+      "winnerTeam": 0,
+      "aWin": true,
+      "bWin": false,
+      "draw": false,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        0
+      ],
+      "roundsWonByTeam": [
+        3,
+        0
+      ]
+    },
+    {
+      "key": "20|1",
+      "seedIdx": 20,
+      "swap": 1,
+      "matchSeed": 94304360,
+      "hakimSeat": 0,
+      "aTeam": 1,
+      "bTeam": 0,
+      "winnerTeam": 0,
+      "aWin": false,
+      "bWin": true,
+      "draw": false,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        0
+      ],
+      "roundsWonByTeam": [
+        3,
+        0
+      ]
+    },
+    {
+      "key": "21|0",
+      "seedIdx": 21,
+      "swap": 0,
+      "matchSeed": 94305369,
+      "hakimSeat": 1,
+      "aTeam": 0,
+      "bTeam": 1,
+      "winnerTeam": 1,
+      "aWin": false,
+      "bWin": true,
+      "draw": false,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        0,
+        3
+      ],
+      "roundsWonByTeam": [
+        0,
+        3
+      ]
+    },
+    {
+      "key": "21|1",
+      "seedIdx": 21,
+      "swap": 1,
+      "matchSeed": 94305369,
+      "hakimSeat": 1,
+      "aTeam": 1,
+      "bTeam": 0,
+      "winnerTeam": 1,
+      "aWin": true,
+      "bWin": false,
+      "draw": false,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        0,
+        3
+      ],
+      "roundsWonByTeam": [
+        0,
+        3
+      ]
+    },
+    {
+      "key": "22|0",
+      "seedIdx": 22,
+      "swap": 0,
+      "matchSeed": 94306378,
+      "hakimSeat": 2,
+      "aTeam": 0,
+      "bTeam": 1,
+      "winnerTeam": 0,
+      "aWin": true,
+      "bWin": false,
+      "draw": false,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        0
+      ],
+      "roundsWonByTeam": [
+        3,
+        0
+      ]
+    },
+    {
+      "key": "22|1",
+      "seedIdx": 22,
+      "swap": 1,
+      "matchSeed": 94306378,
+      "hakimSeat": 2,
+      "aTeam": 1,
+      "bTeam": 0,
+      "winnerTeam": 0,
+      "aWin": false,
+      "bWin": true,
+      "draw": false,
+      "roundsPlayed": 4,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        1
+      ],
+      "roundsWonByTeam": [
+        3,
+        1
+      ]
+    },
+    {
+      "key": "23|0",
+      "seedIdx": 23,
+      "swap": 0,
+      "matchSeed": 94307387,
+      "hakimSeat": 3,
+      "aTeam": 0,
+      "bTeam": 1,
+      "winnerTeam": 1,
+      "aWin": false,
+      "bWin": true,
+      "draw": false,
+      "roundsPlayed": 4,
+      "illegalMoves": 0,
+      "scores": [
+        1,
+        3
+      ],
+      "roundsWonByTeam": [
+        1,
+        3
+      ]
+    },
+    {
+      "key": "23|1",
+      "seedIdx": 23,
+      "swap": 1,
+      "matchSeed": 94307387,
+      "hakimSeat": 3,
+      "aTeam": 1,
+      "bTeam": 0,
+      "winnerTeam": 1,
+      "aWin": true,
+      "bWin": false,
+      "draw": false,
+      "roundsPlayed": 4,
+      "illegalMoves": 0,
+      "scores": [
+        1,
+        3
+      ],
+      "roundsWonByTeam": [
+        1,
+        3
+      ]
+    },
+    {
+      "key": "24|0",
+      "seedIdx": 24,
+      "swap": 0,
+      "matchSeed": 94308396,
+      "hakimSeat": 0,
+      "aTeam": 0,
+      "bTeam": 1,
+      "winnerTeam": 0,
+      "aWin": true,
+      "bWin": false,
+      "draw": false,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        0
+      ],
+      "roundsWonByTeam": [
+        3,
+        0
+      ]
+    },
+    {
+      "key": "24|1",
+      "seedIdx": 24,
+      "swap": 1,
+      "matchSeed": 94308396,
+      "hakimSeat": 0,
+      "aTeam": 1,
+      "bTeam": 0,
+      "winnerTeam": 0,
+      "aWin": false,
+      "bWin": true,
+      "draw": false,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        0
+      ],
+      "roundsWonByTeam": [
+        3,
+        0
+      ]
+    },
+    {
+      "key": "25|0",
+      "seedIdx": 25,
+      "swap": 0,
+      "matchSeed": 94309405,
+      "hakimSeat": 1,
+      "aTeam": 0,
+      "bTeam": 1,
+      "winnerTeam": 1,
+      "aWin": false,
+      "bWin": true,
+      "draw": false,
+      "roundsPlayed": 5,
+      "illegalMoves": 0,
+      "scores": [
+        2,
+        3
+      ],
+      "roundsWonByTeam": [
+        2,
+        3
+      ]
+    },
+    {
+      "key": "25|1",
+      "seedIdx": 25,
+      "swap": 1,
+      "matchSeed": 94309405,
+      "hakimSeat": 1,
+      "aTeam": 1,
+      "bTeam": 0,
+      "winnerTeam": 1,
+      "aWin": true,
+      "bWin": false,
+      "draw": false,
+      "roundsPlayed": 5,
+      "illegalMoves": 0,
+      "scores": [
+        2,
+        3
+      ],
+      "roundsWonByTeam": [
+        2,
+        3
+      ]
+    },
+    {
+      "key": "26|0",
+      "seedIdx": 26,
+      "swap": 0,
+      "matchSeed": 94310414,
+      "hakimSeat": 2,
+      "aTeam": 0,
+      "bTeam": 1,
+      "winnerTeam": 1,
+      "aWin": false,
+      "bWin": true,
+      "draw": false,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        0,
+        3
+      ],
+      "roundsWonByTeam": [
+        0,
+        3
+      ]
+    },
+    {
+      "key": "26|1",
+      "seedIdx": 26,
+      "swap": 1,
+      "matchSeed": 94310414,
+      "hakimSeat": 2,
+      "aTeam": 1,
+      "bTeam": 0,
+      "winnerTeam": 1,
+      "aWin": true,
+      "bWin": false,
+      "draw": false,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        0,
+        3
+      ],
+      "roundsWonByTeam": [
+        0,
+        3
+      ]
+    },
+    {
+      "key": "27|0",
+      "seedIdx": 27,
+      "swap": 0,
+      "matchSeed": 94311423,
+      "hakimSeat": 3,
+      "aTeam": 0,
+      "bTeam": 1,
+      "winnerTeam": 0,
+      "aWin": true,
+      "bWin": false,
+      "draw": false,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        0
+      ],
+      "roundsWonByTeam": [
+        3,
+        0
+      ]
+    },
+    {
+      "key": "27|1",
+      "seedIdx": 27,
+      "swap": 1,
+      "matchSeed": 94311423,
+      "hakimSeat": 3,
+      "aTeam": 1,
+      "bTeam": 0,
+      "winnerTeam": 0,
+      "aWin": false,
+      "bWin": true,
+      "draw": false,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        0
+      ],
+      "roundsWonByTeam": [
+        3,
+        0
+      ]
+    },
+    {
+      "key": "28|0",
+      "seedIdx": 28,
+      "swap": 0,
+      "matchSeed": 94312432,
+      "hakimSeat": 0,
+      "aTeam": 0,
+      "bTeam": 1,
+      "winnerTeam": 0,
+      "aWin": true,
+      "bWin": false,
+      "draw": false,
+      "roundsPlayed": 5,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        2
+      ],
+      "roundsWonByTeam": [
+        3,
+        2
+      ]
+    },
+    {
+      "key": "28|1",
+      "seedIdx": 28,
+      "swap": 1,
+      "matchSeed": 94312432,
+      "hakimSeat": 0,
+      "aTeam": 1,
+      "bTeam": 0,
+      "winnerTeam": 0,
+      "aWin": false,
+      "bWin": true,
+      "draw": false,
+      "roundsPlayed": 5,
+      "illegalMoves": 0,
+      "scores": [
+        3,
+        2
+      ],
+      "roundsWonByTeam": [
+        3,
+        2
+      ]
+    },
+    {
+      "key": "29|0",
+      "seedIdx": 29,
+      "swap": 0,
+      "matchSeed": 94313441,
+      "hakimSeat": 1,
+      "aTeam": 0,
+      "bTeam": 1,
+      "winnerTeam": 1,
+      "aWin": false,
+      "bWin": true,
+      "draw": false,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        0,
+        3
+      ],
+      "roundsWonByTeam": [
+        0,
+        3
+      ]
+    },
+    {
+      "key": "29|1",
+      "seedIdx": 29,
+      "swap": 1,
+      "matchSeed": 94313441,
+      "hakimSeat": 1,
+      "aTeam": 1,
+      "bTeam": 0,
+      "winnerTeam": 1,
+      "aWin": true,
+      "bWin": false,
+      "draw": false,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        0,
+        3
+      ],
+      "roundsWonByTeam": [
+        0,
+        3
+      ]
+    },
+    {
+      "key": "30|0",
+      "seedIdx": 30,
+      "swap": 0,
+      "matchSeed": 94314450,
+      "hakimSeat": 2,
+      "aTeam": 0,
+      "bTeam": 1,
+      "winnerTeam": 1,
+      "aWin": false,
+      "bWin": true,
+      "draw": false,
+      "roundsPlayed": 4,
+      "illegalMoves": 0,
+      "scores": [
+        1,
+        3
+      ],
+      "roundsWonByTeam": [
+        1,
+        3
+      ]
+    },
+    {
+      "key": "30|1",
+      "seedIdx": 30,
+      "swap": 1,
+      "matchSeed": 94314450,
+      "hakimSeat": 2,
+      "aTeam": 1,
+      "bTeam": 0,
+      "winnerTeam": 1,
+      "aWin": true,
+      "bWin": false,
+      "draw": false,
+      "roundsPlayed": 4,
+      "illegalMoves": 0,
+      "scores": [
+        1,
+        3
+      ],
+      "roundsWonByTeam": [
+        1,
+        3
+      ]
+    },
+    {
+      "key": "31|0",
+      "seedIdx": 31,
+      "swap": 0,
+      "matchSeed": 94315459,
+      "hakimSeat": 3,
+      "aTeam": 0,
+      "bTeam": 1,
+      "winnerTeam": 1,
+      "aWin": false,
+      "bWin": true,
+      "draw": false,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        0,
+        3
+      ],
+      "roundsWonByTeam": [
+        0,
+        3
+      ]
+    },
+    {
+      "key": "31|1",
+      "seedIdx": 31,
+      "swap": 1,
+      "matchSeed": 94315459,
+      "hakimSeat": 3,
+      "aTeam": 1,
+      "bTeam": 0,
+      "winnerTeam": 1,
+      "aWin": true,
+      "bWin": false,
+      "draw": false,
+      "roundsPlayed": 3,
+      "illegalMoves": 0,
+      "scores": [
+        0,
+        3
+      ],
+      "roundsWonByTeam": [
+        0,
+        3
+      ]
+    }
+  ],
+  "modelCheckpoints": {
+    "a": {
+      "name": "nn_production_recovered.npz",
+      "sha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e"
+    },
+    "b": {
+      "name": "nn_v5_candidate.npz",
+      "sha256": "4203dfb871d9ee71a818db0c165bb95be1d25dce3a5dc95e3b6dd2af915f60dc"
+    }
+  }
+}

@@ -3,7 +3,7 @@ import { makeCard, type Suit } from '../src/core/cards';
 import { DEFAULT_RULES, deriveTable, type TableConfig } from '../src/core/rules';
 import { beginDeal, createMatch, currentSeat, playCard, type MatchState } from '../src/core/engine';
 import {
-  adviseTrump, buildObservable, exactSolve, legalFromHand, matchValueDP,
+  adviseTrump, buildObservable, exactSolve, legalFromHand, matchOutcomeKey, matchValueDP,
   recommendMove, sampleWorld, tacticalMove, type Observable, type SimMeta,
 } from '../src/core/ai';
 import { mulberry32, shuffleInPlace } from '../src/core/ai-helpers';
@@ -181,6 +181,29 @@ describe('حل‌کنندهٔ دقیق پایان و ارزش مسابقه', () 
     expect(matchValueDP([2, 0], 0, 1, 3, new Map([['0|0', 0.5], ['1|0', 0.5]]))).toBe(1);
     const mid = matchValueDP([0, 0], 0, 1, 3, new Map([['1|0', 0.5], ['0|1', 0.5]]));
     expect(mid).toBeCloseTo(0.5, 6);
+  });
+
+  it('ارزش مسابقه در میز چندتیم برد تیم سوم را نادیده نمی‌گیرد', () => {
+    const myWin = matchOutcomeKey([1, 0, 0], 0, 1);
+    const thirdWin = matchOutcomeKey([0, 0, 1], 0, 1);
+    const dist = new Map([[myWin, 0.5], [thirdWin, 0.5]]);
+    // Team 0 needs two points; team 2 needs one. Team 1 is not the only opponent.
+    expect(matchValueDP([1, 0, 2], 0, 1, 3, dist)).toBeCloseTo(0.25, 6);
+    expect(matchValueDP([0, 0, 2], 0, 1, 3, new Map([[thirdWin, 1]]))).toBe(0);
+  });
+
+  it('برای فضای چندتیم بسیار بزرگ نتیجهٔ بی‌طرف می‌دهد و قفل نمی‌شود', () => {
+    const teamCount = 30;
+    const scores = new Array(teamCount).fill(0);
+    const dist = new Map<string, number>();
+    for (let team = 0; team < teamCount; team++) {
+      const gains = new Array(teamCount).fill(0);
+      gains[team] = 1;
+      dist.set(matchOutcomeKey(gains, 0, 1), 1 / teamCount);
+    }
+    // The Cartesian score space would otherwise grow exponentially. The
+    // bounded fallback must return promptly instead of hanging the UI.
+    expect(matchValueDP(scores, 0, 1, 5, dist)).toBe(0.5);
   });
 });
 

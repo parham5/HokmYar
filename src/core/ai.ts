@@ -7,6 +7,8 @@ import { cardRankIdxSafe, distinctSorted } from './ai-helpers';
 import { deriveTable, evaluateRound, partnerSeat, teamOfSeat, trickWinner, type TableConfig } from './rules';
 import type { MatchState } from './engine';
 import { capacities, inferredDiscardCounts, leaderSeat, leadSuit, playedCounts, voidSuits } from './engine';
+import { simulateToEndFast } from './sim-fast';
+import { tacticalMoveFast, tacticalMoveV3Fast } from './tactical-fast';
 
 export { mulberry32 } from './ai-helpers';
 import { mulberry32, shuffleInPlace } from './ai-helpers';
@@ -134,7 +136,7 @@ function currentWinningPlay(plays: { seat: number; cardId: number }[], trump: Su
  * سیاست تاکتیکی صندلی: دست خودش + اطلاعات عمومی (زمین، خالی‌های قطعی،
  * حکم‌های بازی‌شده، امتیازها). از هیچ کارتِ نادیده‌ای استفاده نمی‌کند.
  */
-export function tacticalMove(hand: number[], ctx: PolicyCtx): number {
+export function tacticalMoveReference(hand: number[], ctx: PolicyCtx): number {
   const n = ctx.nPlayers;
   const lead: Suit | null = ctx.plays.length ? cardSuit(ctx.plays[0].cardId) : null;
   const legal = legalFromHand(hand, lead);
@@ -282,7 +284,7 @@ export const DEFAULT_V3_PARAMS: TacticalParams = {
   leadTrumpHigh: 1,
 };
 
-export function tacticalMoveV3(hand: number[], ctx: PolicyCtx, P: TacticalParams = DEFAULT_V3_PARAMS): number {
+export function tacticalMoveV3Reference(hand: number[], ctx: PolicyCtx, P: TacticalParams = DEFAULT_V3_PARAMS): number {
   const n = ctx.nPlayers;
   const lead: Suit | null = ctx.plays.length ? cardSuit(ctx.plays[0].cardId) : null;
   const legal = legalFromHand(hand, lead);
@@ -402,6 +404,16 @@ export function tacticalMoveV3(hand: number[], ctx: PolicyCtx, P: TacticalParams
     return discard ?? trumps[0];
   }
   return discard ?? asc[0];
+}
+
+// Public policy names now use the validated hot-path implementation.  The
+// reference exports above remain available for parity tests and rollback.
+export function tacticalMove(hand: number[], ctx: PolicyCtx): number {
+  return tacticalMoveFast(hand, ctx);
+}
+
+export function tacticalMoveV3(hand: number[], ctx: PolicyCtx, P: TacticalParams = DEFAULT_V3_PARAMS): number {
+  return tacticalMoveV3Fast(hand, ctx, P);
 }
 
 export function randomLegalMove(hand: number[], lead: Suit | null, rng: () => number): number {
@@ -755,38 +767,129 @@ function removeOne(hand: number[], card: number): number[] {
 }
 
 // ─── ارزش مسابقه با برنامه‌ریزی پویا روی توزیع نتایج دور ────────────
+/**
+ * Serialise one simulated round without discarding other teams' gains.
+ * The legacy two-team key is retained so the frozen PIMC path stays identical.
+ */
+export function matchOutcomeKey(gains: number[], ourTeam: number, oppTeam: number): string {
+  if (gains.length <= 2) {
+    const gUs = gains[ourTeam] ?? 0;
+    const gOpp = oppTeam >= 0 ? (gains[oppTeam] ?? 0) : 0;
+    return `${gUs}|${gOpp}`;
+  }
+  return `v1:${gains.join(',')}`;
+}
+
+function decodeOutcomeKey(key: string, teamCount: number, ourTeam: number, oppTeam: number): number[] | null {
+  if (key.startsWith('v1:')) {
+    const parts = key.slice(3).split(',');
+    if (parts.length !== teamCount) return null;
+    const gains = parts.map(Number);
+    return gains.every((g) => Number.isFinite(g) && g >= 0) ? gains : null;
+  }
+  // Backwards compatibility for existing two-team reports and callers. For a
+  // multi-team map this explicitly means that unlisted teams gained zero.
+  const parts = key.split('|');
+  if (parts.length !== 2) return null;
+  const gUs = Number(parts[0]);
+  const gOpp = Number(parts[1]);
+  if (!Number.isFinite(gUs) || !Number.isFinite(gOpp) || gUs < 0 || gOpp < 0) return null;
+  const gains = new Array(teamCount).fill(0) as number[];
+  if (ourTeam >= 0 && ourTeam < teamCount) gains[ourTeam] = gUs;
+  if (oppTeam >= 0 && oppTeam < teamCount) gains[oppTeam] = gOpp;
+  return gains;
+}
+
 export function matchValueDP(
   scores: number[],
   ourTeam: number,
   oppTeam: number,
   target: number,
-  outcomeDist: Map<string, number>, // کلید `${gainUs}|${gainOpp}` احتمال
+  outcomeDist: Map<string, number>, // legacy `${gainUs}|${gainOpp}`, or v1 full gains vector
 ): number {
-  const total = [...outcomeDist.values()].reduce((a, b) => a + b, 0);
+  if (!Number.isFinite(target) || target <= 0) return 0.5;
+  const teamCount = scores.length;
+  const legacyTwoTeam = teamCount === 2
+    && [...outcomeDist.keys()].every((key) => {
+      if (key.startsWith('v1:')) return false;
+      const parts = key.split('|');
+      return parts.length === 2 && parts.every((part) => Number.isFinite(Number(part)) && Number(part) >= 0);
+    })
+    && [...outcomeDist.values()].every((p) => Number.isFinite(p) && p >= 0);
+  if (legacyTwoTeam) {
+    // Keep the original two-team arithmetic and traversal order unchanged.
+    const total = [...outcomeDist.values()].reduce((a, b) => a + b, 0);
+    if (total <= 0) return 0.5;
+    const memo = new Map<string, number>();
+    const solve = (a: number, b: number): number => {
+      if (a >= target) return 1;
+      if (b >= target) return 0;
+      const k = `${a},${b}`;
+      const hit = memo.get(k);
+      if (hit !== undefined) return hit;
+      let selfP = 0;
+      let acc = 0;
+      for (const [key, p] of outcomeDist) {
+        const [g1, g2] = key.split('|').map(Number);
+        const na = a + g1; const nb = b + g2;
+        if (na === a && nb === b) { selfP += p / total; continue; }
+        acc += (p / total) * solve(na, nb);
+      }
+      const denom = 1 - selfP;
+      const v = denom > 1e-9 ? acc / denom : 0.5;
+      memo.set(k, v);
+      return v;
+    };
+    return solve(scores[ourTeam] ?? 0, scores[oppTeam] ?? 0);
+  }
+
+  if (teamCount === 0 || ourTeam < 0 || ourTeam >= teamCount) return 0.5;
+  const outcomes: { gains: number[]; p: number }[] = [];
+  let total = 0;
+  for (const [key, p] of outcomeDist) {
+    if (!Number.isFinite(p) || p <= 0) continue;
+    const gains = decodeOutcomeKey(key, teamCount, ourTeam, oppTeam);
+    if (!gains) continue;
+    outcomes.push({ gains, p });
+    total += p;
+  }
   if (total <= 0) return 0.5;
+
+  const initial = scores.map((score) => Number.isFinite(score) ? Math.max(0, score) : 0);
   const memo = new Map<string, number>();
-  const solve = (a: number, b: number): number => {
-    if (a >= target) return 1;
-    if (b >= target) return 0;
-    const k = `${a},${b}`;
-    const hit = memo.get(k);
+  // A full score vector is exponential in the number of teams. Never let a
+  // large table hang the UI; 0.5 is a neutral "unknown" for this pathological
+  // case, which also makes the move-ranking margin collapse to the tactical
+  // fallback instead of inventing a strength estimate.
+  const MAX_MULTI_TEAM_STATES = 50000;
+  const boundedMultiTeam = teamCount > 2;
+  let visited = 0;
+  let exhausted = false;
+  const solve = (state: number[]): number => {
+    if (state[ourTeam] >= target) return 1;
+    if (state.some((score, team) => team !== ourTeam && score >= target)) return 0;
+    if (exhausted) return 0.5;
+    const key = state.join(',');
+    const hit = memo.get(key);
     if (hit !== undefined) return hit;
+    if (boundedMultiTeam && ++visited > MAX_MULTI_TEAM_STATES) { exhausted = true; return 0.5; }
     let selfP = 0;
     let acc = 0;
-    for (const [key, p] of outcomeDist) {
-      const [g1, g2] = key.split('|').map(Number);
-      const na = a + g1; const nb = b + g2;
-      if (na === a && nb === b) { selfP += p / total; continue; }
-      acc += (p / total) * solve(na, nb);
+    for (const outcome of outcomes) {
+      if (exhausted) return 0.5;
+      const next = state.map((score, team) => score + outcome.gains[team]);
+      const changed = next.some((score, team) => score !== state[team]);
+      if (!changed) { selfP += outcome.p / total; continue; }
+      acc += (outcome.p / total) * solve(next);
     }
+    if (exhausted) return 0.5;
     const denom = 1 - selfP;
-    const v = denom > 1e-9 ? acc / denom : 0.5;
-    memo.set(k, v);
-    return v;
+    const value = denom > 1e-9 ? acc / denom : 0.5;
+    memo.set(key, value);
+    return value;
   };
-  const our = scores[ourTeam] ?? 0;
-  const opp = scores[oppTeam] ?? 0;
-  return solve(our, opp);
+  const value = solve(initial);
+  return exhausted ? 0.5 : value;
 }
 
 // ─── توصیهٔ حرکت ────────────────────────────────────────────────────
@@ -974,17 +1077,15 @@ export function recommendMove(o: Observable, opts: RecommendOptions): Recommenda
         sim.leader = winner;
       }
       const finalTricks = useExact
-        ? (exactSolve({ hands: sim.hands, plays: sim.plays, leader: sim.leader, tricksByTeam: sim.tricksByTeam, tricksPlayed: sim.tricksPlayed }, meta, o.userSeat) ?? simulateToEnd(cloneSim(sim), meta, (seat, hand, ctx) => tacticalMove(hand, ctx)))
-        : simulateToEnd(sim, meta, (seat, hand, ctx) => tacticalMove(hand, ctx));
+        ? (exactSolve({ hands: sim.hands, plays: sim.plays, leader: sim.leader, tricksByTeam: sim.tricksByTeam, tricksPlayed: sim.tricksPlayed }, meta, o.userSeat) ?? simulateToEndFast(cloneSim(sim), meta, (seat, hand, ctx) => tacticalMove(hand, ctx)))
+        : simulateToEndFast(sim, meta, (seat, hand, ctx) => tacticalMove(hand, ctx));
 
       const { gains, winningTeam } = finalRoundGains(finalTricks, meta);
       const rec = acc.get(cand)!;
       rec.n++;
       rec.tricksSum += finalTricks[myTeam] - o.tricksByTeam[myTeam];
       if (winningTeam === myTeam) rec.roundWins++;
-      const gUs = gains[myTeam] ?? 0;
-      const gOpp = oppTeam >= 0 ? (gains[oppTeam] ?? 0) : 0;
-      const gk = `${gUs}|${gOpp}`;
+      const gk = matchOutcomeKey(gains, myTeam, oppTeam);
       rec.gains.set(gk, (rec.gains.get(gk) ?? 0) + 1);
     }
   };
@@ -1217,7 +1318,7 @@ export function adviseTrump(input: {
       tricksByTeam: new Array(d.teamCount).fill(0), tricksPlayed: 0,
       voids: emptyVoids(input.nPlayers), trumpPlayed: 0,
     };
-    simulateToEnd(sim, meta, (seat, hand, ctx) => tacticalMove(hand, ctx));
+    simulateToEndFast(sim, meta, (seat, hand, ctx) => tacticalMove(hand, ctx));
     return sim.tricksByTeam[hakimTeam];
   };
 
@@ -1497,7 +1598,7 @@ function ismctsCore(o: Observable, opts: IsmctsOptions, fastKey: boolean): Recom
     void expanded;
 
     // ادامهٔ تاکتیکی در جهان نمونه‌شده (سیاست هر صندلی فقط دست خودش را می‌بیند)
-    const finalTricks = simulateToEnd(cloneSim(sim), meta, (seat, hand, ctx) => tacticalMove(hand, ctx));
+    const finalTricks = simulateToEndFast(cloneSim(sim), meta, (seat, hand, ctx) => tacticalMove(hand, ctx));
     const { gains, winningTeam } = finalRoundGains(finalTricks, meta);
 
     // پس‌انتشار
@@ -1512,9 +1613,7 @@ function ismctsCore(o: Observable, opts: IsmctsOptions, fastKey: boolean): Recom
         rec.n++;
         rec.tricksSum += finalTricks[myTeam] - o.tricksByTeam[myTeam];
         if (winningTeam === myTeam) rec.roundWins++;
-        const gUs = gains[myTeam] ?? 0;
-        const gOpp = oppTeam >= 0 ? (gains[oppTeam] ?? 0) : 0;
-        const gk = `${gUs}|${gOpp}`;
+        const gk = matchOutcomeKey(gains, myTeam, oppTeam);
         rec.gains.set(gk, (rec.gains.get(gk) ?? 0) + 1);
       }
     }
@@ -1698,16 +1797,14 @@ export function recommendMoveV2(o: Observable, opts: RecommendV2Options): Recomm
         sim.leader = winner;
       }
       const finalTricks = useExact
-        ? (exactSolve({ hands: sim.hands, plays: sim.plays, leader: sim.leader, tricksByTeam: sim.tricksByTeam, tricksPlayed: sim.tricksPlayed }, meta, o.userSeat) ?? simulateToEnd(cloneSim(sim), meta, (seat, hand, ctx) => rolloutMove(hand, ctx)))
-        : simulateToEnd(sim, meta, (seat, hand, ctx) => rolloutMove(hand, ctx));
+        ? (exactSolve({ hands: sim.hands, plays: sim.plays, leader: sim.leader, tricksByTeam: sim.tricksByTeam, tricksPlayed: sim.tricksPlayed }, meta, o.userSeat) ?? simulateToEndFast(cloneSim(sim), meta, (seat, hand, ctx) => rolloutMove(hand, ctx)))
+        : simulateToEndFast(sim, meta, (seat, hand, ctx) => rolloutMove(hand, ctx));
       const { gains, winningTeam } = finalRoundGains(finalTricks, meta);
       const rec = acc.get(cand)!;
       rec.n++;
       rec.tricksSum += finalTricks[myTeam] - o.tricksByTeam[myTeam];
       if (winningTeam === myTeam) rec.roundWins++;
-      const gUs = gains[myTeam] ?? 0;
-      const gOpp = oppTeam >= 0 ? (gains[oppTeam] ?? 0) : 0;
-      const gk = `${gUs}|${gOpp}`;
+      const gk = matchOutcomeKey(gains, myTeam, oppTeam);
       rec.gains.set(gk, (rec.gains.get(gk) ?? 0) + 1);
     }
   };
@@ -1802,11 +1899,9 @@ export function adviseTrumpV2(input: Parameters<typeof adviseTrump>[0]): TrumpAd
       tricksByTeam: new Array(d.teamCount).fill(0), tricksPlayed: 0,
       voids: emptyVoids(input.nPlayers), trumpPlayed: 0,
     };
-    simulateToEnd(sim, meta, (seat, hand, ctx) => tacticalMoveV3(hand, ctx));
+    simulateToEndFast(sim, meta, (seat, hand, ctx) => tacticalMoveV3(hand, ctx));
     const { gains } = finalRoundGains(sim.tricksByTeam, meta);
-    const gUs = gains[hakimTeam] ?? 0;
-    const gOpp = oppTeam >= 0 ? (gains[oppTeam] ?? 0) : 0;
-    return { tricks: sim.tricksByTeam[hakimTeam], gk: `${gUs}|${gOpp}` };
+    return { tricks: sim.tricksByTeam[hakimTeam], gk: matchOutcomeKey(gains, hakimTeam, oppTeam) };
   };
   const addTo = (a: TrumpAcc, r: { tricks: number; gk: string }) => {
     a.tricks += r.tricks; a.n++;

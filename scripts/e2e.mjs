@@ -1,10 +1,10 @@
 // ─── تست مرورگری واقعی (Playwright/Chromium) ─────────────────────────
-// اجرا در CI یا محلی: BASE_URL=http://127.0.0.1:8899/hokmyar/ node scripts/e2e.mjs
+// اجرا در CI یا محلی: BASE_URL=http://127.0.0.1:8899/HokmYar/ node scripts/e2e.mjs
 // اسکرین‌شات‌ها در test-results/ ذخیره می‌شوند؛ خطای JS یا شبکهٔ ناموفق = شکست تست.
 import { chromium, firefox, webkit } from 'playwright';
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 
-const BASE = process.env.E2E_BASE_URL ?? 'http://127.0.0.1:8899/hokmyar/';
+const BASE = process.env.E2E_BASE_URL ?? 'http://127.0.0.1:8899/HokmYar/';
 const OUT = 'test-results';
 mkdirSync(OUT, { recursive: true });
 
@@ -341,6 +341,72 @@ try {
     };
   }).catch(() => ({}));
   log(`عملکرد: ${JSON.stringify(perf)}`);
+
+  // A fresh practice match verifies the validated PIMC engine is reachable
+  // directly from the UI and, importantly, that a bot really commits a move.
+  // Read the persisted public event stream rather than inferring play from UI text.
+  const botCtx = await browser.newContext({ viewport: { width: 412, height: 915 }, hasTouch: true });
+  const botPage = await botCtx.newPage();
+  const botPageErrors = [];
+  botPage.on('pageerror', (error) => botPageErrors.push(String(error)));
+  botPage.on('console', (message) => { if (message.type() === 'error') botPageErrors.push(message.text()); });
+  const readActiveMatch = async () => botPage.evaluate(async () => {
+    if ('indexedDB' in window) {
+      try {
+        const stored = await new Promise((resolve) => {
+          const request = indexedDB.open('hokmyar', 1);
+          request.onerror = () => resolve(null);
+          request.onsuccess = () => {
+            const db = request.result;
+            if (!db.objectStoreNames.contains('matches')) { db.close(); resolve(null); return; }
+            const get = db.transaction('matches', 'readonly').objectStore('matches').get('active-match');
+            get.onsuccess = () => { resolve(get.result?.value ?? null); db.close(); };
+            get.onerror = () => { db.close(); resolve(null); };
+          };
+        });
+        if (stored) return stored;
+      } catch { /* use the localStorage fallback below */ }
+    }
+    const raw = localStorage.getItem('hokmyar:active-match');
+    return raw ? JSON.parse(raw) : null;
+  });
+  const waitForMatch = async (predicate, timeout = 90000) => {
+    const deadline = Date.now() + timeout;
+    while (Date.now() < deadline) {
+      const match = await readActiveMatch();
+      if (match && predicate(match)) return match;
+      await botPage.waitForTimeout(200);
+    }
+    throw new Error('the expected practice move was not persisted');
+  };
+  await botPage.goto(`${BASE}#/settings`, { waitUntil: 'networkidle', timeout: 30000 });
+  await botPage.selectOption('#algo-sel', 'pimc');
+  await botPage.selectOption('#budget-sel', 'max');
+  await botPage.click('[data-action="nav-home"]');
+  await botPage.locator('[data-action="practice-shortcut"]').first().click();
+  await botPage.waitForFunction(() => document.body.innerText.includes('چیدن میز'));
+  if (!(await botPage.locator('[data-draft-check="practice"]').isChecked())
+      || !(await botPage.locator('[data-draft-check="practiceSmart"]').isChecked())) {
+    throw new Error('practice mode or strong-bot mode was not enabled');
+  }
+  await botPage.click('[data-action="start-match"]');
+  await botPage.waitForSelector('[data-view="live"].active', { timeout: 15000 });
+  await waitForMatch((match) => match.practice && match.events.some((event) =>
+    event.type === 'play' && event.payload?.source === 'practice-bot'));
+  await botPage.waitForSelector('[data-action="my-card"]:not([disabled])', { timeout: 90000 });
+  await botPage.locator('[data-action="my-card"]:not([disabled])').first().click();
+  const played = await waitForMatch((match) => match.events.some((event) =>
+    event.type === 'play' && event.payload?.seat === match.userSeat && event.payload?.source === 'user-entry'));
+  const botMoves = played.events.filter((event) => event.type === 'play' && event.payload?.source === 'practice-bot').length;
+  if (botMoves < 1) throw new Error('no practice-bot move was recorded');
+  const botSettings = await botPage.evaluate(() => JSON.parse(localStorage.getItem('hokmyar-settings') ?? '{}'));
+  if (botSettings.algorithm !== 'pimc' || botSettings.budget !== 'max') {
+    throw new Error(`PIMC settings were not retained: ${JSON.stringify(botSettings)}`);
+  }
+  if (botPageErrors.length) throw new Error(`practice bot browser errors: ${botPageErrors.join(' | ')}`);
+  await botPage.screenshot({ path: `${OUT}/23-practice-pimc.png`, animations: 'disabled' });
+  log(`بازی مستقیم تمرین با ربات PIMC موفق بود؛ ${botMoves} حرکت ربات و یک حرکت کاربر ثبت شد`);
+  await botCtx.close();
 
   await browser.close();
 

@@ -1,0 +1,71 @@
+{
+  "generatedAt": "2026-12-26T07:18:35.637Z",
+  "args": {
+    "matches": 2,
+    "samples": 12,
+    "out": "docs/profile-before.json"
+  },
+  "hardware": {
+    "platform": "linux",
+    "arch": "x64",
+    "cpus": 2,
+    "memoryUsage": {
+      "rss": 134688768,
+      "heapTotal": 51142656,
+      "heapUsed": 25712272,
+      "external": 5159137,
+      "arrayBuffers": 2874065
+    }
+  },
+  "note": "Local CPU measurements only; not browser or physical-device results. Fixed-sample PIMC avoids wall-clock budget noise.",
+  "micro": [
+    {
+      "label": "sampleWorld",
+      "iterations": 500,
+      "totalMs": 6.9965329999999994,
+      "perIterationMs": 0.013993065999999998
+    },
+    {
+      "label": "tactical-v3 rollout",
+      "iterations": 100,
+      "totalMs": 54.88627300000002,
+      "perIterationMs": 0.5488627300000002
+    },
+    {
+      "label": "recommendMove fixed worlds",
+      "iterations": 3,
+      "medianMs": 25.40377000000001,
+      "valuesMs": [
+        47.105714999999975,
+        24.93285199999997,
+        25.40377000000001
+      ]
+    }
+  ],
+  "matches": [
+    {
+      "label": "tactical-v3 all seats",
+      "matches": 2,
+      "rounds": 8,
+      "illegalMoves": 0,
+      "medianMatchMs": 3.844360999999992,
+      "p95MatchMs": 3.844360999999992,
+      "valuesMs": [
+        3.844360999999992,
+        2.8583229999999844
+      ]
+    },
+    {
+      "label": "PIMC v1 fixed worlds + tactical opponents",
+      "matches": 2,
+      "rounds": 9,
+      "illegalMoves": 0,
+      "medianMatchMs": 795.2413980000001,
+      "p95MatchMs": 795.2413980000001,
+      "valuesMs": [
+        795.2413980000001,
+        562.967844
+      ]
+    }
+  ]
+}

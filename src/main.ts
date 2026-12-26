@@ -14,6 +14,7 @@ import { ensureQuickSuit, liveActions, renderAnalysis, renderHistory, renderLive
 import { coachActions, renderCoach } from './ui-coach';
 import { parseFaInt } from './ui-common';
 import { currentSeat } from './core/engine';
+import { sanitizeMatchState } from './core/storage';
 import type { Suit } from './core/cards';
 
 const RENDERERS: Record<string, (el: HTMLElement) => void> = {
@@ -311,8 +312,9 @@ async function boot(): Promise<void> {
     try {
       const raw = localStorage.getItem('hokmyar:active-backup');
       if (raw) {
-        const parsed = JSON.parse(raw) as import('./core/engine').MatchState;
-        if (parsed && parsed.version === 1 && parsed.config) App.match = parsed;
+        const parsed: unknown = JSON.parse(raw);
+        const restored = sanitizeMatchState(parsed);
+        if (restored) App.match = restored;
       }
     } catch { /* noop */ }
   }

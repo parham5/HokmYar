@@ -372,8 +372,10 @@ export function cardPossibleForSeat(s: MatchState, seat: number, cardId: number)
   let knownSum = 0;
   for (const k of s.knownOthers) knownSum += k[cardId] ?? 0;
   const remaining = s.config.nDecks - played[cardId] - mineCount - knownSum - s.discardsKnown[cardId];
-  if (knownOthersHas(s, seat, cardId)) return true;
-  return remaining > 0;
+  // A known card is already included in knownSum, so remaining may be zero;
+  // a negative value means the serialized/known inventory is over capacity.
+  if (remaining < 0) return false;
+  return knownOthersHas(s, seat, cardId) || remaining > 0;
 }
 
 export function knownOthersHas(s: MatchState, seat: number, cardId: number): boolean {
@@ -431,7 +433,9 @@ export function playCard(s: MatchState, seat: number, cardId: number, opts: Play
         throw new RuleError('violation-known', 'این کارت با کارت زمینهٔ معلومِ نزد این بازیکن نمی‌خواند؛ یا کارت دیگری انتخاب کنید یا با پذیرش تخلف ادامه دهید.');
       violation = knownLead && !!opts.violationAccepted;
     }
-    if (!violation && !cardPossibleForSeat(s, seat, cardId))
+    // Accepting a suit violation must never bypass physical inventory:
+    // it only waives the follow-suit rule, not the existence of a copy.
+    if (!cardPossibleForSeat(s, seat, cardId))
       throw new RuleError('impossible-card', 'این کارت با حساب همهٔ نسخه‌ها برای این بازیکن ناممکن است.');
     if (knownOthersHas(s, seat, cardId)) s.knownOthers[seat][cardId]--;
     // «تخلف» فقط یعنی کارت زمینه نزد او معلوم بود و پذیرفت؛ پرچم اضافیِ فراخوان معتبر نیست

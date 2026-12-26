@@ -32,6 +32,9 @@ describe('ابعاد میز از جدول مرجع سند', () => {
     expect(validateTableConfig(cfg(4, 0))).toBeTruthy();
     expect(validateTableConfig(cfg(4, 1))).toBeNull();
     expect(validateTableConfig(cfg(3, 1))).toBeNull();
+    expect(validateTableConfig(null as unknown as TableConfig)).toBeTruthy();
+    expect(validateTableConfig({ nPlayers: 4, nDecks: 1, rules: { ...DEFAULT_RULES, allowDehlokam: 'yes' } } as unknown as TableConfig)).toBeTruthy();
+    expect(validateTableConfig({ nPlayers: 4, nDecks: 1_000_000_000, rules: { ...DEFAULT_RULES } })).toBeTruthy();
   });
 
   it('تیم‌ها: در ۶ نفره ۱و۴، ۲و۵، ۳و۶ یارند؛ در ۵ نفره مستقل', () => {

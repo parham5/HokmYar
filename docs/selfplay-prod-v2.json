@@ -1,0 +1,5310 @@
+{
+  "dataset": "selfplay_prod_v2",
+  "generatedBy": "training/nn_ai/selfplay.py",
+  "model": "nn_production_recovered.npz",
+  "modelSource": "src/core/neural-weights.ts",
+  "modelSourceSha256": "dc7f706b5f204f3bcb46c4aa2b17e00312665894dc9a8c51f5581bd1e42fe8b4",
+  "dataSha256": "3a9e214e1a88dda656369c4493e15dd82ece4309e036058230f881f9884e28bf",
+  "seedBase": 30001001,
+  "seedStep": 1009,
+  "matches": 64,
+  "decisions": 5150,
+  "rounds": 238,
+  "nnTeamWins": 31,
+  "nnTeamWinRate": 0.484375,
+  "nnTeamCi95": [
+    0.36633348565783896,
+    0.6041860775600096
+  ],
+  "illegalMoves": 0,
+  "legalChosen": true,
+  "targetProbabilitySumRange": [
+    0.9999999403953552,
+    1.0
+  ],
+  "roundWinMean": 0.5219417214393616,
+  "perOpponent": {
+    "pimc-py": {
+      "matches": 10,
+      "nnWins": 4,
+      "records": 902,
+      "illegalMoves": 0,
+      "winRate": 0.4,
+      "ci95": [
+        0.16817758120350967,
+        0.6873304525498135
+      ]
+    },
+    "pimc-teacher": {
+      "matches": 9,
+      "nnWins": 2,
+      "records": 730,
+      "illegalMoves": 0,
+      "winRate": 0.2222222222222222,
+      "ci95": [
+        0.06322376231222723,
+        0.5474166563271946
+      ]
+    },
+    "tactical-v3": {
+      "matches": 9,
+      "nnWins": 5,
+      "records": 778,
+      "illegalMoves": 0,
+      "winRate": 0.5555555555555556,
+      "ci95": [
+        0.2666473457440297,
+        0.811224570528086
+      ]
+    },
+    "inference": {
+      "matches": 9,
+      "nnWins": 4,
+      "records": 774,
+      "illegalMoves": 0,
+      "winRate": 0.4444444444444444,
+      "ci95": [
+        0.188775429471914,
+        0.7333526542559703
+      ]
+    },
+    "aggressive": {
+      "matches": 9,
+      "nnWins": 5,
+      "records": 728,
+      "illegalMoves": 0,
+      "winRate": 0.5555555555555556,
+      "ci95": [
+        0.2666473457440297,
+        0.811224570528086
+      ]
+    },
+    "conservative": {
+      "matches": 9,
+      "nnWins": 6,
+      "records": 638,
+      "illegalMoves": 0,
+      "winRate": 0.6666666666666666,
+      "ci95": [
+        0.35419734749908977,
+        0.879418401317257
+      ]
+    },
+    "exploiter": {
+      "matches": 9,
+      "nnWins": 5,
+      "records": 600,
+      "illegalMoves": 0,
+      "winRate": 0.5555555555555556,
+      "ci95": [
+        0.2666473457440297,
+        0.811224570528086
+      ]
+    }
+  },
+  "perSeat": {
+    "0": {
+      "decisions": 1277,
+      "roundWins": 677.0,
+      "roundWinRate": 0.5301487862176977
+    },
+    "2": {
+      "decisions": 1277,
+      "roundWins": 677.0,
+      "roundWinRate": 0.5301487862176977
+    },
+    "1": {
+      "decisions": 1298,
+      "roundWins": 667.0,
+      "roundWinRate": 0.5138674884437596
+    },
+    "3": {
+      "decisions": 1298,
+      "roundWins": 667.0,
+      "roundWinRate": 0.5138674884437596
+    }
+  },
+  "dataPath": "training/data/selfplay_prod_v2.npz (gitignored)",
+  "journalPath": "training/data/selfplay_parts/selfplay_prod_v2/ (gitignored)",
+  "note": "Real Expert Iteration data from recovered production weights and NN-search seats. Public outcomes/decisions only; no hidden hands are logged. This is training data, not final evaluation evidence.",
+  "matchLogs": [
+    {
+      "index": 0,
+      "seed": 30001001,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 0,
+      "nnTeam": 0,
+      "opponent": "pimc-py",
+      "scores": [
+        3,
+        1
+      ],
+      "winnerTeam": 0,
+      "nnTeamWin": true,
+      "records": 96,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            5,
+            7
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            5
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            6
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            4
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 5.586276054382324,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 1,
+      "seed": 30002010,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 1,
+      "nnTeam": 1,
+      "opponent": "pimc-teacher",
+      "scores": [
+        3,
+        1
+      ],
+      "winnerTeam": 0,
+      "nnTeamWin": false,
+      "records": 84,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            5,
+            7
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            2
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            3
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            4
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 9.148522138595581,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 2,
+      "seed": 30003019,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 2,
+      "nnTeam": 0,
+      "opponent": "tactical-v3",
+      "scores": [
+        3,
+        0
+      ],
+      "winnerTeam": 0,
+      "nnTeamWin": true,
+      "records": 72,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            5
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            5
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            5
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 0.8954648971557617,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 3,
+      "seed": 30004028,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 3,
+      "nnTeam": 1,
+      "opponent": "inference",
+      "scores": [
+        3,
+        1
+      ],
+      "winnerTeam": 0,
+      "nnTeamWin": false,
+      "records": 88,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            3,
+            7
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            4
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            5
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            4
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 1.038313627243042,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 4,
+      "seed": 30005037,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 0,
+      "nnTeam": 0,
+      "opponent": "aggressive",
+      "scores": [
+        1,
+        3
+      ],
+      "winnerTeam": 1,
+      "nnTeamWin": false,
+      "records": 96,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            6,
+            7
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            4,
+            7
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            5
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            5,
+            7
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 1.680159330368042,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 5,
+      "seed": 30006046,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 1,
+      "nnTeam": 1,
+      "opponent": "conservative",
+      "scores": [
+        3,
+        0
+      ],
+      "winnerTeam": 0,
+      "nnTeamWin": false,
+      "records": 68,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            5
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            4
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            4
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 0.9846217632293701,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 6,
+      "seed": 30007055,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 2,
+      "nnTeam": 0,
+      "opponent": "exploiter",
+      "scores": [
+        3,
+        0
+      ],
+      "winnerTeam": 0,
+      "nnTeamWin": true,
+      "records": 64,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            4
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            4
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            3
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 0.6128771305084229,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 7,
+      "seed": 30008064,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 3,
+      "nnTeam": 1,
+      "opponent": "pimc-py",
+      "scores": [
+        0,
+        3
+      ],
+      "winnerTeam": 1,
+      "nnTeamWin": true,
+      "records": 66,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            6,
+            7
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            4,
+            7
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            2,
+            7
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 3.273792028427124,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 8,
+      "seed": 30009073,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 0,
+      "nnTeam": 0,
+      "opponent": "pimc-teacher",
+      "scores": [
+        3,
+        0
+      ],
+      "winnerTeam": 0,
+      "nnTeamWin": true,
+      "records": 70,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            6
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            2
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            6
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 5.1887407302856445,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 9,
+      "seed": 30010082,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 1,
+      "nnTeam": 1,
+      "opponent": "tactical-v3",
+      "scores": [
+        0,
+        3
+      ],
+      "winnerTeam": 1,
+      "nnTeamWin": true,
+      "records": 68,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            5,
+            7
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            5,
+            7
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            3,
+            7
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 1.0127804279327393,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 10,
+      "seed": 30011091,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 2,
+      "nnTeam": 0,
+      "opponent": "inference",
+      "scores": [
+        3,
+        2
+      ],
+      "winnerTeam": 0,
+      "nnTeamWin": true,
+      "records": 108,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            5
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            5
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            2,
+            7
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            3,
+            7
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 4,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            4
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 1.4335553646087646,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 11,
+      "seed": 30012100,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 3,
+      "nnTeam": 1,
+      "opponent": "aggressive",
+      "scores": [
+        3,
+        2
+      ],
+      "winnerTeam": 0,
+      "nnTeamWin": false,
+      "records": 102,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            3,
+            7
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            6,
+            7
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            1
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            2
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 4,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            4
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 0.9293115139007568,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 12,
+      "seed": 30013109,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 0,
+      "nnTeam": 0,
+      "opponent": "conservative",
+      "scores": [
+        3,
+        1
+      ],
+      "winnerTeam": 0,
+      "nnTeamWin": true,
+      "records": 78,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            4
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            3,
+            7
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            2
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            2
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 0.6507267951965332,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 13,
+      "seed": 30014118,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 1,
+      "nnTeam": 1,
+      "opponent": "exploiter",
+      "scores": [
+        1,
+        3
+      ],
+      "winnerTeam": 1,
+      "nnTeamWin": true,
+      "records": 100,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            5
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            5,
+            7
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            6,
+            7
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            6,
+            7
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 1.320770263671875,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 14,
+      "seed": 30015127,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 2,
+      "nnTeam": 0,
+      "opponent": "pimc-py",
+      "scores": [
+        3,
+        2
+      ],
+      "winnerTeam": 0,
+      "nnTeamWin": true,
+      "records": 118,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            6,
+            7
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            5
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            4
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            5,
+            7
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 4,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            4
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 9.50488543510437,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 15,
+      "seed": 30016136,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 3,
+      "nnTeam": 1,
+      "opponent": "pimc-teacher",
+      "scores": [
+        3,
+        0
+      ],
+      "winnerTeam": 0,
+      "nnTeamWin": false,
+      "records": 66,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            4
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            4
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            4
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 6.560357570648193,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 16,
+      "seed": 30017145,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 0,
+      "nnTeam": 0,
+      "opponent": "tactical-v3",
+      "scores": [
+        2,
+        3
+      ],
+      "winnerTeam": 1,
+      "nnTeamWin": false,
+      "records": 120,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            6
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            6
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            6,
+            7
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            1,
+            7
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 4,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            6,
+            7
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 1.4539263248443604,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 17,
+      "seed": 30018154,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 1,
+      "nnTeam": 1,
+      "opponent": "inference",
+      "scores": [
+        3,
+        1
+      ],
+      "winnerTeam": 0,
+      "nnTeamWin": false,
+      "records": 90,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            4,
+            7
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            4
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            6
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            3
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 1.1112806797027588,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 18,
+      "seed": 30019163,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 2,
+      "nnTeam": 0,
+      "opponent": "aggressive",
+      "scores": [
+        0,
+        3
+      ],
+      "winnerTeam": 1,
+      "nnTeamWin": false,
+      "records": 32,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            2,
+            7
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 2,
+          "tricksByTeam": [
+            0,
+            7
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 0.21968626976013184,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 19,
+      "seed": 30020172,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 3,
+      "nnTeam": 1,
+      "opponent": "conservative",
+      "scores": [
+        1,
+        3
+      ],
+      "winnerTeam": 1,
+      "nnTeamWin": true,
+      "records": 76,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            5,
+            7
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            1
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            3,
+            7
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            1,
+            7
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 0.7705886363983154,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 20,
+      "seed": 30021181,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 0,
+      "nnTeam": 0,
+      "opponent": "exploiter",
+      "scores": [
+        3,
+        0
+      ],
+      "winnerTeam": 0,
+      "nnTeamWin": true,
+      "records": 66,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            3
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            6
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            3
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 0.5451912879943848,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 21,
+      "seed": 30022190,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 1,
+      "nnTeam": 1,
+      "opponent": "pimc-py",
+      "scores": [
+        3,
+        0
+      ],
+      "winnerTeam": 0,
+      "nnTeamWin": false,
+      "records": 56,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            2
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            2
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            3
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 3.0495498180389404,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 22,
+      "seed": 30023199,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 2,
+      "nnTeam": 0,
+      "opponent": "pimc-teacher",
+      "scores": [
+        1,
+        3
+      ],
+      "winnerTeam": 1,
+      "nnTeamWin": false,
+      "records": 90,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            6,
+            7
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            5
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            4,
+            7
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            2,
+            7
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 6.920193433761597,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 23,
+      "seed": 30024208,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 3,
+      "nnTeam": 1,
+      "opponent": "tactical-v3",
+      "scores": [
+        3,
+        1
+      ],
+      "winnerTeam": 0,
+      "nnTeamWin": false,
+      "records": 88,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            3
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            1
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            6,
+            7
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            6
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 0.7989153861999512,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 24,
+      "seed": 30025217,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 0,
+      "nnTeam": 0,
+      "opponent": "inference",
+      "scores": [
+        0,
+        3
+      ],
+      "winnerTeam": 1,
+      "nnTeamWin": false,
+      "records": 66,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            5,
+            7
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            5,
+            7
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            2,
+            7
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 0.6236355304718018,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 25,
+      "seed": 30026226,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 1,
+      "nnTeam": 1,
+      "opponent": "aggressive",
+      "scores": [
+        0,
+        3
+      ],
+      "winnerTeam": 1,
+      "nnTeamWin": true,
+      "records": 68,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            4,
+            7
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            5,
+            7
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            4,
+            7
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 0.7053229808807373,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 26,
+      "seed": 30027235,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 2,
+      "nnTeam": 0,
+      "opponent": "conservative",
+      "scores": [
+        1,
+        3
+      ],
+      "winnerTeam": 1,
+      "nnTeamWin": false,
+      "records": 90,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            4
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            4,
+            7
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            3,
+            7
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            6,
+            7
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 0.8498039245605469,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 27,
+      "seed": 30028244,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 3,
+      "nnTeam": 1,
+      "opponent": "exploiter",
+      "scores": [
+        3,
+        1
+      ],
+      "winnerTeam": 0,
+      "nnTeamWin": false,
+      "records": 82,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            4,
+            7
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            3
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            3
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            3
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 0.7972664833068848,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 28,
+      "seed": 30029253,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 0,
+      "nnTeam": 0,
+      "opponent": "pimc-py",
+      "scores": [
+        2,
+        3
+      ],
+      "winnerTeam": 1,
+      "nnTeamWin": false,
+      "records": 118,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            5
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            6
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            5,
+            7
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            5,
+            7
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 4,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            3,
+            7
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 6.359457015991211,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 29,
+      "seed": 30030262,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 1,
+      "nnTeam": 1,
+      "opponent": "pimc-teacher",
+      "scores": [
+        3,
+        2
+      ],
+      "winnerTeam": 0,
+      "nnTeamWin": false,
+      "records": 104,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            5,
+            7
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            5
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            1
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            4,
+            7
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 4,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            2
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 10.074491262435913,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 30,
+      "seed": 30031271,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 2,
+      "nnTeam": 0,
+      "opponent": "tactical-v3",
+      "scores": [
+        0,
+        3
+      ],
+      "winnerTeam": 1,
+      "nnTeamWin": false,
+      "records": 62,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            3,
+            7
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            4,
+            7
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            3,
+            7
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 0.4956068992614746,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 31,
+      "seed": 30032280,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 3,
+      "nnTeam": 1,
+      "opponent": "inference",
+      "scores": [
+        0,
+        3
+      ],
+      "winnerTeam": 1,
+      "nnTeamWin": true,
+      "records": 66,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            5,
+            7
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            4,
+            7
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            3,
+            7
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 0.702476978302002,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 32,
+      "seed": 30033289,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 0,
+      "nnTeam": 0,
+      "opponent": "aggressive",
+      "scores": [
+        3,
+        1
+      ],
+      "winnerTeam": 0,
+      "nnTeamWin": true,
+      "records": 86,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            3,
+            7
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            2
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            4
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            6
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 0.7596089839935303,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 33,
+      "seed": 30034298,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 1,
+      "nnTeam": 1,
+      "opponent": "conservative",
+      "scores": [
+        0,
+        4
+      ],
+      "winnerTeam": 1,
+      "nnTeamWin": true,
+      "records": 48,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            1,
+            7
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            2,
+            7
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 2,
+          "tricksByTeam": [
+            0,
+            7
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 0.48475098609924316,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 34,
+      "seed": 30035307,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 2,
+      "nnTeam": 0,
+      "opponent": "exploiter",
+      "scores": [
+        0,
+        3
+      ],
+      "winnerTeam": 1,
+      "nnTeamWin": false,
+      "records": 14,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 3,
+          "tricksByTeam": [
+            0,
+            7
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 0.10858654975891113,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 35,
+      "seed": 30036316,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 3,
+      "nnTeam": 1,
+      "opponent": "pimc-py",
+      "scores": [
+        3,
+        1
+      ],
+      "winnerTeam": 0,
+      "nnTeamWin": false,
+      "records": 74,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            2
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            1,
+            7
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            3
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            3
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 4.597935914993286,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 36,
+      "seed": 30037325,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 0,
+      "nnTeam": 0,
+      "opponent": "pimc-teacher",
+      "scores": [
+        3,
+        1
+      ],
+      "winnerTeam": 0,
+      "nnTeamWin": true,
+      "records": 98,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            4
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            6,
+            7
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            6
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            5
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 8.235426664352417,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 37,
+      "seed": 30038334,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 1,
+      "nnTeam": 1,
+      "opponent": "tactical-v3",
+      "scores": [
+        2,
+        3
+      ],
+      "winnerTeam": 1,
+      "nnTeamWin": true,
+      "records": 110,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            4,
+            7
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            6,
+            7
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            2
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            3
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 4,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            5,
+            7
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 1.518129587173462,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 38,
+      "seed": 30039343,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 2,
+      "nnTeam": 0,
+      "opponent": "inference",
+      "scores": [
+        2,
+        3
+      ],
+      "winnerTeam": 1,
+      "nnTeamWin": false,
+      "records": 114,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            6,
+            7
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            5,
+            7
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            5
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            1
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 4,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            5,
+            7
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 1.3921747207641602,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 39,
+      "seed": 30040352,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 3,
+      "nnTeam": 1,
+      "opponent": "aggressive",
+      "scores": [
+        2,
+        3
+      ],
+      "winnerTeam": 1,
+      "nnTeamWin": true,
+      "records": 106,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            4,
+            7
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            3,
+            7
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            1
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            4
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 4,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            6,
+            7
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 0.9987974166870117,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 40,
+      "seed": 30041361,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 0,
+      "nnTeam": 0,
+      "opponent": "conservative",
+      "scores": [
+        1,
+        3
+      ],
+      "winnerTeam": 1,
+      "nnTeamWin": false,
+      "records": 86,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            3,
+            7
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            4
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            5,
+            7
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            3,
+            7
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 0.6660506725311279,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 41,
+      "seed": 30042370,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 1,
+      "nnTeam": 1,
+      "opponent": "exploiter",
+      "scores": [
+        4,
+        1
+      ],
+      "winnerTeam": 0,
+      "nnTeamWin": false,
+      "records": 76,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            5,
+            7
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            1
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            4
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 2,
+          "tricksByTeam": [
+            7,
+            0
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 0.8883602619171143,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 42,
+      "seed": 30043379,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 2,
+      "nnTeam": 0,
+      "opponent": "pimc-py",
+      "scores": [
+        2,
+        3
+      ],
+      "winnerTeam": 1,
+      "nnTeamWin": false,
+      "records": 102,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            2
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            3,
+            7
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            6
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            3,
+            7
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 4,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            2,
+            7
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 5.11697793006897,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 43,
+      "seed": 30044388,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 3,
+      "nnTeam": 1,
+      "opponent": "pimc-teacher",
+      "scores": [
+        3,
+        0
+      ],
+      "winnerTeam": 0,
+      "nnTeamWin": false,
+      "records": 70,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            3
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            6
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            5
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 5.523974418640137,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 44,
+      "seed": 30045397,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 0,
+      "nnTeam": 0,
+      "opponent": "tactical-v3",
+      "scores": [
+        3,
+        1
+      ],
+      "winnerTeam": 0,
+      "nnTeamWin": true,
+      "records": 90,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            4
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            4
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            4,
+            7
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            5
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 0.9039204120635986,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 45,
+      "seed": 30046406,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 1,
+      "nnTeam": 1,
+      "opponent": "inference",
+      "scores": [
+        1,
+        3
+      ],
+      "winnerTeam": 1,
+      "nnTeamWin": true,
+      "records": 88,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            2,
+            7
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            4
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            4,
+            7
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            6,
+            7
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 0.948375940322876,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 46,
+      "seed": 30047415,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 2,
+      "nnTeam": 0,
+      "opponent": "aggressive",
+      "scores": [
+        3,
+        0
+      ],
+      "winnerTeam": 0,
+      "nnTeamWin": true,
+      "records": 66,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            3
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            4
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            5
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 0.7203199863433838,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 47,
+      "seed": 30048424,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 3,
+      "nnTeam": 1,
+      "opponent": "conservative",
+      "scores": [
+        0,
+        3
+      ],
+      "winnerTeam": 1,
+      "nnTeamWin": true,
+      "records": 64,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            5,
+            7
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            4,
+            7
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            2,
+            7
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 0.8112297058105469,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 48,
+      "seed": 30049433,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 0,
+      "nnTeam": 0,
+      "opponent": "exploiter",
+      "scores": [
+        0,
+        3
+      ],
+      "winnerTeam": 1,
+      "nnTeamWin": false,
+      "records": 64,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            5,
+            7
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            5,
+            7
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            1,
+            7
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 0.8230593204498291,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 49,
+      "seed": 30050442,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 1,
+      "nnTeam": 1,
+      "opponent": "pimc-py",
+      "scores": [
+        2,
+        3
+      ],
+      "winnerTeam": 1,
+      "nnTeamWin": true,
+      "records": 110,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            3,
+            7
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            5
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            3
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            4,
+            7
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 4,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            5,
+            7
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 5.8292176723480225,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 50,
+      "seed": 30051451,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 2,
+      "nnTeam": 0,
+      "opponent": "pimc-teacher",
+      "scores": [
+        0,
+        3
+      ],
+      "winnerTeam": 1,
+      "nnTeamWin": false,
+      "records": 62,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            4,
+            7
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            4,
+            7
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            2,
+            7
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 4.551487684249878,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 51,
+      "seed": 30052460,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 3,
+      "nnTeam": 1,
+      "opponent": "tactical-v3",
+      "scores": [
+        3,
+        1
+      ],
+      "winnerTeam": 0,
+      "nnTeamWin": false,
+      "records": 82,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            4,
+            7
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            4
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            2
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            3
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 0.7695760726928711,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 52,
+      "seed": 30053469,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 0,
+      "nnTeam": 0,
+      "opponent": "inference",
+      "scores": [
+        0,
+        3
+      ],
+      "winnerTeam": 1,
+      "nnTeamWin": false,
+      "records": 60,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            3,
+            7
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            1,
+            7
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            5,
+            7
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 0.6798291206359863,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 53,
+      "seed": 30054478,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 1,
+      "nnTeam": 1,
+      "opponent": "aggressive",
+      "scores": [
+        3,
+        2
+      ],
+      "winnerTeam": 0,
+      "nnTeamWin": false,
+      "records": 94,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            1,
+            7
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            2,
+            7
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            3
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            2
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 4,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            4
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 0.7933938503265381,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 54,
+      "seed": 30055487,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 2,
+      "nnTeam": 0,
+      "opponent": "conservative",
+      "scores": [
+        3,
+        0
+      ],
+      "winnerTeam": 0,
+      "nnTeamWin": true,
+      "records": 66,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            5
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            5
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            2
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 0.7283015251159668,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 55,
+      "seed": 30056496,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 3,
+      "nnTeam": 1,
+      "opponent": "exploiter",
+      "scores": [
+        0,
+        3
+      ],
+      "winnerTeam": 1,
+      "nnTeamWin": true,
+      "records": 66,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            6,
+            7
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            2,
+            7
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            4,
+            7
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 0.5972967147827148,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 56,
+      "seed": 30057505,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 0,
+      "nnTeam": 0,
+      "opponent": "pimc-py",
+      "scores": [
+        0,
+        3
+      ],
+      "winnerTeam": 1,
+      "nnTeamWin": false,
+      "records": 68,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            2,
+            7
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            5,
+            7
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            6,
+            7
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 3.939537286758423,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 57,
+      "seed": 30058514,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 1,
+      "nnTeam": 1,
+      "opponent": "pimc-teacher",
+      "scores": [
+        3,
+        1
+      ],
+      "winnerTeam": 0,
+      "nnTeamWin": false,
+      "records": 86,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            4,
+            7
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            6
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            4
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            1
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 6.126578330993652,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 58,
+      "seed": 30059523,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 2,
+      "nnTeam": 0,
+      "opponent": "tactical-v3",
+      "scores": [
+        3,
+        1
+      ],
+      "winnerTeam": 0,
+      "nnTeamWin": true,
+      "records": 86,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            2
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            2,
+            7
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            5
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            6
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 1.261786699295044,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 59,
+      "seed": 30060532,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 3,
+      "nnTeam": 1,
+      "opponent": "inference",
+      "scores": [
+        1,
+        3
+      ],
+      "winnerTeam": 1,
+      "nnTeamWin": true,
+      "records": 94,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            6
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            5,
+            7
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            5,
+            7
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            3,
+            7
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 1.1251823902130127,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 60,
+      "seed": 30061541,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 0,
+      "nnTeam": 0,
+      "opponent": "aggressive",
+      "scores": [
+        3,
+        1
+      ],
+      "winnerTeam": 0,
+      "nnTeamWin": true,
+      "records": 78,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            3
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            1,
+            7
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            5
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            2
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 0.7998733520507812,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 61,
+      "seed": 30062550,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 1,
+      "nnTeam": 1,
+      "opponent": "conservative",
+      "scores": [
+        0,
+        3
+      ],
+      "winnerTeam": 1,
+      "nnTeamWin": true,
+      "records": 62,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            2,
+            7
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            3,
+            7
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            5,
+            7
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 0.8574855327606201,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 62,
+      "seed": 30063559,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 2,
+      "nnTeam": 0,
+      "opponent": "exploiter",
+      "scores": [
+        3,
+        0
+      ],
+      "winnerTeam": 0,
+      "nnTeamWin": true,
+      "records": 68,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            3
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            4
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            6
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 0.7405362129211426,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    },
+    {
+      "index": 63,
+      "seed": 30064568,
+      "signature": {
+        "journalVersion": 2,
+        "ckptSha256": "b0cb8443787029bd508fab28e0b7d85734a320b8f0d43cab3222b839d8f95f4e",
+        "prevCkptSha256": "",
+        "trumpCkptSha256": "",
+        "worlds": 8,
+        "topk": 3,
+        "config": "4x1",
+        "recordSeats": "nn",
+        "startSeed": 30001001,
+        "opponents": [
+          "pimc-py",
+          "pimc-teacher",
+          "tactical-v3",
+          "inference",
+          "aggressive",
+          "conservative",
+          "exploiter"
+        ]
+      },
+      "status": "complete",
+      "hakim": 3,
+      "nnTeam": 1,
+      "opponent": "pimc-py",
+      "scores": [
+        3,
+        1
+      ],
+      "winnerTeam": 0,
+      "nnTeamWin": false,
+      "records": 94,
+      "rounds": [
+        {
+          "attempt": 0,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            5
+          ],
+          "hakimSeat": 3,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 1,
+          "winningTeam": 1,
+          "points": 1,
+          "tricksByTeam": [
+            6,
+            7
+          ],
+          "hakimSeat": 0,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 2,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            4
+          ],
+          "hakimSeat": 1,
+          "illegalMoves": 0
+        },
+        {
+          "attempt": 3,
+          "winningTeam": 0,
+          "points": 1,
+          "tricksByTeam": [
+            7,
+            4
+          ],
+          "hakimSeat": 2,
+          "illegalMoves": 0
+        }
+      ],
+      "illegalMoves": 0,
+      "elapsedSeconds": 5.2156898975372314,
+      "note": "Public outcomes and decisions only; hands are not logged."
+    }
+  ]
+}
